@@ -2,7 +2,7 @@
   "name": "Mizan",
   "start_capital": 10000,
   "fee_pct": 0.1,
-  "slippage_pct": 0.05,
+  "slippage_pct": 0.1,
   "assets": {
     "BTC": {
       "kraken": "XBTUSD",
@@ -23,13 +23,25 @@
       "assets": [
         "BTC",
         "ETH",
-        "SOL"
+        "SOL",
+        "XRP",
+        "DOGE",
+        "ADA",
+        "LINK",
+        "AVAX",
+        "LTC"
       ],
       "lookbacks": [
+        5,
+        10,
         20,
-        60
+        30,
+        60,
+        90,
+        150,
+        250,
+        360
       ],
-      "sma": 100,
       "target_vol": 0.4,
       "vol_window": 30,
       "band": 0.1

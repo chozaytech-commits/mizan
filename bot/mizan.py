@@ -99,6 +99,7 @@ def fetch_market(cfg):
         out["fng_hist"] = [int(r["value"]) for r in d["data"]][::-1]
     except Exception as e:
         out["errors"].append(f"fng: {e}")
+    out["funding"] = fetch_funding()
     try:
         g = fetch_json("https://api.coingecko.com/api/v3/global", tries=1)["data"]
         out["global"] = {"mcap": g["total_market_cap"]["usd"], "volume": g["total_volume"]["usd"],
@@ -107,6 +108,19 @@ def fetch_market(cfg):
     except Exception:
         pass  # optional
     return out
+
+
+def fetch_funding():
+    """Current hourly funding rate per coin on perpetual futures (Hyperliquid public data).
+    Positive = longs pay shorts. Returns {} when unavailable; the bot then assumes a cost."""
+    try:
+        req = urllib.request.Request("https://api.hyperliquid.xyz/info", data=b'{"type":"metaAndAssetCtxs"}',
+                                     headers={"Content-Type": "application/json", "User-Agent": "mizan-paper-bot/1.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            meta, ctxs = json.loads(r.read().decode("utf-8"))
+        return {u["name"]: float(c["funding"]) for u, c in zip(meta["universe"], ctxs) if c.get("funding") is not None}
+    except Exception:
+        return {}
 
 
 def rsi(closes, n=14):
@@ -221,8 +235,43 @@ class Book:
         return True
 
 
+def perp_trade(book, sid, sym, dqty, price, reason):
+    """Paper perpetual-futures order. dqty > 0 buys, dqty < 0 sells; a position may be
+    negative (short). Cash is the margin balance: fees and realised results go through it."""
+    sl = book.s["sleeves"][sid]
+    if price <= 0 or abs(dqty) * price < MIN_TRADE_USD:
+        return False
+    px = price * (1 + book.slip) if dqty > 0 else price * (1 - book.slip)
+    perp = sl.setdefault("perp", {})
+    pos = perp.get(sym, {"qty": 0.0, "entry": 0.0})
+    fee = abs(dqty) * px * book.fee
+    pnl = None
+    if pos["qty"] == 0 or (pos["qty"] > 0) == (dqty > 0):            # opening or adding
+        new_qty = pos["qty"] + dqty
+        pos = {"qty": new_qty, "entry": (pos["qty"] * pos["entry"] + dqty * px) / new_qty}
+    else:                                                            # reducing, closing or flipping
+        closing = min(abs(dqty), abs(pos["qty"]))
+        gross = closing * (px - pos["entry"]) * (1 if pos["qty"] > 0 else -1)
+        sl["cash"] += gross
+        pnl = gross - fee
+        sl["realized"] += pnl
+        new_qty = pos["qty"] + dqty
+        pos = {"qty": new_qty, "entry": pos["entry"] if abs(dqty) <= abs(pos["qty"]) else px}
+    sl["cash"] -= fee
+    sl["fees"] += fee
+    if abs(pos["qty"]) * price < 0.01:
+        perp.pop(sym, None)
+    else:
+        perp[sym] = pos
+    book._log(sleeve=sid, sym=sym, side="buy" if dqty > 0 else "sell", qty=abs(dqty), price=px,
+              value=abs(dqty) * px, fee=fee, pnl=pnl, reason=reason, perp=True)
+    return True
+
+
 def sleeve_equity(sl, prices):
-    return sl["cash"] + sum(p["qty"] * prices.get(sym, 0.0) for sym, p in sl["pos"].items())
+    spot = sum(p["qty"] * prices.get(sym, 0.0) for sym, p in sl["pos"].items())
+    perp = sum(p["qty"] * (prices.get(sym, p["entry"]) - p["entry"]) for sym, p in sl.get("perp", {}).items())
+    return sl["cash"] + spot + perp
 
 
 def mark(state):
@@ -324,6 +373,75 @@ def run_trend(state, cfg, market, book, now):
             book.sell("trend", sym, qty, px, why)
         elif not state["risk"]["paused"] and not state["caution"]["active"]:
             book.buy("trend", sym, diff * eq, px, why)
+
+
+def run_longshort(state, cfg, market, book, now):
+    """Experimental sleeve: the same breakout models, but allowed to go short and to use
+    leverage (capped), on simulated perpetual futures with funding costs and liquidation."""
+    sc = cfg["sleeves"].get("longshort")
+    sl = state["sleeves"].get("longshort")
+    if not sc or not sl:
+        return
+    perp = sl.setdefault("perp", {})
+    sl.setdefault("funding", 0.0)
+    sl.setdefault("liquidations", 0)
+    prices, last = state["prices"], state["last"]
+
+    # 1) funding: longs pay shorts when the rate is positive, the reverse when negative
+    hours = min(24.0, max(0.0, (now - last.get("fund_ts", now)) / 3600.0))
+    last["fund_ts"] = now
+    rates = market.get("funding") or {}
+    fallback = sc["fallback_funding_8h_pct"] / 100.0 / 8.0
+    for sym, p in perp.items():
+        notional = p["qty"] * prices.get(sym, p["entry"])
+        pay = notional * rates[sym] * hours if sym in rates else abs(notional) * fallback * hours
+        sl["cash"] -= pay
+        sl["funding"] += pay
+
+    # 2) liquidation: equity below the maintenance margin closes everything
+    eq = sleeve_equity(sl, prices)
+    gross = sum(abs(p["qty"]) * prices.get(sym, p["entry"]) for sym, p in perp.items())
+    if gross > 0 and eq < sc["maint_margin"] * gross:
+        for sym in list(perp):
+            perp_trade(book, "longshort", sym, -perp[sym]["qty"], prices[sym], "LIQUIDATED")
+        sl["liquidations"] += 1
+        eq = sleeve_equity(sl, prices)
+
+    # 3) signals: share of models long minus share of models short
+    sig, newest = {}, 0
+    for sym in sc["assets"]:
+        done = completed(market["daily"].get(sym, []), now)
+        if not done or sym not in prices:
+            continue
+        closes = [c[1] for c in done]
+        longs = donchian_models(closes, sc["lookbacks"])
+        shorts = donchian_models([-c for c in closes], sc["lookbacks"])
+        sigma = daily_sigma(closes, sc["vol_window"])
+        if not longs or not sigma:
+            continue
+        vol = sigma * math.sqrt(365)
+        n_long, n_short, n = sum(m[1] for m in longs), sum(m[1] for m in shorts), len(longs)
+        net = (n_long - n_short) / n
+        scale = min(1.0, sc["target_vol"] / vol) if vol > 0 else 1.0
+        cur = perp[sym]["qty"] * prices[sym] if sym in perp else 0.0
+        sig[sym] = {"long": n_long, "short": n_short, "n": n, "net": net, "vol": vol,
+                    "target": net * scale * sc["max_leverage"] / len(sc["assets"]),
+                    "current": cur / eq if eq > 0 else 0.0, "funding_hourly": rates.get(sym)}
+        newest = max(newest, done[-1][0])
+    state["signals"]["longshort"] = sig
+    if not sig or eq <= 0 or newest <= last.get("ls_day", 0):
+        return  # act once per finished daily candle
+    last["ls_day"] = newest
+    band = sc["band"] * sc["max_leverage"] / len(sc["assets"])
+    blocked = state["risk"]["paused"] or state["caution"]["active"]
+    for sym, s in sig.items():
+        cur, tgt = s["current"], s["target"]
+        if blocked:  # may only reduce or close, never open or add
+            tgt = 0.0 if (cur != 0 and cur * tgt <= 0) else (tgt if abs(tgt) < abs(cur) else cur)
+        if abs(tgt - cur) > band or (tgt == 0 and cur != 0):
+            side = "short" if s["net"] < 0 else "long" if s["net"] > 0 else "flat"
+            why = f"{side} {s['long']}L/{s['short']}S of {s['n']}, vol {s['vol'] * 100:.0f}%"
+            perp_trade(book, "longshort", sym, (tgt - cur) * eq / prices[sym], prices[sym], why)
 
 
 def run_dca(state, cfg, book, now):
@@ -483,18 +601,31 @@ def step(state, cfg, market, now):
 
     for k_, v_ in (("caution", {"active": False, "reasons": []}), ("events", []), ("news", [])):
         state.setdefault(k_, v_)          # older state files
+    for sid, sc in cfg["sleeves"].items():
+        if sid in state["sleeves"]:
+            continue
+        amount = round(state["start_capital"] * sc["alloc"], 2)
+        donor = state["sleeves"].get(sc.get("fund_from", ""))
+        if not donor or donor["cash"] < amount:
+            continue                      # cannot be funded without selling something: skip
+        donor["cash"] -= amount
+        donor["start"] = round(donor["start"] - amount, 2)
+        donor["alloc"] = cfg["sleeves"][sc["fund_from"]]["alloc"]
+        state["sleeves"][sid] = {"alloc": sc["alloc"], "start": amount, "cash": amount, "pos": {},
+                                 "realized": 0.0, "fees": 0.0, "equity": amount}
     state["_fresh_news"] = merge_news(state, market, now)
     update_risk(state, cfg, mark(state))
     run_caution(state, cfg, market, now)
     run_hold(state, cfg, book)
     run_dca(state, cfg, book, now)
     run_trend(state, cfg, market, book, now)
+    run_longshort(state, cfg, market, book, now)
     run_sentiment(state, cfg, market, book)
     total = mark(state)
     update_risk(state, cfg, total)
 
     bench = state["bench"]["qty"] * state["prices"]["BTC"] if state["bench"] else state["start_capital"]
-    row = [now, round(total, 2), round(bench, 2)] + [round(state["sleeves"][k]["equity"], 2) for k in cfg["sleeves"]]
+    row = [now, round(total, 2), round(bench, 2)] + [round(state["sleeves"][k]["equity"], 2) if k in state["sleeves"] else None for k in cfg["sleeves"]]
     state["equity"].append(row)
     state["equity"] = compact_equity(state["equity"], now)
     state["equity_cols"] = ["t", "total", "bench"] + list(cfg["sleeves"])
@@ -515,6 +646,14 @@ def append_csv(name, header, rows):
         return
     os.makedirs(DATA_DIR, exist_ok=True)
     path = os.path.join(DATA_DIR, name)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            first = f.readline().strip()
+        if first != ",".join(header):
+            n = 1
+            while os.path.exists(f"{path[:-4]}_part{n}.csv"):
+                n += 1
+            os.replace(path, f"{path[:-4]}_part{n}.csv")
     new = not os.path.exists(path)
     with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -545,9 +684,9 @@ def write_logs(state, cfg, now, trade_seq0, event_seq0, fresh_news):
                 + [fng, int(state["caution"]["active"]), " | ".join(state["caution"]["reasons"]),
                    int(state["risk"]["paused"])] + eq[1:] + [round(state["risk"]["dd"] * 100, 3)]])
     append_csv("trades.csv",
-               ["id", "time_utc", "sleeve", "side", "symbol", "qty", "price", "value_usd", "fee_usd", "realized_pnl_usd", "reason"],
+               ["id", "time_utc", "sleeve", "side", "symbol", "qty", "price", "value_usd", "fee_usd", "realized_pnl_usd", "reason", "market"],
                [[t["id"], iso(t["t"]), t["sleeve"], t["side"], t["sym"], t["qty"], t["price"], round(t["value"], 4),
-                 round(t["fee"], 4), "" if t["pnl"] is None else round(t["pnl"], 4), t["reason"]]
+                 round(t["fee"], 4), "" if t["pnl"] is None else round(t["pnl"], 4), t["reason"], "perp" if t.get("perp") else "spot"]
                 for t in state["trades"] if t.get("id", 0) > trade_seq0])
     append_csv("events.csv",
                ["id", "time_utc", "symbol", "day_change_pct", "times_normal_move", "price", "fear_greed", "scheduled_event", "headlines_at_the_time"],

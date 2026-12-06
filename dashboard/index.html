@@ -167,7 +167,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
     </div>
   </div>
 
-  <div class="grid g4" id="sleeves"></div>
+  <div class="grid" id="sleeves" style="grid-template-columns:repeat(auto-fit,minmax(215px,1fr))"></div>
 
   <div class="grid">
     <div class="card">
@@ -247,7 +247,10 @@ en: {tagline:"Strategy engine · paper trading on real prices", badge:"PAPER MON
   m_1d:"Today", m_7d:"7 days", m_30d:"30 days", m_90d:"90 days", m_vol:"Volatility (yr)", m_rsi:"RSI 14", m_sma:"vs 100d avg",
   m_high:"From 90d high", m_volume:"Volume today", m_trend:"30 days",
   g_mcap:"Total crypto market cap", g_dom:"Bitcoin dominance", g_vol:"24h market volume", g_fng:"Fear & Greed (30 days)", g_eth:"ETH",
-  s_trend:"Trend Following", s_dca:"Weekly DCA", s_hold:"Buy & Hold", s_sentiment:"Crowd Sentiment",
+  s_trend:"Trend Following", s_dca:"Weekly DCA", s_hold:"Buy & Hold", s_sentiment:"Crowd Sentiment", s_longshort:"Long / Short 2x",
+  d_longshort:"Experimental: same breakout models on futures, can profit from falls, leverage capped at 2x, pays funding, can be liquidated",
+  ls_help:"Long / Short: models long (L) and short (S) per coin, then current → target exposure", exposure:"Exposure", funding_paid:"funding paid", liq:"liquidations",
+  long:"LONG", short:"SHORT", perp:"FUTURES",
   d_trend:"Breakout ensemble on 9 coins (Donchian channels, 5 to 360 days), sized down when volatility is high",
   d_dca:"Fixed instalment every week regardless of price", d_hold:"Bought once and held. The reference to beat",
   d_sentiment:"Experimental: buys extreme fear, sells extreme greed",
@@ -282,7 +285,10 @@ ar: {tagline:"محرك استراتيجيات · تداول ورقي على أس
   m_1d:"اليوم", m_7d:"7 أيام", m_30d:"30 يوم", m_90d:"90 يوم", m_vol:"التذبذب (سنوي)", m_rsi:"RSI 14", m_sma:"عن متوسط 100 يوم",
   m_high:"عن قمة 90 يوم", m_volume:"حجم التداول اليوم", m_trend:"30 يوم",
   g_mcap:"القيمة السوقية للكريبتو", g_dom:"هيمنة البيتكوين", g_vol:"حجم تداول السوق 24س", g_fng:"الخوف والطمع (30 يوم)", g_eth:"الإيثيريوم",
-  s_trend:"اتباع الترند", s_dca:"شراء دوري", s_hold:"شراء واحتفاظ", s_sentiment:"سلوك السوق",
+  s_trend:"اتباع الترند", s_dca:"شراء دوري", s_hold:"شراء واحتفاظ", s_sentiment:"سلوك السوق", s_longshort:"شراء / بيع برافعة 2x",
+  d_longshort:"تجريبية: نفس نماذج الاختراق على العقود الآجلة، تربح من النزول، الرافعة حدها 2x، تدفع رسوم تمويل، وقد تتصفى",
+  ls_help:"الشراء / البيع: عدد النماذج الصاعدة (L) والهابطة (S) لكل عملة، ثم الانكشاف الحالي والمستهدف", exposure:"الانكشاف", funding_paid:"رسوم تمويل مدفوعة", liq:"تصفيات",
+  long:"شراء", short:"بيع مكشوف", perp:"عقود",
   d_trend:"مجموعة نماذج اختراق على 9 عملات (قنوات دونشيان من 5 إلى 360 يوم)، مع تصغير الحجم عند ارتفاع التذبذب",
   d_dca:"قسط ثابت كل أسبوع بغض النظر عن السعر", d_hold:"شراء مرة واحدة والاحتفاظ. المرجع للمقارنة",
   d_sentiment:"تجريبية: شراء عند الخوف الشديد وبيع عند الطمع الشديد",
@@ -309,7 +315,7 @@ ar: {tagline:"محرك استراتيجيات · تداول ورقي على أس
 let lang = "en";
 try { const saved = localStorage.getItem("mizan_lang"); if (saved === "ar" || saved === "en") lang = saved; else if ((navigator.language||"").startsWith("ar")) lang = "ar"; } catch(e) {}
 const t = (k, a) => { const v = I18N[lang][k] ?? I18N.en[k] ?? k; return typeof v === "function" ? v(a) : v; };
-const COLORS = {trend:"#5aa9ff", dca:"#b58cff", hold:"#e8b84a", sentiment:"#ff9f5a"};
+const COLORS = {trend:"#5aa9ff", dca:"#b58cff", hold:"#e8b84a", sentiment:"#ff9f5a", longshort:"#e06c9f"};
 const SLEEVES = new Proxy({}, {get:(_, id) => ({name:t("s_"+id), color:COLORS[id]||"#888", desc:t("d_"+id)})});
 function applyLang(){
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
@@ -412,7 +418,7 @@ async function pollFallback(){
 }
 
 /* ---------- derived numbers ---------- */
-function sleeveEq(sl){ let v = sl.cash; for (const [sym,p] of Object.entries(sl.pos)) v += p.qty*price(sym); return v; }
+function sleeveEq(sl){ let v = sl.cash; for (const [sym,p] of Object.entries(sl.pos)) v += p.qty*price(sym); for (const [sym,p] of Object.entries(sl.perp||{})) v += p.qty*((price(sym)||p.entry)-p.entry); return v; }
 function totals(){
   let total=0, cash=0, fees=0;
   for (const sl of Object.values(S.sleeves)){ total+=sleeveEq(sl); cash+=sl.cash; fees+=sl.fees; }
@@ -432,7 +438,7 @@ function buildStatic(){
       <div class="eq num" data-seq="${id}">—</div><div class="num" data-spnl="${id}" style="font-size:12px"></div>
       <canvas class="spark" data-sspark="${id}" height="38" style="margin-top:8px"></canvas>
       <div class="note" data-snote="${id}">${m.desc}</div>
-      <div class="sub">${t("invested")} <span class="num" data-sinv="${id}"></span></div><div class="bar"><i data-sbar="${id}"></i></div>
+      <div class="sub">${S.sleeves[id].perp ? t("exposure") : t("invested")} <span class="num" data-sinv="${id}"></span></div><div class="bar"><i data-sbar="${id}"></i></div>
     </div>`; }).join("");
 }
 
@@ -603,9 +609,10 @@ function renderLive(){
     const eq = sleeveEq(sl), d = eq-sl.start;
     setNum(document.querySelector(`[data-seq="${id}"]`), usd(eq));
     const e = document.querySelector(`[data-spnl="${id}"]`); e.textContent = signed(d)+"  "+pct(d/sl.start); e.className = "num "+cls(d);
-    const inv = eq>0 ? 1-sl.cash/eq : 0;
-    document.querySelector(`[data-sinv="${id}"]`).textContent = Math.round(inv*100)+"%";
-    document.querySelector(`[data-sbar="${id}"]`).style.width = Math.round(inv*100)+"%";
+    let inv = eq>0 ? 1-sl.cash/eq : 0, invTxt = Math.round(inv*100)+"%";
+    if (sl.perp){ const gross = Object.entries(sl.perp).reduce((a,[sym,p])=>a+Math.abs(p.qty)*price(sym),0); inv = eq>0 ? gross/eq/2 : 0; invTxt = (eq>0?gross/eq:0).toFixed(2)+"x"; }
+    document.querySelector(`[data-sinv="${id}"]`).textContent = invTxt;
+    document.querySelector(`[data-sbar="${id}"]`).style.width = Math.min(100,Math.round(inv*100))+"%";
   }
   renderPositions(); drawChart(); renderAlloc(); drawCandles();
 
@@ -627,6 +634,12 @@ function renderPositions(){
       <td class="num">${p.qty.toFixed(p.qty<1?5:3)}</td><td class="num">${pxFmt(p.cost/p.qty)}</td><td class="num">${pxFmt(px)}</td>
       <td class="num">${usd(val)}</td><td class="num ${cls(pl)}">${signed(pl)} &nbsp;${pct(pl/p.cost)}</td></tr>`});
   }
+  for (const [id,sl] of Object.entries(S.sleeves)) for (const [sym,p] of Object.entries(sl.perp||{})){
+    const px = price(sym), val = Math.abs(p.qty)*px, pl = p.qty*(px-p.entry), m = SLEEVES[id], lg = p.qty>0;
+    rows.push({val, html:`<tr><td class="num"><b>${esc(sym)}</b> <span class="pill ${lg?"buy":"sell"}">${lg?t("long"):t("short")}</span></td><td><span class="chip" style="--c:${m.color}"><b></b>${m.name}</span></td>
+      <td class="num">${p.qty.toFixed(Math.abs(p.qty)<1?5:3)}</td><td class="num">${pxFmt(p.entry)}</td><td class="num">${pxFmt(px)}</td>
+      <td class="num">${usd(val)}</td><td class="num ${cls(pl)}">${signed(pl)} &nbsp;${pct(pl/(Math.abs(p.qty)*p.entry))}</td></tr>`});
+  }
   rows.sort((a,b)=>b.val-a.val);
   $("positions").innerHTML = rows.length ? rows.map(r=>r.html).join("") : `<tr><td colspan="7" class="empty">${t("no_pos")}</td></tr>`;
 }
@@ -645,6 +658,14 @@ function renderSignals(){
     }
     out.push(`<div class="sub" style="margin:4px 0 12px">${t("trend_col")}</div>`);
   }
+  if (g.longshort && Object.keys(g.longshort).length){
+    out.push(`<div class="sub" style="margin-bottom:2px">${t("ls_help")}</div>`);
+    for (const [sym,x] of Object.entries(g.longshort)) out.push(`<div class="sigrow"><b class="num">${esc(sym)}</b>
+      <span class="num"><span class="up">${x.long}L</span> · <span class="down">${x.short}S</span></span>
+      <span class="sub">${x.funding_hourly!=null ? "funding "+(x.funding_hourly*100*24*365).toFixed(0)+"%/yr" : ""}</span>
+      <span class="num">${(x.current*100).toFixed(0)}% → <b class="${cls(x.target)}">${(x.target*100).toFixed(0)}%</b></span></div>`);
+    out.push(`<div style="height:10px"></div>`);
+  }
   if (g.sentiment){
     const v = g.sentiment.value, z = t("z_"+g.sentiment.zone);
     out.push(`<div style="display:flex;justify-content:space-between"><span>${t("fng")}</span><b class="num">${v}</b></div>
@@ -658,7 +679,8 @@ function renderSignals(){
   $("signals").innerHTML = out.join("") || `<div class="empty">${t("waiting")}</div>`;
   for (const id of Object.keys(S.sleeves)){
     const n = S.trades.filter(x=>x.sleeve===id).length, el = document.querySelector(`[data-snote="${id}"]`);
-    if (el) el.innerHTML = SLEEVES[id].desc+` · <span class="num">${n}</span> ${t("n_trades")}`;
+    const sl = S.sleeves[id], extra = sl.perp ? ` · ${t("funding_paid")} <span class="num">${usd(sl.funding||0)}</span> · ${t("liq")} <span class="num">${sl.liquidations||0}</span>` : "";
+    if (el) el.innerHTML = SLEEVES[id].desc+` · <span class="num">${n}</span> ${t("n_trades")}`+extra;
   }
 }
 
@@ -666,7 +688,7 @@ function tradeRow(tr, isNew){
   const m = SLEEVES[tr.sleeve];
   const pl = tr.pnl==null ? "" : `<div class="num ${cls(tr.pnl)}" style="font-size:12px">${signed(tr.pnl)}</div>`;
   return `<div class="row${isNew?" new":""}"><span class="pill ${tr.side}">${tr.side==="buy"?t("buy"):t("sell")}</span>
-    <div><div><b class="num">${tr.sym}</b> <span class="num">${usd(tr.value)}</span> <span class="sub num">@ ${pxFmt(tr.price)}</span></div>
+    <div><div><b class="num">${tr.sym}</b>${tr.perp?` <span class="sub" style="border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:10px">${t("perp")}</span>`:""} <span class="num">${usd(tr.value)}</span> <span class="sub num">@ ${pxFmt(tr.price)}</span></div>
     <div class="t"><span class="chip" style="--c:${m.color}"><b></b>${m.name}</span> · <span class="num">${esc(tr.reason)}</span></div></div>
     <div style="text-align:end">${pl}<div class="t num">${stamp(tr.t)}</div></div></div>`;
 }
@@ -701,7 +723,7 @@ function renderSparks(){
   const css = getComputedStyle(document.documentElement);
   for (const sym of Object.keys(S.prices)){ const v = S.spark[sym]||[]; const c = document.querySelector(`[data-spark="${sym}"]`); if (c) sparkline(c, v.slice(-30), v.length>1 && v[v.length-1]>=v[Math.max(0,v.length-30)] ? css.getPropertyValue("--up") : css.getPropertyValue("--down")); }
   const cols = S.equity_cols||[];
-  for (const id of Object.keys(S.sleeves)){ const i = cols.indexOf(id); const c = document.querySelector(`[data-sspark="${id}"]`); if (c && i>0) sparkline(c, S.equity.map(r=>r[i]), SLEEVES[id].color); }
+  for (const id of Object.keys(S.sleeves)){ const i = cols.indexOf(id); const c = document.querySelector(`[data-sspark="${id}"]`); if (c && i>0) sparkline(c, S.equity.map(r=>r[i]).filter(v=>v!=null), SLEEVES[id].color); }
 }
 let chartGeom = null;
 function drawChart(){

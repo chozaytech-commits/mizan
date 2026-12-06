@@ -45,7 +45,7 @@ canvas{display:block;width:100%;max-width:100%}
 .spark{height:38px;flex:1;min-width:60px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
 .sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
-.seg{margin-inline-start:auto;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg{margin-inline-start:auto;display:flex;border:1px solid var(--line);border-radius:8px;overflow-x:auto;max-width:70%}
 .seg button{background:none;border:0;color:var(--muted);padding:4px 11px;font:inherit;font-size:12px;cursor:pointer}
 .seg button.on{background:var(--panel2);color:var(--text)}
 .chartbox{position:relative}
@@ -75,6 +75,7 @@ tr:last-child td{border-bottom:0}
 .votes{display:inline-flex;gap:4px;direction:ltr}
 .votes i{width:10px;height:10px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
 .votes i.y{background:var(--up);border-color:var(--up)}
+.votes i{width:8px;height:8px}
 .sigrow{display:grid;grid-template-columns:44px auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #161d28;font-size:12px}
 .gauge{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff5d6c,#e8b84a 50%,#2fd47e);direction:ltr;margin:10px 0 4px}
 .gauge i{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:2px;transform:translateX(-2px)}
@@ -89,6 +90,10 @@ tr:last-child td{border-bottom:0}
 .dl{margin-top:8px}.dl a{color:var(--muted);margin:0 6px;direction:ltr;display:inline-block}
 html[dir=rtl] body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",system-ui,sans-serif}
 td canvas{width:90px;height:26px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;place-items:center;padding:16px}
+.lockbox{width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.lockbox input[type=password]{width:100%;margin-top:14px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;direction:ltr}
+.lockbox button{width:100%;padding:11px;border-radius:10px;border:0;background:var(--gold);color:#17120a;font:inherit;font-weight:700;cursor:pointer}
 .empty{color:var(--muted);text-align:center;padding:26px 8px}
 footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
 #toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:#0b0f15;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;display:none;z-index:20;font-size:13px}
@@ -110,6 +115,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
       <span><i class="dot" id="botDot"></i><span id="botTxt">Bot: —</span></span>
       <span id="dayTxt"></span>
       <button id="langBtn" class="langbtn" type="button"></button>
+      <button id="lockBtn" class="langbtn" type="button" style="display:none" data-i18n="lock_btn"></button>
     </div>
   </header>
 
@@ -165,6 +171,14 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
 
   <div class="grid">
     <div class="card">
+      <h2><span data-i18n="h_score"></span> <span class="tag" id="scoreNote"></span></h2>
+      <div class="scroll"><table><thead><tr><th></th><th data-i18n="sc_ret"></th><th data-i18n="sc_dd"></th><th data-i18n="sc_vol"></th><th data-i18n="sc_sharpe"></th><th data-i18n="sc_best"></th><th data-i18n="sc_worst"></th></tr></thead><tbody id="score"></tbody></table></div>
+      <div class="legend" id="tradeStats" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
       <h2><span data-i18n="h_market"></span> <span class="tag" data-i18n="h_market_tag"></span></h2>
       <div class="scroll"><table>
         <thead><tr><th data-i18n="c_asset"></th><th data-i18n="c_price"></th><th data-i18n="m_1d"></th><th data-i18n="m_7d"></th><th data-i18n="m_30d"></th><th data-i18n="m_90d"></th><th data-i18n="m_vol"></th><th data-i18n="m_rsi"></th><th data-i18n="m_sma"></th><th data-i18n="m_high"></th><th data-i18n="m_volume"></th><th data-i18n="m_trend"></th></tr></thead>
@@ -206,6 +220,17 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
   </footer>
 </div>
 <div id="toast"></div>
+<div id="lock">
+  <form class="lockbox" id="lockForm" autocomplete="off">
+    <div class="logo" style="margin:0 auto 12px">M</div>
+    <h1 style="text-align:center">MIZAN</h1>
+    <p class="sub" style="text-align:center" data-i18n="lock_msg"></p>
+    <input id="lockPass" type="password" autocomplete="current-password">
+    <label class="sub" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="lockKeep" checked> <span data-i18n="lock_keep"></span></label>
+    <button type="submit" id="lockGo" data-i18n="lock_go"></button>
+    <div id="lockErr" class="down" style="min-height:20px;margin-top:8px;text-align:center;font-size:12px"></div>
+  </form>
+</div>
 
 <script>
 "use strict";
@@ -223,20 +248,26 @@ en: {tagline:"Strategy engine · paper trading on real prices", badge:"PAPER MON
   m_high:"From 90d high", m_volume:"Volume today", m_trend:"30 days",
   g_mcap:"Total crypto market cap", g_dom:"Bitcoin dominance", g_vol:"24h market volume", g_fng:"Fear & Greed (30 days)", g_eth:"ETH",
   s_trend:"Trend Following", s_dca:"Weekly DCA", s_hold:"Buy & Hold", s_sentiment:"Crowd Sentiment",
-  d_trend:"Time-series momentum (20d, 60d, 100d average), sized down when volatility is high",
+  d_trend:"Breakout ensemble on 9 coins (Donchian channels, 5 to 360 days), sized down when volatility is high",
   d_dca:"Fixed instalment every week regardless of price", d_hold:"Bought once and held. The reference to beat",
   d_sentiment:"Experimental: buys extreme fear, sells extreme greed",
   just_now:"just now", m_ago:"m ago", h_ago:"h ago", d_ago:"d ago", bot_wait:"Bot: waiting for the first run", usd:"USD",
   invested:"Invested", today:"today", px_live:"Prices: live", px_bot:"Prices: last bot reading", px_conn:"Prices: connecting",
   bot_last:"Bot: last run", day_of:n=>"Day "+n+" of the experiment", warn_fetch:n=>"Warning: some data could not be fetched in the last run ("+n+")",
   no_pos:"No open positions", gate_paused:"■ Risk gate: buying paused", gate_ok:"● Risk gate: normal",
-  trend_help:"Trend: 3 checks per asset (20d return, 60d return, above 100d average)", ann_vol:"annual vol",
+  trend_help:"Trend: 9 breakout models per coin (5 to 360 days). A green dot = that model is holding the coin", ann_vol:"annual vol",
   trend_col:"Last column: current → target weight within the trend sleeve", fng:"Fear & Greed index",
   z_fear:"Extreme fear: buy zone", z_greed:"Extreme greed: sell zone", z_neutral:"Neutral: no action",
   next_inst:"Next instalment:", inst_done:"All instalments done", waiting:"Waiting for the first run", n_trades:"trades",
   buy:"BUY", sell:"SELL", latest:"latest", no_trades:"No trades yet", new_trade:"New trade:", more:n=>" +"+n+" more",
   h_candles:"Price chart with the bot's trades", lg_buy:"bot bought", lg_sell:"bot sold", h_alloc:"Where the money is now",
   h_daily:"Daily profit / loss", cash:"Cash", o:"Open", hi:"High", lo:"Low", cl:"Close",
+  lock_msg:"This dashboard is private. Enter the password to view it.", lock_keep:"Remember on this device", lock_go:"Unlock",
+  lock_bad:"Wrong password", lock_btn:"Lock", lock_wait:"Unlocking…",
+  h_score:"Scorecard: is it actually working?", sc_ret:"Return", sc_dd:"Worst drawdown", sc_vol:"Volatility (yr)", sc_sharpe:"Sharpe",
+  sc_best:"Best day", sc_worst:"Worst day", sc_small:n=>"Too early to judge: "+n.d+" days, "+n.t+" closed trades. Aim for 60+ days and 30+ closed trades",
+  sc_ok:n=>n.d+" days, "+n.t+" closed trades", ts_pf:"Profit factor", ts_avgw:"Average win", ts_avgl:"Average loss", ts_exp:"Per closed trade",
+  ts_expo:"Invested now", ts_costs:"Costs per trade",
   bench_tip:"BTC hold", caution:"▲ Caution mode: trend sleeve is not opening new positions", normal_x:"× normal",
   scheduled:"Scheduled:", no_events:"No abnormal moves recorded yet", no_news:"No headlines captured yet", r24:"24H", r7:"7D", rall:"ALL", lang_btn:"العربية"},
 ar: {tagline:"محرك استراتيجيات · تداول ورقي على أسعار حقيقية", badge:"أموال وهمية · بدون تنفيذ حقيقي",
@@ -252,20 +283,26 @@ ar: {tagline:"محرك استراتيجيات · تداول ورقي على أس
   m_high:"عن قمة 90 يوم", m_volume:"حجم التداول اليوم", m_trend:"30 يوم",
   g_mcap:"القيمة السوقية للكريبتو", g_dom:"هيمنة البيتكوين", g_vol:"حجم تداول السوق 24س", g_fng:"الخوف والطمع (30 يوم)", g_eth:"الإيثيريوم",
   s_trend:"اتباع الترند", s_dca:"شراء دوري", s_hold:"شراء واحتفاظ", s_sentiment:"سلوك السوق",
-  d_trend:"زخم زمني (20 و60 يوماً ومتوسط 100)، مع تصغير الحجم عند ارتفاع التذبذب",
+  d_trend:"مجموعة نماذج اختراق على 9 عملات (قنوات دونشيان من 5 إلى 360 يوم)، مع تصغير الحجم عند ارتفاع التذبذب",
   d_dca:"قسط ثابت كل أسبوع بغض النظر عن السعر", d_hold:"شراء مرة واحدة والاحتفاظ. المرجع للمقارنة",
   d_sentiment:"تجريبية: شراء عند الخوف الشديد وبيع عند الطمع الشديد",
   just_now:"قبل لحظات", m_ago:" د", h_ago:" س", d_ago:" يوم", bot_wait:"البوت: بانتظار أول تشغيل", usd:"دولار",
   invested:"مستثمر", today:"اليوم", px_live:"الأسعار: لحظية", px_bot:"الأسعار: آخر قراءة للبوت", px_conn:"الأسعار: جاري الاتصال",
   bot_last:"البوت: آخر تشغيل", day_of:n=>"اليوم "+n+" من التجربة", warn_fetch:n=>"تنبيه: تعذر جلب بعض البيانات في آخر تشغيل ("+n+")",
   no_pos:"لا توجد مراكز مفتوحة", gate_paused:"■ بوابة المخاطر: الشراء متوقف", gate_ok:"● بوابة المخاطر: طبيعي",
-  trend_help:"الترند: 3 شروط لكل أصل (عائد 20 يوم، عائد 60 يوم، فوق متوسط 100)", ann_vol:"تذبذب سنوي",
+  trend_help:"الترند: 9 نماذج اختراق لكل عملة (من 5 إلى 360 يوم). النقطة الخضراء = النموذج ماسك العملة", ann_vol:"تذبذب سنوي",
   trend_col:"العمود الأخير: الوزن الحالي ثم المستهدف من محفظة الترند", fng:"مؤشر الخوف والطمع",
   z_fear:"خوف شديد: منطقة شراء", z_greed:"طمع شديد: منطقة بيع", z_neutral:"محايد: لا إجراء",
   next_inst:"القسط القادم:", inst_done:"اكتملت الأقساط", waiting:"بانتظار أول تشغيل", n_trades:"صفقة",
   buy:"شراء", sell:"بيع", latest:"آخر", no_trades:"لا توجد صفقات بعد", new_trade:"صفقة جديدة:", more:n=>" و"+n+" غيرها",
   h_candles:"شارت السعر مع صفقات البوت", lg_buy:"البوت اشترى", lg_sell:"البوت باع", h_alloc:"أين الأموال الآن",
   h_daily:"الربح / الخسارة اليومية", cash:"نقد", o:"افتتاح", hi:"أعلى", lo:"أدنى", cl:"إغلاق",
+  lock_msg:"هذه اللوحة خاصة. أدخل كلمة السر لعرضها.", lock_keep:"تذكّرني على هذا الجهاز", lock_go:"فتح",
+  lock_bad:"كلمة السر غير صحيحة", lock_btn:"قفل", lock_wait:"جاري الفتح…",
+  h_score:"بطاقة التقييم: هل هو ناجح فعلاً؟", sc_ret:"العائد", sc_dd:"أسوأ تراجع", sc_vol:"التذبذب (سنوي)", sc_sharpe:"شارب",
+  sc_best:"أفضل يوم", sc_worst:"أسوأ يوم", sc_small:n=>"بدري على الحكم: "+n.d+" يوم و"+n.t+" صفقة مغلقة. المطلوب 60 يوم و30 صفقة مغلقة على الأقل",
+  sc_ok:n=>n.d+" يوم، "+n.t+" صفقة مغلقة", ts_pf:"معامل الربح", ts_avgw:"متوسط الربح", ts_avgl:"متوسط الخسارة", ts_exp:"لكل صفقة مغلقة",
+  ts_expo:"مستثمر الآن", ts_costs:"التكلفة لكل صفقة",
   bench_tip:"البيتكوين", caution:"▲ وضع الحذر: محفظة الترند لا تفتح مراكز جديدة", normal_x:"× الطبيعي",
   scheduled:"حدث مجدول:", no_events:"لم تُسجَّل حركات غير طبيعية بعد", no_news:"لا توجد عناوين بعد", r24:"24س", r7:"7ي", rall:"الكل", lang_btn:"English"}
 };
@@ -294,23 +331,55 @@ function ago(ts){ const s=Math.max(0,Date.now()/1000-ts); if(s<90) return t("jus
 function stamp(ts){ const d=new Date(ts*1000); return d.toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}); }
 function setNum(el, text, c){ if(el.textContent!==text) el.textContent=text; if(c!==undefined) el.className=el.className.replace(/\b(up|down|flat)\b/g,"").trim()+" "+c; }
 
-/* ---------- state loading ---------- */
-async function loadState(){
-  for (const path of ["data/state.json","../data/state.json"]) {
-    try {
-      const r = await fetch(path+"?t="+Date.now(), {cache:"no-store"});
-      if (!r.ok) continue;
-      const s = await r.json();
-      const first = !S;
-      S = s;
-      if (first) { buildStatic(); startLive(); }
-      announceTrades();
-      renderAll();
-      return;
-    } catch(e) {}
-  }
-  if (!S) $("botTxt").textContent = t("bot_wait");
+/* ---------- state loading (plain when run locally, encrypted on the public site) ---------- */
+let MODE = null, PASS = null;
+try { PASS = localStorage.getItem("mizan_pass"); } catch(e) {}
+async function decryptFile(buf, pass){
+  const u = new Uint8Array(buf);
+  if (new TextDecoder().decode(u.slice(0,8)) !== "Salted__") throw new Error("format");
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2", salt:u.slice(8,16), iterations:200000, hash:"SHA-256"}, km, 384));
+  const key = await crypto.subtle.importKey("raw", bits.slice(0,32), "AES-CBC", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-CBC", iv:bits.slice(32,48)}, key, u.slice(16));
+  return new Uint8Array(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 }
+function showLock(bad){ $("lock").style.display = "grid"; $("lockErr").textContent = bad ? t("lock_bad") : ""; $("lockGo").textContent = t("lock_go"); setTimeout(()=>$("lockPass").focus(), 50); }
+async function fetchState(){
+  if (MODE !== "enc") for (const path of ["data/state.json","../data/state.json"]) {
+    try { const r = await fetch(path+"?t="+Date.now(), {cache:"no-store"}); if (r.ok) { const j = await r.json(); MODE = "plain"; return j; } } catch(e) {}
+  }
+  if (MODE === "plain") return null;
+  let r; try { r = await fetch("data/state.json.enc?t="+Date.now(), {cache:"no-store"}); } catch(e) { return null; }
+  if (!r.ok) return null;
+  MODE = "enc"; $("lockBtn").style.display = "";
+  if (!PASS) { showLock(false); return null; }
+  try { return JSON.parse(new TextDecoder().decode(await decryptFile(await r.arrayBuffer(), PASS))); }
+  catch(e) { PASS = null; try { localStorage.removeItem("mizan_pass"); } catch(e2) {} showLock(true); return null; }
+}
+async function loadState(){
+  const s = await fetchState();
+  if (!s) { if (!S && MODE !== "enc") $("botTxt").textContent = t("bot_wait"); return; }
+  $("lock").style.display = "none";
+  const first = !S;
+  S = s;
+  if (first) { buildStatic(); startLive(); }
+  announceTrades();
+  renderAll();
+}
+$("lockForm").addEventListener("submit", async e => {
+  e.preventDefault(); const v = $("lockPass").value; if (!v) return;
+  PASS = v; $("lockGo").textContent = t("lock_wait"); $("lockErr").textContent = "";
+  await loadState();
+  if (S && PASS) { $("lockPass").value = ""; if ($("lockKeep").checked) { try { localStorage.setItem("mizan_pass", PASS); } catch(e2) {} } }
+});
+$("lockBtn").addEventListener("click", () => { PASS = null; S = null; try { localStorage.removeItem("mizan_pass"); } catch(e) {} location.reload(); });
+document.addEventListener("click", async e => {
+  const a = e.target.closest(".dl a"); if (!a || MODE !== "enc") return;
+  e.preventDefault();
+  try { const r = await fetch(a.getAttribute("href")+".enc?t="+Date.now(), {cache:"no-store"}); if (!r.ok) return;
+    const blob = new Blob([await decryptFile(await r.arrayBuffer(), PASS)], {type:"text/csv"}), u = URL.createObjectURL(blob), l = document.createElement("a");
+    l.href = u; l.download = a.textContent.trim(); document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u), 5000); } catch(err) {}
+});
 
 /* ---------- live prices ---------- */
 let ws = null, pollTimer = null;
@@ -370,11 +439,35 @@ function buildStatic(){
 /* ---------- rendering ---------- */
 let raf = 0;
 function scheduleRender(){ if (!raf) raf = requestAnimationFrame(()=>{ raf=0; if (S) renderLive(); }); }
-function renderAll(){ renderLive(); renderSignals(); renderFeed(); renderSparks(); renderEvents(); renderMarket(); renderCoinTabs(); drawDaily(); }
-const ASSET_COLORS = {BTC:"#f0a030", ETH:"#7d8cf5", SOL:"#3cc9c0", CASH:"#566173"};
+function renderAll(){ renderLive(); renderSignals(); renderFeed(); renderSparks(); renderEvents(); renderMarket(); renderCoinTabs(); drawDaily(); renderScore(); }
+const ASSET_COLORS = {BTC:"#f0a030", ETH:"#7d8cf5", SOL:"#3cc9c0", XRP:"#e06c9f", DOGE:"#c9b458", ADA:"#5aa9ff", LINK:"#9b7bf0", AVAX:"#ff7a5c", LTC:"#a8b4c4", CASH:"#566173"};
 let coin = null, candleGeom = null, candleHover = null, dailyGeom = null, dailyHover = null;
+function seriesStats(vals){
+  if (vals.length < 2) return null;
+  const rets = []; let peak = vals[0], dd = 0;
+  for (let i=1;i<vals.length;i++){ rets.push(vals[i]/vals[i-1]-1); peak = Math.max(peak, vals[i]); dd = Math.max(dd, 1-vals[i]/peak); }
+  const m = rets.reduce((a,b)=>a+b,0)/rets.length, sd = rets.length>1 ? Math.sqrt(rets.reduce((a,b)=>a+(b-m)**2,0)/(rets.length-1)) : 0;
+  return {ret:vals[vals.length-1]/vals[0]-1, dd, vol:sd*Math.sqrt(365), sharpe:sd>0 && rets.length>=7 ? m/sd*Math.sqrt(365) : null, best:Math.max(...rets), worst:Math.min(...rets)};
+}
+function renderScore(){
+  const day = {}; for (const r of S.equity) day[Math.floor(r[0]/86400)] = [r[1], r[2]];
+  const tt = totals(); day[Math.floor(Date.now()/1000/86400)] = [tt.total, tt.bench];
+  const keys = Object.keys(day).map(Number).sort((a,b)=>a-b), start = S.start_capital;
+  const a = seriesStats([start, ...keys.map(k=>day[k][0])]), b = seriesStats([start, ...keys.map(k=>day[k][1])]);
+  const f = (v, good) => v==null ? `<td class="num flat">—</td>` : `<td class="num ${good===undefined?cls(v):good}">${(v>0?"+":"")+(v*100).toFixed(2)}%</td>`;
+  const row = (name, color, st, dash) => !st ? "" : `<tr><td><i class="sw" style="background:${color}"></i>${name}</td>${f(st.ret)}${f(-st.dd, st.dd>0.0005?"down":"flat")}<td class="num">${(st.vol*100).toFixed(0)}%</td><td class="num">${st.sharpe==null?"—":st.sharpe.toFixed(2)}</td>${f(st.best)}${f(st.worst)}</tr>`;
+  $("score").innerHTML = row(t("lg_mizan"), "#e8b84a", a) + row(t("lg_bench"), "#7d8898", b);
+  const sells = S.trades.filter(x=>x.side==="sell" && x.pnl!=null), wins = sells.filter(x=>x.pnl>0), losses = sells.filter(x=>x.pnl<=0);
+  const gw = wins.reduce((s,x)=>s+x.pnl,0), gl = -losses.reduce((s,x)=>s+x.pnl,0), n = {d:keys.length, t:sells.length};
+  $("scoreNote").textContent = (n.d<60 || n.t<30) ? t("sc_small", n) : t("sc_ok", n);
+  const item = (k, v, c) => `<span>${t(k)} <b class="num ${c||""}" style="${c?"":"color:var(--text)"}">${v}</b></span>`;
+  $("tradeStats").innerHTML = [
+    item("ts_pf", sells.length && gl>0 ? (gw/gl).toFixed(2) : "—"), item("ts_avgw", wins.length ? signed(gw/wins.length) : "—", wins.length?"up":""),
+    item("ts_avgl", losses.length ? signed(-gl/losses.length) : "—", losses.length?"down":""), item("ts_exp", sells.length ? signed((gw-gl)/sells.length) : "—", sells.length?cls(gw-gl):""),
+    item("ts_expo", Math.round((1-tt.cash/tt.total)*100)+"%"), item("ts_costs", ((S.costs||{}).fee_pct+(S.costs||{}).slippage_pct||0).toFixed(2)+"%")].join("");
+}
 function renderCoinTabs(){
-  const list = S.traded || []; if (!coin || !list.includes(coin)) coin = list[0];
+  const list = Object.keys(S.ohlc || {}); if (!coin || !list.includes(coin)) coin = list[0];
   $("coinTabs").innerHTML = list.map(c => `<button data-c="${esc(c)}" class="${c===coin?"on":""}">${esc(c)}</button>`).join("");
 }
 function renderAlloc(){

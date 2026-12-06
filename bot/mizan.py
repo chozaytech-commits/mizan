@@ -50,13 +50,13 @@ def daily_from_kraken(pair):
     if d.get("error"):
         raise RuntimeError(f"kraken: {d['error']}")
     key = next(k for k in d["result"] if k != "last")
-    return [(int(r[0]), float(r[4])) for r in d["result"][key]]
+    return [(int(r[0]), float(r[4]), float(r[6]), float(r[1]), float(r[2]), float(r[3])) for r in d["result"][key]]
 
 
 def daily_from_coinbase(product):
     d = fetch_json(f"https://api.exchange.coinbase.com/products/{product}/candles?granularity=86400")
     rows = sorted(d, key=lambda r: r[0])
-    return [(int(r[0]), float(r[4])) for r in rows]
+    return [(int(r[0]), float(r[4]), float(r[5]), float(r[3]), float(r[2]), float(r[1])) for r in rows]
 
 
 def fetch_headlines(feeds, per_feed=15):
@@ -81,7 +81,10 @@ def fetch_market(cfg):
     """Returns {"daily": {sym: [(ts, close), ...]}, "fng": (value, ts) | None, "errors": [...]}.
     The last candle of each series is the one still in progress (its close = latest price)."""
     out = {"daily": {}, "fng": None, "errors": [], "news": fetch_headlines(cfg.get("news_feeds", {}))}
-    for sym, ids in cfg["assets"].items():
+    universe = dict(cfg.get("watch", {}))
+    universe.update(cfg["assets"])
+    for sym, ids in universe.items():
+        time.sleep(0.25 if "PYTEST_FAST" not in os.environ else 0)                 # stay well inside the public rate limits
         try:
             out["daily"][sym] = daily_from_kraken(ids["kraken"])
         except Exception as e1:
@@ -90,12 +93,53 @@ def fetch_market(cfg):
             except Exception as e2:
                 out["errors"].append(f"{sym}: {e1} / {e2}")
     try:
-        d = fetch_json("https://api.alternative.me/fng/?limit=1")
+        d = fetch_json("https://api.alternative.me/fng/?limit=30")
         row = d["data"][0]
         out["fng"] = (int(row["value"]), int(row["timestamp"]))
+        out["fng_hist"] = [int(r["value"]) for r in d["data"]][::-1]
     except Exception as e:
         out["errors"].append(f"fng: {e}")
+    try:
+        g = fetch_json("https://api.coingecko.com/api/v3/global", tries=1)["data"]
+        out["global"] = {"mcap": g["total_market_cap"]["usd"], "volume": g["total_volume"]["usd"],
+                         "btc_dom": g["market_cap_percentage"]["btc"], "eth_dom": g["market_cap_percentage"].get("eth"),
+                         "mcap_chg_24h": g.get("market_cap_change_percentage_24h_usd")}
+    except Exception:
+        pass  # optional
     return out
+
+
+def rsi(closes, n=14):
+    if len(closes) < n + 1:
+        return None
+    gains = losses = 0.0
+    for i in range(-n, 0):
+        d = closes[i] - closes[i - 1]
+        gains += max(d, 0)
+        losses += max(-d, 0)
+    return 100.0 if losses == 0 else 100 - 100 / (1 + gains / losses)
+
+
+def market_stats(candles, now):
+    """Descriptive numbers per coin, for the dashboard and the saved logs."""
+    done = completed(candles, now)
+    price = candles[-1][1]
+    closes = [c[1] for c in done]
+    if len(closes) < 2:
+        return {"price": price}
+    back = lambda n: (price / closes[-n] - 1) if len(closes) >= n else None
+    sig = daily_sigma(closes)
+    hi = max(closes[-90:] + [price])
+    lo = min(closes[-90:] + [price])
+    sma100 = sum(closes[-100:]) / 100 if len(closes) >= 100 else None
+    vols = [c[2] for c in done[-30:] if len(c) > 2]
+    cur = candles[-1]
+    return {"price": price, "chg_1d": back(1), "chg_7d": back(7), "chg_30d": back(30), "chg_90d": back(90),
+            "vol_annual": sig * math.sqrt(365) if sig else None, "rsi14": rsi(closes + [price]),
+            "vs_sma100": (price / sma100 - 1) if sma100 else None,
+            "from_high_90d": price / hi - 1, "from_low_90d": price / lo - 1,
+            "volume_usd_today": cur[2] * price if len(cur) > 2 and cur[0] + DAY > now else None,
+            "volume_usd_avg30": (sum(vols) / len(vols)) * price if vols else None}
 
 
 # --------------------------------------------------------------------------
@@ -402,6 +446,15 @@ def step(state, cfg, market, now):
             state["spark"][sym] = [round(c[1], 6) for c in done[-90:]]
     if not state["prices"]:
         return state  # nothing to do without prices
+    state["traded"] = list(cfg["assets"])
+    # daily candles [time, open, high, low, close] for the price chart
+    state["ohlc"] = {sym: [[c[0], c[3], c[4], c[5], c[1]] for c in market["daily"][sym][-120:] if len(c) >= 6]
+                     for sym in cfg["assets"] if market["daily"].get(sym)}
+    state["market"] = {sym: market_stats(c, now) for sym, c in market["daily"].items() if c}
+    if market.get("global"):
+        state["global"] = market["global"]
+    if market.get("fng_hist"):
+        state["fng_hist"] = market["fng_hist"]
 
     book = Book(state, cfg, now)
     if state["bench"] is None and "BTC" in state["prices"]:
@@ -442,6 +495,7 @@ def load_state(cfg, now):
 def append_csv(name, header, rows):
     if not rows:
         return
+    os.makedirs(DATA_DIR, exist_ok=True)
     path = os.path.join(DATA_DIR, name)
     new = not os.path.exists(path)
     with open(path, "a", newline="", encoding="utf-8") as f:
@@ -482,6 +536,19 @@ def write_logs(state, cfg, now, trade_seq0, event_seq0, fresh_news):
                [[e["id"], iso(e["t"]), e["sym"], round(e["move"] * 100, 3), round(e["mult"], 2), e["price"], e["fng"], e["label"],
                  " || ".join(h[1] for h in e["headlines"])]
                 for e in state["events"] if e["id"] > event_seq0])
+    r4 = lambda v, m=1: "" if v is None else round(v * m, 4)
+    append_csv("market.csv",
+               ["time_utc", "symbol", "price", "chg_1d_pct", "chg_7d_pct", "chg_30d_pct", "chg_90d_pct", "volatility_annual_pct",
+                "rsi14", "vs_100d_avg_pct", "from_90d_high_pct", "from_90d_low_pct", "volume_usd_today", "volume_usd_avg30"],
+               [[iso(now), sym, m.get("price"), r4(m.get("chg_1d"), 100), r4(m.get("chg_7d"), 100), r4(m.get("chg_30d"), 100),
+                 r4(m.get("chg_90d"), 100), r4(m.get("vol_annual"), 100), r4(m.get("rsi14")), r4(m.get("vs_sma100"), 100),
+                 r4(m.get("from_high_90d"), 100), r4(m.get("from_low_90d"), 100), r4(m.get("volume_usd_today")), r4(m.get("volume_usd_avg30"))]
+                for sym, m in state.get("market", {}).items()])
+    g = state.get("global")
+    if g:
+        append_csv("global.csv", ["time_utc", "total_market_cap_usd", "total_volume_usd", "btc_dominance_pct", "eth_dominance_pct",
+                                  "market_cap_change_24h_pct", "fear_greed"],
+                   [[iso(now), g.get("mcap"), g.get("volume"), g.get("btc_dom"), g.get("eth_dom"), g.get("mcap_chg_24h"), fng]])
     append_csv("news.csv", ["first_seen_utc", "source", "title", "link"],
                [[iso(n[0]), n[1], n[2], n[3]] for n in fresh_news])
 

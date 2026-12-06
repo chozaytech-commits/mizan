@@ -77,6 +77,35 @@
   },
   "news_feeds": {
     "CoinDesk": "https://www.coindesk.com/arc/outboundfeeds/rss/",
-    "Cointelegraph": "https://cointelegraph.com/rss"
+    "Cointelegraph": "https://cointelegraph.com/rss",
+    "Decrypt": "https://decrypt.co/feed",
+    "The Block": "https://www.theblock.co/rss.xml",
+    "Bitcoin Magazine": "https://bitcoinmagazine.com/feed"
+  },
+  "watch": {
+    "XRP": {
+      "kraken": "XRPUSD",
+      "coinbase": "XRP-USD"
+    },
+    "DOGE": {
+      "kraken": "XDGUSD",
+      "coinbase": "DOGE-USD"
+    },
+    "ADA": {
+      "kraken": "ADAUSD",
+      "coinbase": "ADA-USD"
+    },
+    "LINK": {
+      "kraken": "LINKUSD",
+      "coinbase": "LINK-USD"
+    },
+    "AVAX": {
+      "kraken": "AVAXUSD",
+      "coinbase": "AVAX-USD"
+    },
+    "LTC": {
+      "kraken": "LTCUSD",
+      "coinbase": "LTC-USD"
+    }
   }
 }

@@ -23,7 +23,7 @@ def path(p0, drift, vol, n):
 n_hours = (hist + days) * 24
 hourly = {"BTC": path(60000, 0.00003, 0.006, n_hours),
           "ETH": path(1700, 0.00002, 0.008, n_hours),
-          "SOL": path(75, 0.00000, 0.010, n_hours)}
+          "SOL": path(75, 0.00000, 0.010, n_hours), "XRP": path(1.1, 0.0, 0.011, n_hours)}
 start_h = t0 - hist * DAY
 
 def market(now):
@@ -33,18 +33,20 @@ def market(now):
         rows = []
         for d in range(0, h // 24 + 1):
             last = min(d * 24 + 23, h)
-            rows.append((start_h + d * DAY, px[last]))
+            seg = px[d * 24:last + 1]
+            rows.append((start_h + d * DAY, px[last], 1000.0 + d, seg[0], max(seg), min(seg)))
         daily[sym] = rows
     day = (now // DAY) * DAY
     r = hourly["BTC"]
     chg = r[h] / r[max(0, h - 24 * 14)] - 1
     fng = max(3, min(97, int(50 + chg * 250 + random.Random(day).gauss(0, 8))))
     news = [("TestWire", f"Sample headline for hour {h}", f"https://example.com/n/{h}")] if h % 6 == 0 else []
-    return {"daily": daily, "fng": (fng, day), "errors": [], "news": news}
+    return {"daily": daily, "fng": (fng, day), "errors": [], "news": news, "fng_hist": [fng] * 30,
+            "global": {"mcap": 1.9e12, "volume": 9e10, "btc_dom": 58.5, "eth_dom": 9.1, "mcap_chg_24h": -1.2}}
 
 import shutil, tempfile
 mizan.DATA_DIR = os.path.join(mizan.ROOT, "data")
-for f in ("history.csv", "trades.csv", "events.csv", "news.csv"):
+for f in ("history.csv", "trades.csv", "events.csv", "news.csv", "market.csv", "global.csv"):
     fp = os.path.join(mizan.DATA_DIR, f)
     if os.path.exists(fp): os.remove(fp)
 state = mizan.new_state(cfg, t0)
@@ -75,6 +77,9 @@ rows = lambda f: list(csv.reader(open(os.path.join(mizan.DATA_DIR, f), encoding=
 assert len(rows("history.csv")) == state["runs"] + 1
 assert len(rows("trades.csv")) == state["trade_seq"] + 1 == len(state["trades"]) + 1
 assert len(rows("events.csv")) == state["event_seq"] + 1
+assert len(rows("market.csv")) == state["runs"] * 4 + 1 and len(rows("global.csv")) == state["runs"] + 1
+assert set(state["market"]) == {"BTC", "ETH", "SOL", "XRP"} and state["traded"] == ["BTC", "ETH", "SOL"]
+assert all(len(r) == len(rows("history.csv")[0]) for r in rows("history.csv")[:50])
 assert len(rows("news.csv")) > 10 and len(state["news"]) <= 200
 json.dumps(state)
 print("   logs: history", len(rows("history.csv")) - 1, "| events", state["event_seq"], "| news", len(rows("news.csv")) - 1, "| caution runs", caution_runs)

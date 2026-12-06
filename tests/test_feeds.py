@@ -8,17 +8,18 @@ cb = [[d0 - 86400 * i, 0.5, 2, 1, 200 + i, 9] for i in range(0, 150)]      # new
 orig = mizan.fetch_json
 mizan.fetch_json = lambda url, **k: kr if "kraken" in url else cb
 a = mizan.daily_from_kraken("XBTUSD"); b = mizan.daily_from_coinbase("BTC-USD")
-assert a[-1] == (d0, 100.0) and a[0][0] < a[-1][0] and len(a) == 151
-assert b[-1] == (d0, 200.0) and b[0][0] < b[-1][0]
+assert a[-1] == (d0, 100.0, 9.0, 1.0, 2.0, 0.5) and a[0][0] < a[-1][0] and len(a) == 151
+assert b[-1] == (d0, 200.0, 9.0, 1.0, 2.0, 0.5) and b[0][0] < b[-1][0]
 def boom(url, **k):
     if "kraken" in url: raise RuntimeError("down")
     if "coinbase" in url: return cb
+    if "coingecko" in url: raise RuntimeError("429")
     return {"data": [{"value": "22", "timestamp": str(d0)}]}
 mizan.fetch_json = boom
 mizan.fetch_headlines = lambda feeds: [("X", "Title <b>", "https://e.com/1")]
 cfg = json.load(open(mizan.CONFIG_PATH))
 m = mizan.fetch_market(cfg)
-assert set(m["daily"]) == {"BTC", "ETH", "SOL"} and m["fng"] == (22, d0) and not m["errors"]
+assert set(m["daily"]) == {"BTC", "ETH", "SOL", "XRP", "DOGE", "ADA", "LINK", "AVAX", "LTC"} and m["fng"] == (22, d0) and not m["errors"]
 # full run_once path into a temp data dir
 import tempfile
 tmp = tempfile.mkdtemp(); mizan.DATA_DIR = tmp; mizan.STATE_PATH = os.path.join(tmp, "state.json")

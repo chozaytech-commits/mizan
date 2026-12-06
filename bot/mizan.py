@@ -1,0 +1,540 @@
+#!/usr/bin/env python3
+"""
+Mizan - paper-trading bot (no real money, no exchange keys, no AI in the loop).
+
+Reads public market prices, applies fixed rules, and records virtual trades
+in data/state.json. Pure standard library: nothing to install.
+
+Usage:
+  python bot/mizan.py              one run (what GitHub Actions calls)
+  python bot/mizan.py --loop 900   keep running locally, one run every 900s
+  python bot/mizan.py --reset      delete the saved state and start over
+"""
+import argparse
+import csv
+import json
+import math
+import os
+import sys
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(ROOT, "data")
+STATE_PATH = os.path.join(DATA_DIR, "state.json")
+CONFIG_PATH = os.path.join(ROOT, "config.json")
+DAY = 86400
+MIN_TRADE_USD = 5.0
+MAX_TRADES = 500
+
+
+# --------------------------------------------------------------------------
+# Market data (public endpoints, no key)
+# --------------------------------------------------------------------------
+def fetch_json(url, tries=3, timeout=20):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "mizan-paper-bot/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:  # network errors are expected now and then
+            last = e
+            time.sleep(1.5 * (i + 1))
+    raise RuntimeError(f"fetch failed: {url}: {last}")
+
+
+def daily_from_kraken(pair):
+    d = fetch_json(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=1440")
+    if d.get("error"):
+        raise RuntimeError(f"kraken: {d['error']}")
+    key = next(k for k in d["result"] if k != "last")
+    return [(int(r[0]), float(r[4])) for r in d["result"][key]]
+
+
+def daily_from_coinbase(product):
+    d = fetch_json(f"https://api.exchange.coinbase.com/products/{product}/candles?granularity=86400")
+    rows = sorted(d, key=lambda r: r[0])
+    return [(int(r[0]), float(r[4])) for r in rows]
+
+
+def fetch_headlines(feeds, per_feed=15):
+    """Best-effort news headlines (title + link only) from public RSS feeds."""
+    out = []
+    for source, url in feeds.items():
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "mizan-paper-bot/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                root = ET.fromstring(r.read())
+            for item in list(root.iter("item"))[:per_feed]:
+                title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                if title and link.startswith("http"):
+                    out.append((source, title[:200], link[:400]))
+        except Exception:
+            pass  # news is optional; trading never depends on it
+    return out
+
+
+def fetch_market(cfg):
+    """Returns {"daily": {sym: [(ts, close), ...]}, "fng": (value, ts) | None, "errors": [...]}.
+    The last candle of each series is the one still in progress (its close = latest price)."""
+    out = {"daily": {}, "fng": None, "errors": [], "news": fetch_headlines(cfg.get("news_feeds", {}))}
+    for sym, ids in cfg["assets"].items():
+        try:
+            out["daily"][sym] = daily_from_kraken(ids["kraken"])
+        except Exception as e1:
+            try:
+                out["daily"][sym] = daily_from_coinbase(ids["coinbase"])
+            except Exception as e2:
+                out["errors"].append(f"{sym}: {e1} / {e2}")
+    try:
+        d = fetch_json("https://api.alternative.me/fng/?limit=1")
+        row = d["data"][0]
+        out["fng"] = (int(row["value"]), int(row["timestamp"]))
+    except Exception as e:
+        out["errors"].append(f"fng: {e}")
+    return out
+
+
+# --------------------------------------------------------------------------
+# Accounting
+# --------------------------------------------------------------------------
+def new_state(cfg, now):
+    cap = float(cfg["start_capital"])
+    sleeves = {}
+    for sid, sc in cfg["sleeves"].items():
+        start = round(cap * sc["alloc"], 2)
+        sleeves[sid] = {"alloc": sc["alloc"], "start": start, "cash": start, "pos": {},
+                        "realized": 0.0, "fees": 0.0, "equity": start}
+    return {
+        "version": 1, "name": cfg["name"], "started_at": now, "updated_at": now,
+        "start_capital": cap, "prices": {}, "prev_close": {}, "sleeves": sleeves,
+        "trades": [], "equity": [], "signals": {}, "spark": {},
+        "risk": {"peak": cap, "dd": 0.0, "max_dd": 0.0, "paused": False},
+        "bench": None, "caution": {"active": False, "reasons": []}, "events": [], "news": [],
+        "trade_seq": 0, "event_seq": 0,
+        "last": {"trend_day": 0, "sent_ts": 0, "dca_next": now, "dca_done": 0, "hold_done": False},
+        "runs": 0, "errors": [],
+        "costs": {"fee_pct": cfg["fee_pct"], "slippage_pct": cfg["slippage_pct"]},
+    }
+
+
+class Book:
+    """Executes virtual orders against one sleeve, with fees and slippage."""
+
+    def __init__(self, state, cfg, now):
+        self.s, self.now = state, now
+        self.fee = cfg["fee_pct"] / 100.0
+        self.slip = cfg["slippage_pct"] / 100.0
+
+    def _log(self, **kw):
+        kw["t"] = self.now
+        self.s["trade_seq"] = self.s.get("trade_seq", 0) + 1
+        kw["id"] = self.s["trade_seq"]
+        self.s["trades"].append(kw)
+        del self.s["trades"][:-MAX_TRADES]
+
+    def buy(self, sid, sym, usd, price, reason):
+        sl = self.s["sleeves"][sid]
+        usd = min(usd, sl["cash"])
+        if usd < MIN_TRADE_USD or price <= 0:
+            return False
+        px = price * (1 + self.slip)
+        fee = usd * self.fee
+        qty = (usd - fee) / px
+        pos = sl["pos"].setdefault(sym, {"qty": 0.0, "cost": 0.0})
+        pos["qty"] += qty
+        pos["cost"] += usd
+        sl["cash"] -= usd
+        sl["fees"] += fee
+        self._log(sleeve=sid, sym=sym, side="buy", qty=qty, price=px, value=usd, fee=fee, pnl=None, reason=reason)
+        return True
+
+    def sell(self, sid, sym, qty, price, reason):
+        sl = self.s["sleeves"][sid]
+        pos = sl["pos"].get(sym)
+        if not pos or pos["qty"] <= 0 or price <= 0:
+            return False
+        qty = min(qty, pos["qty"])
+        px = price * (1 - self.slip)
+        gross = qty * px
+        if gross < MIN_TRADE_USD and qty < pos["qty"]:
+            return False
+        fee = gross * self.fee
+        net = gross - fee
+        cost_part = pos["cost"] * qty / pos["qty"]
+        pnl = net - cost_part
+        pos["qty"] -= qty
+        pos["cost"] -= cost_part
+        if pos["qty"] * price < 0.01:
+            del sl["pos"][sym]
+        sl["cash"] += net
+        sl["fees"] += fee
+        sl["realized"] += pnl
+        self._log(sleeve=sid, sym=sym, side="sell", qty=qty, price=px, value=net, fee=fee, pnl=pnl, reason=reason)
+        return True
+
+
+def sleeve_equity(sl, prices):
+    return sl["cash"] + sum(p["qty"] * prices.get(sym, 0.0) for sym, p in sl["pos"].items())
+
+
+def mark(state):
+    total = 0.0
+    for sl in state["sleeves"].values():
+        sl["equity"] = sleeve_equity(sl, state["prices"])
+        total += sl["equity"]
+    return total
+
+
+def update_risk(state, cfg, total):
+    r = state["risk"]
+    r["peak"] = max(r["peak"], total)
+    r["dd"] = max(0.0, 1 - total / r["peak"]) if r["peak"] > 0 else 0.0
+    r["max_dd"] = max(r["max_dd"], r["dd"])
+    if not r["paused"] and r["dd"] >= cfg["risk"]["dd_pause"]:
+        r["paused"] = True
+    elif r["paused"] and r["dd"] <= cfg["risk"]["dd_resume"]:
+        r["paused"] = False
+
+
+# --------------------------------------------------------------------------
+# Strategies
+# --------------------------------------------------------------------------
+def completed(candles, now):
+    """Drop the candle that is still forming."""
+    return [c for c in candles if c[0] + DAY <= now]
+
+
+def trend_signal(closes, sc):
+    """Time-series momentum ensemble with volatility targeting. Returns dict or None."""
+    need = max(max(sc["lookbacks"]), sc["sma"], sc["vol_window"]) + 1
+    if len(closes) < need:
+        return None
+    last = closes[-1]
+    votes = [last > closes[-1 - lb] for lb in sc["lookbacks"]]
+    sma = sum(closes[-sc["sma"]:]) / sc["sma"]
+    votes.append(last > sma)
+    score = sum(votes) / len(votes)
+    w = closes[-(sc["vol_window"] + 1):]
+    rets = [math.log(w[i + 1] / w[i]) for i in range(len(w) - 1)]
+    mean = sum(rets) / len(rets)
+    var = sum((x - mean) ** 2 for x in rets) / (len(rets) - 1)
+    vol = math.sqrt(var) * math.sqrt(365)
+    scale = min(1.0, sc["target_vol"] / vol) if vol > 0 else 1.0
+    return {"score": score, "votes": votes, "vol": vol, "scale": scale,
+            "target": score * scale / len(sc["assets"]), "sma": sma}
+
+
+def run_trend(state, cfg, market, book, now):
+    sc = cfg["sleeves"]["trend"]
+    sl = state["sleeves"]["trend"]
+    sig, newest = {}, 0
+    for sym in sc["assets"]:
+        done = completed(market["daily"].get(sym, []), now)
+        if not done:
+            continue
+        s = trend_signal([c[1] for c in done], sc)
+        if s:
+            sig[sym] = s
+            newest = max(newest, done[-1][0])
+    eq = sleeve_equity(sl, state["prices"])
+    for sym, s in sig.items():
+        pos = sl["pos"].get(sym)
+        s["current"] = (pos["qty"] * state["prices"][sym] / eq) if pos and eq > 0 else 0.0
+    state["signals"]["trend"] = sig
+    if not sig or newest <= state["last"]["trend_day"]:
+        return  # act once per finished daily candle
+    state["last"]["trend_day"] = newest
+    band = sc["band"] / len(sc["assets"])
+    orders = []
+    for sym, s in sig.items():
+        diff = s["target"] - s["current"]
+        if abs(diff) > band or (s["target"] == 0 and s["current"] > 0):
+            orders.append((diff, sym, s))
+    for diff, sym, s in sorted(orders):  # sells first, to free cash
+        px = state["prices"][sym]
+        why = f"trend {int(round(s['score'] * 3))}/3, vol {s['vol'] * 100:.0f}%"
+        if diff < 0:
+            pos = sl["pos"][sym]
+            qty = pos["qty"] if s["target"] == 0 else (-diff * eq) / px
+            book.sell("trend", sym, qty, px, why)
+        elif not state["risk"]["paused"] and not state["caution"]["active"]:
+            book.buy("trend", sym, diff * eq, px, why)
+
+
+def run_dca(state, cfg, book, now):
+    sc = cfg["sleeves"]["dca"]
+    sl, last = state["sleeves"]["dca"], state["last"]
+    while last["dca_done"] < sc["installments"] and now >= last["dca_next"]:
+        n = last["dca_done"] + 1
+        part = sl["start"] / sc["installments"]
+        for sym, w in sc["weights"].items():
+            if sym in state["prices"]:
+                book.buy("dca", sym, part * w, state["prices"][sym], f"installment {n}/{sc['installments']}")
+        last["dca_done"] = n
+        last["dca_next"] += sc["interval_days"] * DAY
+    state["signals"]["dca"] = {"done": last["dca_done"], "total": sc["installments"], "next": last["dca_next"]}
+
+
+def run_hold(state, cfg, book):
+    sc = cfg["sleeves"]["hold"]
+    if state["last"]["hold_done"]:
+        return
+    if not all(sym in state["prices"] for sym in sc["weights"]):
+        return
+    start = state["sleeves"]["hold"]["start"]
+    for sym, w in sc["weights"].items():
+        book.buy("hold", sym, start * w, state["prices"][sym], "buy and hold")
+    state["last"]["hold_done"] = True
+
+
+def run_sentiment(state, cfg, market, book):
+    sc = cfg["sleeves"]["sentiment"]
+    sl = state["sleeves"]["sentiment"]
+    fng = market.get("fng")
+    if not fng:
+        return
+    value, ts = fng
+    zone = "fear" if value <= sc["buy_below"] else "greed" if value >= sc["sell_above"] else "neutral"
+    state["signals"]["sentiment"] = {"value": value, "ts": ts, "zone": zone}
+    sym = sc["asset"]
+    if ts <= state["last"]["sent_ts"] or sym not in state["prices"]:
+        return  # act once per index reading (it updates daily)
+    state["last"]["sent_ts"] = ts
+    px = state["prices"][sym]
+    if zone == "fear" and not state["risk"]["paused"]:
+        book.buy("sentiment", sym, sl["start"] * sc["step"], px, f"fear & greed {value}")
+    elif zone == "greed" and sym in sl["pos"]:
+        pos = sl["pos"][sym]
+        qty = pos["qty"] * sc["step"]
+        if (pos["qty"] - qty) * px < 10:
+            qty = pos["qty"]
+        book.sell("sentiment", sym, qty, px, f"fear & greed {value}")
+
+
+def daily_sigma(closes, window=30):
+    w = closes[-(window + 1):]
+    if len(w) < 10:
+        return None
+    rets = [math.log(w[i + 1] / w[i]) for i in range(len(w) - 1)]
+    mean = sum(rets) / len(rets)
+    return math.sqrt(sum((x - mean) ** 2 for x in rets) / (len(rets) - 1))
+
+
+def run_caution(state, cfg, market, now):
+    """Turbulence filter. Flags (a) scheduled high-impact days and (b) abnormal moves:
+    today's change larger than N x the asset's normal daily move. While active, the
+    trend sleeve opens no new positions. Every abnormal move is logged as an event."""
+    cc = cfg.get("caution", {})
+    k = cc.get("shock_sigma", 2.0)
+    today = time.strftime("%Y-%m-%d", time.gmtime(now))
+    reasons, moves = [], {}
+    label = cc.get("event_days", {}).get(today)
+    if label:
+        reasons.append(f"Scheduled event today: {label}")
+    for sym, candles in market["daily"].items():
+        done = completed(candles, now)
+        if len(done) < 12 or sym not in state["prices"]:
+            continue
+        sigma = daily_sigma([c[1] for c in done])
+        if not sigma:
+            continue
+        move = state["prices"][sym] / done[-1][1] - 1
+        mult = abs(move) / sigma
+        moves[sym] = {"move": move, "sigma": sigma, "mult": mult}
+        if mult >= k:
+            if sym == "BTC":
+                reasons.append(f"BTC moved {move * 100:+.1f}% today ({mult:.1f}x its normal daily move)")
+            key = f"{today}:{sym}"
+            if not any(e["key"] == key for e in state["events"]):
+                state["event_seq"] = state.get("event_seq", 0) + 1
+                fng = (market.get("fng") or (None, None))[0]
+                state["events"].append({
+                    "id": state["event_seq"], "key": key, "t": now, "sym": sym, "move": move, "mult": mult,
+                    "price": state["prices"][sym], "fng": fng, "label": label or "",
+                    "headlines": [[n[1], n[2], n[3]] for n in state["news"][-5:]][::-1]})
+                del state["events"][:-60]
+    state["caution"] = {"active": bool(reasons), "reasons": reasons, "moves": moves, "k": k}
+
+
+def merge_news(state, market, now):
+    seen = {n[3] for n in state["news"]}
+    fresh = []
+    for source, title, link in reversed(market.get("news", [])):
+        if link not in seen:
+            seen.add(link)
+            row = [now, source, title, link]
+            state["news"].append(row)
+            fresh.append(row)
+    del state["news"][:-200]
+    return fresh
+
+
+# --------------------------------------------------------------------------
+# One step
+# --------------------------------------------------------------------------
+def compact_equity(points, now):
+    """Keep every point for the last 3 days, one per hour before that."""
+    out, seen = [], set()
+    for p in points:
+        if now - p[0] <= 3 * DAY:
+            out.append(p)
+        else:
+            h = p[0] // 3600
+            if h not in seen:
+                seen.add(h)
+                out.append(p)
+    return out
+
+
+def step(state, cfg, market, now):
+    state["errors"] = market.get("errors", [])
+    for sym, candles in market["daily"].items():
+        if not candles:
+            continue
+        state["prices"][sym] = candles[-1][1]
+        done = completed(candles, now)
+        if done:
+            state["prev_close"][sym] = done[-1][1]
+            state["spark"][sym] = [round(c[1], 6) for c in done[-90:]]
+    if not state["prices"]:
+        return state  # nothing to do without prices
+
+    book = Book(state, cfg, now)
+    if state["bench"] is None and "BTC" in state["prices"]:
+        # Reference line: the whole capital in BTC from the first run, same costs.
+        px = state["prices"]["BTC"] * (1 + book.slip)
+        cap = state["start_capital"]
+        state["bench"] = {"sym": "BTC", "qty": cap * (1 - book.fee) / px, "start_price": state["prices"]["BTC"]}
+
+    for k_, v_ in (("caution", {"active": False, "reasons": []}), ("events", []), ("news", [])):
+        state.setdefault(k_, v_)          # older state files
+    state["_fresh_news"] = merge_news(state, market, now)
+    update_risk(state, cfg, mark(state))
+    run_caution(state, cfg, market, now)
+    run_hold(state, cfg, book)
+    run_dca(state, cfg, book, now)
+    run_trend(state, cfg, market, book, now)
+    run_sentiment(state, cfg, market, book)
+    total = mark(state)
+    update_risk(state, cfg, total)
+
+    bench = state["bench"]["qty"] * state["prices"]["BTC"] if state["bench"] else state["start_capital"]
+    row = [now, round(total, 2), round(bench, 2)] + [round(state["sleeves"][k]["equity"], 2) for k in cfg["sleeves"]]
+    state["equity"].append(row)
+    state["equity"] = compact_equity(state["equity"], now)
+    state["equity_cols"] = ["t", "total", "bench"] + list(cfg["sleeves"])
+    state["updated_at"] = now
+    state["runs"] += 1
+    return state
+
+
+def load_state(cfg, now):
+    if os.path.exists(STATE_PATH):
+        with open(STATE_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    return new_state(cfg, now)
+
+
+def append_csv(name, header, rows):
+    if not rows:
+        return
+    path = os.path.join(DATA_DIR, name)
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(header)
+        w.writerows(rows)
+
+
+def iso(ts):
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(ts))
+
+
+def write_logs(state, cfg, now, trade_seq0, event_seq0, fresh_news):
+    """Permanent, analysis-friendly logs (CSV opens in Excel / Google Sheets)."""
+    syms = list(cfg["assets"])
+    sleeves = list(cfg["sleeves"])
+    mv = state["caution"].get("moves", {})
+    fng = state["signals"].get("sentiment", {}).get("value", "")
+    eq = state["equity"][-1] if state["equity"] else [now, "", ""] + [""] * len(sleeves)
+    append_csv("history.csv",
+               ["time_utc"] + [f"{s}_price" for s in syms] + [f"{s}_day_change_pct" for s in syms]
+               + [f"{s}_normal_daily_move_pct" for s in syms]
+               + ["fear_greed", "caution_active", "caution_reasons", "risk_gate_paused",
+                  "equity_total", "btc_hold_benchmark"] + [f"equity_{k}" for k in sleeves] + ["drawdown_pct"],
+               [[iso(now)] + [state["prices"].get(s, "") for s in syms]
+                + [round(mv[s]["move"] * 100, 3) if s in mv else "" for s in syms]
+                + [round(mv[s]["sigma"] * 100, 3) if s in mv else "" for s in syms]
+                + [fng, int(state["caution"]["active"]), " | ".join(state["caution"]["reasons"]),
+                   int(state["risk"]["paused"])] + eq[1:] + [round(state["risk"]["dd"] * 100, 3)]])
+    append_csv("trades.csv",
+               ["id", "time_utc", "sleeve", "side", "symbol", "qty", "price", "value_usd", "fee_usd", "realized_pnl_usd", "reason"],
+               [[t["id"], iso(t["t"]), t["sleeve"], t["side"], t["sym"], t["qty"], t["price"], round(t["value"], 4),
+                 round(t["fee"], 4), "" if t["pnl"] is None else round(t["pnl"], 4), t["reason"]]
+                for t in state["trades"] if t.get("id", 0) > trade_seq0])
+    append_csv("events.csv",
+               ["id", "time_utc", "symbol", "day_change_pct", "times_normal_move", "price", "fear_greed", "scheduled_event", "headlines_at_the_time"],
+               [[e["id"], iso(e["t"]), e["sym"], round(e["move"] * 100, 3), round(e["mult"], 2), e["price"], e["fng"], e["label"],
+                 " || ".join(h[1] for h in e["headlines"])]
+                for e in state["events"] if e["id"] > event_seq0])
+    append_csv("news.csv", ["first_seen_utc", "source", "title", "link"],
+               [[iso(n[0]), n[1], n[2], n[3]] for n in fresh_news])
+
+
+def save_state(state):
+    os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+    tmp = STATE_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f, separators=(",", ":"))
+    os.replace(tmp, STATE_PATH)
+
+
+def run_once():
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        cfg = json.load(f)
+    now = int(time.time())
+    state = load_state(cfg, now)
+    n_before = len(state["trades"])
+    t0, e0 = state.get("trade_seq", 0), state.get("event_seq", 0)
+    for i, t in enumerate(state["trades"]):       # ids for trades saved by an older version
+        t.setdefault("id", 0)
+    market = fetch_market(cfg)
+    step(state, cfg, market, now)
+    fresh = state.pop("_fresh_news", [])
+    if state["prices"]:
+        write_logs(state, cfg, now, t0, e0, fresh)
+    save_state(state)
+    total = sum(sl["equity"] for sl in state["sleeves"].values())
+    print(f"[mizan] equity ${total:,.2f} | new trades {len(state['trades']) - n_before} | "
+          f"drawdown {state['risk']['dd'] * 100:.1f}% | caution {state['caution']['active']} | errors {len(state['errors'])}")
+    for e in state["errors"]:
+        print("  warn:", e)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--loop", type=int, default=0, help="seconds between runs (local use)")
+    ap.add_argument("--reset", action="store_true")
+    a = ap.parse_args()
+    if a.reset and os.path.exists(STATE_PATH):
+        os.remove(STATE_PATH)
+        print("[mizan] state reset")
+    while True:
+        try:
+            run_once()
+        except Exception as e:
+            print("[mizan] run failed:", e, file=sys.stderr)
+            if not a.loop:
+                sys.exit(1)
+        if not a.loop:
+            break
+        time.sleep(a.loop)
+
+
+if __name__ == "__main__":
+    main()

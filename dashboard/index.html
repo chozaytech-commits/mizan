@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizan · Paper Trading Desk</title>
+<style>
+:root{
+  --bg:#090c11; --panel:#10151d; --panel2:#151c26; --line:#1f2835; --text:#e8edf4; --muted:#8693a5; --dim:#5b6676;
+  --up:#2fd47e; --down:#ff5d6c; --gold:#e8b84a; --trend:#5aa9ff; --dca:#b58cff; --hold:#e8b84a; --sent:#ff9f5a; --bench:#7d8898;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI","SF Pro Text",system-ui,sans-serif;font-size:14px;line-height:1.5}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.wrap{max-width:1320px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;background:linear-gradient(135deg,#131a24,#0e131a);border:1px solid var(--line);border-radius:14px}
+.logo{width:42px;height:42px;border-radius:11px;background:var(--gold);color:#17120a;display:grid;place-items:center;font-size:22px;font-weight:700}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:12px}
+.badge{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);white-space:nowrap}
+.status{margin-inline-start:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-inline-end:6px}
+.dot.on{background:var(--up);box-shadow:0 0 0 0 rgba(47,212,126,.6);animation:pulse 1.6s infinite}
+.dot.warn{background:var(--gold)}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(47,212,126,0)}100%{box-shadow:0 0 0 0 rgba(47,212,126,0)}}
+.grid{display:grid;gap:12px;margin-top:12px}
+.g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g6{grid-template-columns:repeat(6,1fr)}
+.split{grid-template-columns:1.7fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.card h2{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:8px;letter-spacing:.3px}
+.card h2 .tag{margin-inline-start:auto;font-weight:400;color:var(--dim)}
+.kpi .v{font-size:22px;font-weight:700;margin-top:2px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+.tick{display:flex;align-items:center;gap:12px}
+.tick .sym{font-weight:700;font-size:15px}
+.tick .px{font-size:20px;font-weight:700;border-radius:6px;padding:0 4px;transition:background .6s}
+.flash-up{background:rgba(47,212,126,.28)!important;transition:none!important}
+.flash-down{background:rgba(255,93,108,.28)!important;transition:none!important}
+canvas{display:block;width:100%}
+.spark{height:38px;flex:1;min-width:60px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
+.seg{margin-inline-start:auto;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--muted);padding:4px 11px;font:inherit;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--panel2);color:var(--text)}
+.chartbox{position:relative}
+#tip{position:absolute;pointer-events:none;background:#0b0f15;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;display:none;white-space:nowrap;z-index:5}
+.sleeve{border-top:3px solid var(--c)}
+.sleeve .name{font-weight:700;font-size:14px}
+.sleeve .eq{font-size:19px;font-weight:700;margin:4px 0 0}
+.sleeve .note{font-size:12px;color:var(--muted);margin-top:6px;min-height:36px}
+.bar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--c,var(--gold));border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--dim);font-weight:500;font-size:11px;text-align:start;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #161d28;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600}
+.pill.buy{background:rgba(47,212,126,.14);color:var(--up)} .pill.sell{background:rgba(255,93,108,.14);color:var(--down)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.chip b{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.feed{max-height:430px;overflow-y:auto}
+.feed .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #161d28}
+.feed .row.new{animation:newrow 2.4s}
+@keyframes newrow{0%{background:rgba(232,184,74,.25)}100%{background:none}}
+.feed .t{color:var(--dim);font-size:11px}
+.votes{display:inline-flex;gap:4px;direction:ltr}
+.votes i{width:10px;height:10px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
+.votes i.y{background:var(--up);border-color:var(--up)}
+.sigrow{display:grid;grid-template-columns:44px auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #161d28;font-size:12px}
+.gauge{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff5d6c,#e8b84a 50%,#2fd47e);direction:ltr;margin:10px 0 4px}
+.gauge i{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:2px;transform:translateX(-2px)}
+.caution{border:1px solid var(--gold);background:rgba(232,184,74,.08);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:12px}
+.caution b{color:var(--gold)}
+.ev{padding:9px 2px;border-bottom:1px solid #161d28}
+.ev a,.nw a{color:var(--muted);text-decoration:none;display:block;font-size:12px;margin-top:3px;white-space:normal}
+.ev a:hover,.nw a:hover{color:var(--text)}
+.nw{padding:7px 2px;border-bottom:1px solid #161d28}
+.nw a{color:var(--text);font-size:13px;margin:0}
+.empty{color:var(--muted);text-align:center;padding:26px 8px}
+footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
+#toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:#0b0f15;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;display:none;z-index:20;font-size:13px}
+@media(max-width:1000px){.g6{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{padding:8px}.g6,.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.kpi .v{font-size:18px}.status{margin-inline-start:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">M</div>
+    <div>
+      <h1>MIZAN</h1>
+      <div class="sub">Strategy engine · paper trading on real prices</div>
+    </div>
+    <span class="badge">PAPER MONEY · NO REAL ORDERS</span>
+    <div class="status">
+      <span><i class="dot" id="feedDot"></i><span id="feedTxt">Prices: connecting</span></span>
+      <span><i class="dot" id="botDot"></i><span id="botTxt">Bot: —</span></span>
+      <span id="dayTxt"></span>
+    </div>
+  </header>
+
+  <div class="grid g3" id="tickers"></div>
+
+  <div class="grid g6">
+    <div class="card kpi"><div class="l">Portfolio value</div><div class="v num" id="kTotal">—</div><div class="s">Starting capital <span class="num" id="kStart"></span></div></div>
+    <div class="card kpi"><div class="l">Profit / loss</div><div class="v num" id="kPnl">—</div><div class="s num" id="kPnlPct"></div></div>
+    <div class="card kpi"><div class="l">vs. holding BTC</div><div class="v num" id="kVs">—</div><div class="s">BTC only: <span class="num" id="kBench"></span></div></div>
+    <div class="card kpi"><div class="l">Current drawdown</div><div class="v num" id="kDd">—</div><div class="s">Max: <span class="num" id="kMaxDd"></span></div></div>
+    <div class="card kpi"><div class="l">Trades</div><div class="v num" id="kTrades">—</div><div class="s">Win rate: <span class="num" id="kWin"></span></div></div>
+    <div class="card kpi"><div class="l">Fees paid</div><div class="v num" id="kFees">—</div><div class="s">Uninvested cash: <span class="num" id="kCash"></span></div></div>
+  </div>
+
+  <div class="grid split">
+    <div class="card">
+      <h2>Performance (return % since start)
+        <div class="seg" id="range"><button data-r="1">24H</button><button data-r="7">7D</button><button data-r="0" class="on">ALL</button></div>
+      </h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--gold)"></i>Mizan</span>
+        <span><i class="sw" style="background:var(--bench)"></i>Buy &amp; hold BTC only</span>
+      </div>
+      <div class="chartbox"><canvas id="chart" height="300"></canvas><div id="tip"></div></div>
+    </div>
+    <div class="card">
+      <h2>Live signals <span class="tag" id="gateTxt"></span></h2>
+      <div id="caution"></div>
+      <div id="signals"><div class="empty">Waiting for the first run</div></div>
+    </div>
+  </div>
+
+  <div class="grid g4" id="sleeves"></div>
+
+  <div class="grid split">
+    <div class="card">
+      <h2>Open positions <span class="tag">updates on every price tick</span></h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Asset</th><th>Strategy</th><th>Quantity</th><th>Avg cost</th><th>Price now</th><th>Value</th><th>Profit / loss</th></tr></thead>
+        <tbody id="positions"><tr><td colspan="7" class="empty">No positions</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Trade log <span class="tag" id="tradeCount"></span></h2>
+      <div class="feed" id="feed"><div class="empty">No trades yet</div></div>
+    </div>
+  </div>
+
+  <div class="grid split">
+    <div class="card">
+      <h2>Market shocks log <span class="tag">abnormal moves, saved with the headlines of that moment</span></h2>
+      <div class="feed" id="events"><div class="empty">No abnormal moves recorded yet</div></div>
+    </div>
+    <div class="card">
+      <h2>Latest headlines <span class="tag">saved to news.csv</span></h2>
+      <div class="feed" id="news"><div class="empty">No headlines captured yet</div></div>
+    </div>
+  </div>
+
+  <footer>
+    Mizan is a paper-trading experiment: prices are real, money is virtual, and no order is ever sent to an exchange. Results do not predict future performance and are not investment advice.
+    <div id="errTxt"></div>
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const SLEEVES = {
+  trend:     {name:"Trend Following", color:"#5aa9ff", desc:"Time-series momentum (20d, 60d, 100d average), sized down when volatility is high"},
+  dca:       {name:"Weekly DCA", color:"#b58cff", desc:"Fixed instalment every week regardless of price"},
+  hold:      {name:"Buy & Hold", color:"#e8b84a", desc:"Bought once and held. The reference to beat"},
+  sentiment: {name:"Crowd Sentiment", color:"#ff9f5a", desc:"Experimental: buys extreme fear, sells extreme greed"}
+};
+const WS_SYMBOL = {BTC:"BTC/USD", ETH:"ETH/USD", SOL:"SOL/USD"};
+const $ = id => document.getElementById(id);
+let S = null, live = {}, liveAt = 0, range = 0, seenTrades = null, hoverX = null;
+
+const usd = (v, d=2) => (v<0?"-":"") + "$" + Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const signed = (v, d=2) => (v>0?"+":v<0?"-":"") + "$" + Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = v => (v>0?"▲ +":v<0?"▼ ":"") + (v*100).toFixed(2) + "%";
+const cls = v => v>1e-9 ? "up" : v<-1e-9 ? "down" : "flat";
+const pxFmt = p => p>=1000 ? p.toLocaleString("en-US",{maximumFractionDigits:1,minimumFractionDigits:1}) : p>=1 ? p.toFixed(2) : p.toFixed(4);
+const price = sym => live[sym] ?? (S && S.prices[sym]) ?? 0;
+function ago(ts){ const s=Math.max(0,Date.now()/1000-ts); if(s<90) return "just now"; if(s<5400) return Math.round(s/60)+"m ago"; if(s<172800) return Math.round(s/3600)+"h ago"; return Math.round(s/86400)+"d ago"; }
+function stamp(ts){ const d=new Date(ts*1000); return d.toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}); }
+function setNum(el, text, c){ if(el.textContent!==text) el.textContent=text; if(c!==undefined) el.className=el.className.replace(/\b(up|down|flat)\b/g,"").trim()+" "+c; }
+
+/* ---------- state loading ---------- */
+async function loadState(){
+  for (const path of ["data/state.json","../data/state.json"]) {
+    try {
+      const r = await fetch(path+"?t="+Date.now(), {cache:"no-store"});
+      if (!r.ok) continue;
+      const s = await r.json();
+      const first = !S;
+      S = s;
+      if (first) buildStatic();
+      announceTrades();
+      renderAll();
+      return;
+    } catch(e) {}
+  }
+  if (!S) $("botTxt").textContent = "Bot: waiting for the first run";
+}
+
+/* ---------- live prices ---------- */
+let ws = null, pollTimer = null;
+function onTick(sym, p){
+  if (!(p>0)) return;
+  const prev = live[sym];
+  live[sym] = p; liveAt = Date.now();
+  const el = document.querySelector(`[data-px="${sym}"]`);
+  if (el && prev && p!==prev){ el.classList.remove("flash-up","flash-down"); void el.offsetWidth; el.classList.add(p>prev?"flash-up":"flash-down"); setTimeout(()=>el.classList.remove("flash-up","flash-down"),120); }
+  scheduleRender();
+}
+function connectWS(){
+  try {
+    ws = new WebSocket("wss://ws.kraken.com/v2");
+    ws.onopen = () => ws.send(JSON.stringify({method:"subscribe",params:{channel:"ticker",symbol:Object.values(WS_SYMBOL)}}));
+    ws.onmessage = ev => {
+      const m = JSON.parse(ev.data);
+      if (m.channel!=="ticker" || !m.data) return;
+      for (const d of m.data){ const sym = Object.keys(WS_SYMBOL).find(k=>WS_SYMBOL[k]===d.symbol); if (sym) onTick(sym, +d.last); }
+    };
+    ws.onclose = () => setTimeout(connectWS, 5000);
+    ws.onerror = () => { try{ws.close()}catch(e){} };
+  } catch(e) { setTimeout(connectWS, 8000); }
+}
+async function pollFallback(){
+  if (Date.now()-liveAt < 12000) return;           // websocket is healthy
+  for (const sym of Object.keys(WS_SYMBOL)) {
+    try { const r = await fetch(`https://api.coinbase.com/v2/prices/${sym}-USD/spot`); const j = await r.json(); onTick(sym, +j.data.amount); } catch(e) {}
+  }
+}
+
+/* ---------- derived numbers ---------- */
+function sleeveEq(sl){ let v = sl.cash; for (const [sym,p] of Object.entries(sl.pos)) v += p.qty*price(sym); return v; }
+function totals(){
+  let total=0, cash=0, fees=0;
+  for (const sl of Object.values(S.sleeves)){ total+=sleeveEq(sl); cash+=sl.cash; fees+=sl.fees; }
+  const bench = S.bench ? S.bench.qty*price(S.bench.sym) : S.start_capital;
+  return {total, cash, fees, bench};
+}
+
+/* ---------- static skeleton ---------- */
+function buildStatic(){
+  $("tickers").innerHTML = Object.keys(S.prices).map(sym => `
+    <div class="card tick"><div><div class="sym num">${sym}</div><div class="sub">USD</div></div>
+      <div><div class="px num" data-px="${sym}">—</div><div class="num" data-chg="${sym}" style="font-size:12px"></div></div>
+      <canvas class="spark" data-spark="${sym}" height="38"></canvas></div>`).join("");
+  $("sleeves").innerHTML = Object.keys(S.sleeves).map(id => { const m = SLEEVES[id]||{name:id,color:"#888",desc:""}; return `
+    <div class="card sleeve" style="--c:${m.color}">
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="name">${m.name}</span><span class="sub num" style="margin-inline-start:auto">${Math.round(S.sleeves[id].alloc*100)}%</span></div>
+      <div class="eq num" data-seq="${id}">—</div><div class="num" data-spnl="${id}" style="font-size:12px"></div>
+      <canvas class="spark" data-sspark="${id}" height="38" style="margin-top:8px"></canvas>
+      <div class="note" data-snote="${id}">${m.desc}</div>
+      <div class="sub">Invested <span class="num" data-sinv="${id}"></span></div><div class="bar"><i data-sbar="${id}"></i></div>
+    </div>`; }).join("");
+}
+
+/* ---------- rendering ---------- */
+let raf = 0;
+function scheduleRender(){ if (!raf) raf = requestAnimationFrame(()=>{ raf=0; if (S) renderLive(); }); }
+function renderAll(){ renderLive(); renderSignals(); renderFeed(); renderSparks(); renderEvents(); }
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u) ? esc(u) : "#";
+function renderEvents(){
+  const c = S.caution||{};
+  $("caution").innerHTML = c.active ? `<div class="caution"><b>▲ Caution mode: trend sleeve is not opening new positions</b><br>${c.reasons.map(esc).join("<br>")}</div>` : "";
+  const ev = (S.events||[]).slice().reverse();
+  $("events").innerHTML = ev.length ? ev.map(e => `<div class="ev">
+      <div style="display:flex;gap:10px;align-items:baseline"><b class="num">${esc(e.sym)}</b>
+        <span class="num ${cls(e.move)}">${pct(e.move)}</span>
+        <span class="sub num">${e.mult.toFixed(1)}× normal · @ ${pxFmt(e.price)}${e.fng!=null?" · F&G "+e.fng:""}</span>
+        <span class="t num" style="margin-inline-start:auto;color:var(--dim);font-size:11px">${stamp(e.t)}</span></div>
+      ${e.label?`<div class="sub">Scheduled: ${esc(e.label)}</div>`:""}
+      ${(e.headlines||[]).slice(0,3).map(h=>`<a href="${safeUrl(h[2])}" target="_blank" rel="noopener noreferrer">› ${esc(h[1])} <span style="color:var(--dim)">(${esc(h[0])})</span></a>`).join("")}
+    </div>`).join("") : `<div class="empty">No abnormal moves recorded yet</div>`;
+  const nw = (S.news||[]).slice(-25).reverse();
+  $("news").innerHTML = nw.length ? nw.map(n => `<div class="nw"><a href="${safeUrl(n[3])}" target="_blank" rel="noopener noreferrer">${esc(n[2])}</a>
+      <div class="t num" style="color:var(--dim);font-size:11px">${esc(n[1])} · ${stamp(n[0])}</div></div>`).join("") : `<div class="empty">No headlines captured yet</div>`;
+}
+
+function renderLive(){
+  const t = totals(), start = S.start_capital, pnl = t.total-start;
+  setNum($("kTotal"), usd(t.total)); $("kStart").textContent = usd(start,0);
+  setNum($("kPnl"), signed(pnl), cls(pnl)); setNum($("kPnlPct"), pct(pnl/start), cls(pnl));
+  const vs = t.total-t.bench; setNum($("kVs"), signed(vs), cls(vs)); $("kBench").textContent = usd(t.bench);
+  const peak = Math.max(S.risk.peak, t.total), dd = Math.max(0, 1-t.total/peak);
+  setNum($("kDd"), dd>0.0005 ? "▼ -"+(dd*100).toFixed(2)+"%" : "0.00%", dd>0.0005?"down":"flat");
+  $("kMaxDd").textContent = "-"+(Math.max(S.risk.max_dd,dd)*100).toFixed(2)+"%";
+  const sells = S.trades.filter(x=>x.side==="sell"), wins = sells.filter(x=>x.pnl>0).length;
+  $("kTrades").textContent = S.trades.length; $("kWin").textContent = sells.length ? Math.round(wins/sells.length*100)+"% ("+wins+"/"+sells.length+")" : "—";
+  $("kFees").textContent = usd(t.fees); $("kCash").textContent = usd(t.cash,0);
+
+  for (const sym of Object.keys(S.prices)){
+    const p = price(sym), el = document.querySelector(`[data-px="${sym}"]`); if (el) setNum(el, pxFmt(p));
+    const pc = S.prev_close[sym], c = document.querySelector(`[data-chg="${sym}"]`);
+    if (c && pc){ const ch = p/pc-1; c.textContent = pct(ch)+" today"; c.className = "num "+cls(ch); }
+  }
+  for (const [id,sl] of Object.entries(S.sleeves)){
+    const eq = sleeveEq(sl), d = eq-sl.start;
+    setNum(document.querySelector(`[data-seq="${id}"]`), usd(eq));
+    const e = document.querySelector(`[data-spnl="${id}"]`); e.textContent = signed(d)+"  "+pct(d/sl.start); e.className = "num "+cls(d);
+    const inv = eq>0 ? 1-sl.cash/eq : 0;
+    document.querySelector(`[data-sinv="${id}"]`).textContent = Math.round(inv*100)+"%";
+    document.querySelector(`[data-sbar="${id}"]`).style.width = Math.round(inv*100)+"%";
+  }
+  renderPositions(); drawChart();
+
+  const fresh = Date.now()-liveAt < 15000;
+  $("feedDot").className = "dot"+(fresh?" on":" warn");
+  $("feedTxt").textContent = fresh ? "Prices: live" : "Prices: last bot reading";
+  const lag = Date.now()/1000-S.updated_at;
+  $("botDot").className = "dot"+(lag<2700?" on":" warn");
+  $("botTxt").textContent = "Bot: last run "+ago(S.updated_at);
+  $("dayTxt").textContent = "Day "+(Math.floor((Date.now()/1000-S.started_at)/86400)+1)+" of the experiment";
+  $("errTxt").textContent = S.errors && S.errors.length ? "Warning: some data could not be fetched in the last run ("+S.errors.length+")" : "";
+}
+
+function renderPositions(){
+  const rows = [];
+  for (const [id,sl] of Object.entries(S.sleeves)) for (const [sym,p] of Object.entries(sl.pos)){
+    const px = price(sym), val = p.qty*px, pl = val-p.cost, m = SLEEVES[id]||{name:id,color:"#888"};
+    rows.push({val, html:`<tr><td class="num"><b>${sym}</b></td><td><span class="chip" style="--c:${m.color}"><b></b>${m.name}</span></td>
+      <td class="num">${p.qty.toFixed(p.qty<1?5:3)}</td><td class="num">${pxFmt(p.cost/p.qty)}</td><td class="num">${pxFmt(px)}</td>
+      <td class="num">${usd(val)}</td><td class="num ${cls(pl)}">${signed(pl)} &nbsp;${pct(pl/p.cost)}</td></tr>`});
+  }
+  rows.sort((a,b)=>b.val-a.val);
+  $("positions").innerHTML = rows.length ? rows.map(r=>r.html).join("") : `<tr><td colspan="7" class="empty">No open positions</td></tr>`;
+}
+
+function renderSignals(){
+  const g = S.signals||{}, out = [];
+  const paused = S.risk.paused;
+  $("gateTxt").innerHTML = paused ? `<span class="down">■ Risk gate: buying paused</span>` : `<span class="up">● Risk gate: normal</span>`;
+  if (g.trend){
+    out.push(`<div class="sub" style="margin-bottom:2px">Trend: 3 checks per asset (20d return, 60d return, above 100d average)</div>`);
+    for (const [sym,s] of Object.entries(g.trend)){
+      const dots = s.votes.map(v=>`<i class="${v?"y":""}"></i>`).join("");
+      out.push(`<div class="sigrow"><b class="num">${sym}</b><span class="votes">${dots}</span>
+        <span class="sub">annual vol <span class="num">${Math.round(s.vol*100)}%</span></span>
+        <span class="num">${(s.current*100).toFixed(0)}% → ${(s.target*100).toFixed(0)}%</span></div>`);
+    }
+    out.push(`<div class="sub" style="margin:4px 0 12px">Last column: current → target weight within the trend sleeve</div>`);
+  }
+  if (g.sentiment){
+    const v = g.sentiment.value, z = {fear:"Extreme fear: buy zone", greed:"Extreme greed: sell zone", neutral:"Neutral: no action"}[g.sentiment.zone];
+    out.push(`<div style="display:flex;justify-content:space-between"><span>Fear &amp; Greed index</span><b class="num">${v}</b></div>
+      <div class="gauge"><i style="left:${v}%"></i></div><div class="sub">${z}</div>`);
+  }
+  if (g.dca){
+    out.push(`<div style="display:flex;justify-content:space-between;margin-top:12px"><span>Weekly DCA</span><b class="num">${g.dca.done}/${g.dca.total}</b></div>
+      <div class="bar" style="--c:var(--dca)"><i style="width:${g.dca.done/g.dca.total*100}%"></i></div>
+      <div class="sub">${g.dca.done<g.dca.total ? "Next instalment: <span class='num'>"+stamp(g.dca.next)+"</span>" : "All instalments done"}</div>`);
+  }
+  $("signals").innerHTML = out.join("") || `<div class="empty">Waiting for the first run</div>`;
+  for (const id of Object.keys(S.sleeves)){
+    const n = S.trades.filter(t=>t.sleeve===id).length, el = document.querySelector(`[data-snote="${id}"]`);
+    if (el) el.innerHTML = (SLEEVES[id]||{}).desc+` · <span class="num">${n}</span> trades`;
+  }
+}
+
+function tradeRow(t, isNew){
+  const m = SLEEVES[t.sleeve]||{name:t.sleeve,color:"#888"};
+  const pl = t.pnl==null ? "" : `<div class="num ${cls(t.pnl)}" style="font-size:12px">${signed(t.pnl)}</div>`;
+  return `<div class="row${isNew?" new":""}"><span class="pill ${t.side}">${t.side==="buy"?"BUY":"SELL"}</span>
+    <div><div><b class="num">${t.sym}</b> <span class="num">${usd(t.value)}</span> <span class="sub num">@ ${pxFmt(t.price)}</span></div>
+    <div class="t"><span class="chip" style="--c:${m.color}"><b></b>${m.name}</span> · <span class="num">${esc(t.reason)}</span></div></div>
+    <div style="text-align:end">${pl}<div class="t num">${stamp(t.t)}</div></div></div>`;
+}
+function renderFeed(newKeys){
+  const list = S.trades.slice(-80).reverse();
+  $("tradeCount").textContent = S.trades.length ? "latest "+list.length : "";
+  $("feed").innerHTML = list.length ? list.map(t=>tradeRow(t, newKeys && newKeys.has(t.t+t.sleeve+t.sym+t.side))).join("") : `<div class="empty">No trades yet</div>`;
+}
+function announceTrades(){
+  const keys = new Set(S.trades.map(t=>t.t+t.sleeve+t.sym+t.side));
+  if (seenTrades){
+    const fresh = S.trades.filter(t=>!seenTrades.has(t.t+t.sleeve+t.sym+t.side));
+    if (fresh.length){
+      const t = fresh[fresh.length-1], el = $("toast");
+      el.innerHTML = `New trade: <b class="${t.side==="buy"?"up":"down"}">${t.side==="buy"?"BUY":"SELL"}</b> <span class="num">${t.sym} ${usd(t.value)}</span>`+(fresh.length>1?` +${fresh.length-1} more`:"");
+      el.style.display="block"; setTimeout(()=>el.style.display="none", 6000);
+      const nk = new Set(fresh.map(t=>t.t+t.sleeve+t.sym+t.side)); seenTrades = keys; renderFeed(nk); return;
+    }
+  }
+  seenTrades = keys;
+}
+
+/* ---------- charts ---------- */
+function fit(c){ const r = c.getBoundingClientRect(), d = window.devicePixelRatio||1, h = +c.getAttribute("height"); c.width = Math.max(10,r.width*d); c.height = h*d; c.style.height = h+"px"; const x = c.getContext("2d"); x.setTransform(d,0,0,d,0,0); return {x, w:r.width, h}; }
+function sparkline(c, vals, color){
+  const {x,w,h} = fit(c); if (!vals || vals.length<2) return;
+  const mn = Math.min(...vals), mx = Math.max(...vals), sp = (mx-mn)||1;
+  x.beginPath(); vals.forEach((v,i)=>{ const px = i/(vals.length-1)*w, py = h-3-(v-mn)/sp*(h-6); i?x.lineTo(px,py):x.moveTo(px,py); });
+  x.strokeStyle = color; x.lineWidth = 1.5; x.lineJoin = "round"; x.stroke();
+}
+function renderSparks(){
+  const css = getComputedStyle(document.documentElement);
+  for (const sym of Object.keys(S.prices)){ const v = S.spark[sym]||[]; const c = document.querySelector(`[data-spark="${sym}"]`); if (c) sparkline(c, v.slice(-30), v.length>1 && v[v.length-1]>=v[Math.max(0,v.length-30)] ? css.getPropertyValue("--up") : css.getPropertyValue("--down")); }
+  const cols = S.equity_cols||[];
+  for (const id of Object.keys(S.sleeves)){ const i = cols.indexOf(id); const c = document.querySelector(`[data-sspark="${id}"]`); if (c && i>0) sparkline(c, S.equity.map(r=>r[i]), (SLEEVES[id]||{}).color||"#888"); }
+}
+let chartGeom = null;
+function drawChart(){
+  const c = $("chart"), {x,w,h} = fit(c), start = S.start_capital;
+  let pts = S.equity.map(r=>[r[0], r[1]/start-1, r[2]/start-1]);
+  const t = totals(); pts.push([Date.now()/1000, t.total/start-1, t.bench/start-1]);
+  if (range) { const from = Date.now()/1000-range*86400; const f = pts.filter(p=>p[0]>=from); if (f.length>1) pts = f; }
+  const L = 8, R = 52, T = 10, B = 22, pw = w-L-R, ph = h-T-B;
+  let mn = Math.min(0,...pts.map(p=>Math.min(p[1],p[2]))), mx = Math.max(0,...pts.map(p=>Math.max(p[1],p[2])));
+  const pad = (mx-mn)*0.12||0.01; mn-=pad; mx+=pad;
+  const t0 = pts[0][0], t1 = pts[pts.length-1][0]||t0+1;
+  const X = ts => L+(ts-t0)/((t1-t0)||1)*pw, Y = v => T+(mx-v)/(mx-mn)*ph;
+  x.clearRect(0,0,w,h); x.font = "11px ui-monospace,Menlo,monospace"; x.textBaseline = "middle";
+  const stepV = niceStep((mx-mn)/5);
+  for (let v = Math.ceil(mn/stepV)*stepV; v<=mx; v+=stepV){
+    x.strokeStyle = Math.abs(v)<1e-9 ? "#3a4658" : "#18202b"; x.lineWidth = 1; x.beginPath(); x.moveTo(L,Y(v)); x.lineTo(L+pw,Y(v)); x.stroke();
+    x.fillStyle = "#6b7788"; x.textAlign = "left"; x.fillText((v>0?"+":"")+(v*100).toFixed(Math.abs(stepV)<0.01?1:0)+"%", L+pw+6, Y(v));
+  }
+  x.textAlign = "center"; x.fillStyle = "#6b7788";
+  for (let i=0;i<=4;i++){ const ts = t0+(t1-t0)*i/4, d = new Date(ts*1000); const lab = (t1-t0)<2.5*86400 ? d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}); x.fillText(lab, Math.min(Math.max(X(ts),24),L+pw-22), h-9); }
+  const line = (k,color,width,dash) => { x.beginPath(); pts.forEach((p,i)=>{ i?x.lineTo(X(p[0]),Y(p[k])):x.moveTo(X(p[0]),Y(p[k])); }); x.setLineDash(dash||[]); x.strokeStyle=color; x.lineWidth=width; x.lineJoin="round"; x.stroke(); x.setLineDash([]); };
+  line(2,"#7d8898",1.5,[5,4]); line(1,"#e8b84a",2);
+  const lp = pts[pts.length-1]; x.beginPath(); x.arc(X(lp[0]),Y(lp[1]),4,0,7); x.fillStyle="#e8b84a"; x.fill(); x.strokeStyle="#10151d"; x.lineWidth=2; x.stroke();
+  chartGeom = {pts,X,Y,L,pw,T,ph};
+  if (hoverX!=null) drawHover(x);
+}
+function niceStep(raw){ const p = Math.pow(10,Math.floor(Math.log10(raw))), n = raw/p; return (n<1.5?1:n<3.5?2:n<7.5?5:10)*p; }
+function drawHover(x){
+  const g = chartGeom; if (!g) return;
+  let best = g.pts[0]; for (const p of g.pts) if (Math.abs(g.X(p[0])-hoverX) < Math.abs(g.X(best[0])-hoverX)) best = p;
+  const px = g.X(best[0]);
+  x.strokeStyle = "#3a4658"; x.lineWidth = 1; x.beginPath(); x.moveTo(px,g.T); x.lineTo(px,g.T+g.ph); x.stroke();
+  for (const [k,col] of [[2,"#7d8898"],[1,"#e8b84a"]]){ x.beginPath(); x.arc(px,g.Y(best[k]),4,0,7); x.fillStyle=col; x.fill(); x.strokeStyle="#10151d"; x.lineWidth=2; x.stroke(); }
+  const tip = $("tip"), start = S.start_capital;
+  tip.innerHTML = `<div class="num" style="color:#8693a5">${stamp(best[0])}</div>
+    <div><i class="sw" style="background:#e8b84a"></i>Mizan <b class="num">${usd(start*(1+best[1]))}</b> <span class="num ${cls(best[1])}">${pct(best[1])}</span></div>
+    <div><i class="sw" style="background:#7d8898"></i>BTC hold <b class="num">${usd(start*(1+best[2]))}</b> <span class="num ${cls(best[2])}">${pct(best[2])}</span></div>`;
+  tip.style.display = "block";
+  const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(px-tw/2,4), g.L+g.pw-tw)+"px"; tip.style.top = "4px";
+}
+function bindChart(){
+  const c = $("chart");
+  const move = e => { const r = c.getBoundingClientRect(), cx = (e.touches?e.touches[0].clientX:e.clientX)-r.left; hoverX = cx; if (S) drawChart(); };
+  const out = () => { hoverX = null; $("tip").style.display="none"; if (S) drawChart(); };
+  c.addEventListener("mousemove",move); c.addEventListener("touchstart",move,{passive:true}); c.addEventListener("touchmove",move,{passive:true});
+  c.addEventListener("mouseleave",out); c.addEventListener("touchend",out);
+  $("range").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; range = +b.dataset.r; [...$("range").children].forEach(x=>x.classList.toggle("on",x===b)); if (S) drawChart(); });
+  window.addEventListener("resize", () => { if (S){ drawChart(); renderSparks(); } });
+}
+
+bindChart();
+loadState();
+setInterval(loadState, 60000);
+setInterval(() => { if (S) renderLive(); }, 5000);
+if (!new URLSearchParams(location.search).has("nolive")) { connectWS(); setInterval(pollFallback, 6000); }
+</script>
+</body>
+</html>

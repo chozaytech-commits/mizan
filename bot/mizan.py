@@ -252,24 +252,41 @@ def completed(candles, now):
     return [c for c in candles if c[0] + DAY <= now]
 
 
+def donchian_models(closes, lookbacks):
+    """Breakout ensemble after Zarattini, Pagani & Barbon (2025), "Catching Crypto Trends".
+    Model n goes long when the daily close is the highest close of the last n days, and
+    leaves when the close falls below a trailing stop: the channel midpoint, never lowered.
+    History is replayed on every run, so nothing has to be remembered between runs."""
+    out = []
+    for n in lookbacks:
+        if len(closes) < n + 1:
+            continue
+        is_long, stop = False, 0.0
+        for i in range(n - 1, len(closes)):
+            w = closes[i - n + 1:i + 1]
+            hi, lo, c = max(w), min(w), closes[i]
+            if is_long:
+                stop = max(stop, (hi + lo) / 2)
+                if c < stop:
+                    is_long = False
+            elif c >= hi:
+                is_long, stop = True, (hi + lo) / 2
+        out.append((n, is_long))
+    return out
+
+
 def trend_signal(closes, sc):
-    """Time-series momentum ensemble with volatility targeting. Returns dict or None."""
-    need = max(max(sc["lookbacks"]), sc["sma"], sc["vol_window"]) + 1
-    if len(closes) < need:
+    """Average of the breakout models, scaled down when the coin is more volatile than the target."""
+    models = donchian_models(closes, sc["lookbacks"])
+    sig = daily_sigma(closes, sc["vol_window"])
+    if not models or not sig:
         return None
-    last = closes[-1]
-    votes = [last > closes[-1 - lb] for lb in sc["lookbacks"]]
-    sma = sum(closes[-sc["sma"]:]) / sc["sma"]
-    votes.append(last > sma)
+    votes = [m[1] for m in models]
     score = sum(votes) / len(votes)
-    w = closes[-(sc["vol_window"] + 1):]
-    rets = [math.log(w[i + 1] / w[i]) for i in range(len(w) - 1)]
-    mean = sum(rets) / len(rets)
-    var = sum((x - mean) ** 2 for x in rets) / (len(rets) - 1)
-    vol = math.sqrt(var) * math.sqrt(365)
+    vol = sig * math.sqrt(365)
     scale = min(1.0, sc["target_vol"] / vol) if vol > 0 else 1.0
-    return {"score": score, "votes": votes, "vol": vol, "scale": scale,
-            "target": score * scale / len(sc["assets"]), "sma": sma}
+    return {"score": score, "votes": votes, "lookbacks": [m[0] for m in models], "vol": vol, "scale": scale,
+            "target": score * scale / len(sc["assets"])}
 
 
 def run_trend(state, cfg, market, book, now):
@@ -278,7 +295,7 @@ def run_trend(state, cfg, market, book, now):
     sig, newest = {}, 0
     for sym in sc["assets"]:
         done = completed(market["daily"].get(sym, []), now)
-        if not done:
+        if not done or sym not in state["prices"]:
             continue
         s = trend_signal([c[1] for c in done], sc)
         if s:
@@ -287,7 +304,7 @@ def run_trend(state, cfg, market, book, now):
     eq = sleeve_equity(sl, state["prices"])
     for sym, s in sig.items():
         pos = sl["pos"].get(sym)
-        s["current"] = (pos["qty"] * state["prices"][sym] / eq) if pos and eq > 0 else 0.0
+        s["current"] = (pos["qty"] * state["prices"].get(sym, 0.0) / eq) if pos and eq > 0 else 0.0
     state["signals"]["trend"] = sig
     if not sig or newest <= state["last"]["trend_day"]:
         return  # act once per finished daily candle
@@ -300,7 +317,7 @@ def run_trend(state, cfg, market, book, now):
             orders.append((diff, sym, s))
     for diff, sym, s in sorted(orders):  # sells first, to free cash
         px = state["prices"][sym]
-        why = f"trend {int(round(s['score'] * 3))}/3, vol {s['vol'] * 100:.0f}%"
+        why = f"trend {sum(s['votes'])}/{len(s['votes'])}, vol {s['vol'] * 100:.0f}%"
         if diff < 0:
             pos = sl["pos"][sym]
             qty = pos["qty"] if s["target"] == 0 else (-diff * eq) / px
@@ -449,7 +466,8 @@ def step(state, cfg, market, now):
     state["traded"] = list(cfg["assets"])
     # daily candles [time, open, high, low, close] for the price chart
     state["ohlc"] = {sym: [[c[0], c[3], c[4], c[5], c[1]] for c in market["daily"][sym][-120:] if len(c) >= 6]
-                     for sym in cfg["assets"] if market["daily"].get(sym)}
+                     for sym in dict.fromkeys(list(cfg["assets"]) + cfg["sleeves"]["trend"]["assets"]) if market["daily"].get(sym)}
+    state["costs"] = {"fee_pct": cfg["fee_pct"], "slippage_pct": cfg["slippage_pct"]}
     state["market"] = {sym: market_stats(c, now) for sym, c in market["daily"].items() if c}
     if market.get("global"):
         state["global"] = market["global"]

@@ -1,6 +1,4 @@
-id,time_utc,sleeve,side,symbol,qty,price,value_usd,fee_usd,realized_pnl_usd,reason
-1,2026-12-06 00:12:35,hold,buy,BTC,0.023122703064541762,43204.29134999999,1000.0,1.0,,buy and hold
-2,2026-12-06 00:12:35,hold,buy,ETH,0.7483105877251581,1335.0071699999999,1000.0,1.0,,buy and hold
-3,2026-12-06 00:12:35,dca,buy,BTC,0.003372060863579007,43204.29134999999,145.8333,0.1458,,installment 1/12
-4,2026-12-06 00:12:35,dca,buy,ETH,0.04676941173282238,1335.0071699999999,62.5,0.0625,,installment 1/12
-5,2026-12-06 00:12:35,sentiment,buy,BTC,0.0057806757661354406,43204.29134999999,250.0,0.25,,fear & greed 8
+id,time_utc,sleeve,side,symbol,qty,price,value_usd,fee_usd,realized_pnl_usd,reason,market
+6,2026-12-06 03:43:43,longshort,sell,BTC,0.008437008067708904,44173.981799999994,372.6962,0.3727,,"short 0L/9S of 9, vol 71%",perp
+7,2026-12-06 03:43:43,longshort,sell,ETH,0.27472775432758617,1394.86374,383.2078,0.3832,,"short 0L/9S of 9, vol 70%",perp
+8,2026-12-06 03:43:43,longshort,sell,SOL,5.480432185495123,59.22072,324.5551,0.3246,,"short 0L/9S of 9, vol 82%",perp

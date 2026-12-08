@@ -1,0 +1,3 @@
+id,time_utc,sleeve,side,symbol,qty,price,value_usd,fee_usd,realized_pnl_usd,reason,market
+1,2026-12-08 00:12:55,dca,buy,BTC,0.0024518936983769614,47534.68719999999,116.6667,0.1167,,installment 1/12,spot
+2,2026-12-08 00:12:55,dca,buy,ETH,0.034556377266312034,1445.46402,50.0,0.05,,installment 1/12,spot

@@ -1,0 +1,2 @@
+time_utc,BTC_price,ETH_price,SOL_price,BTC_day_change_pct,ETH_day_change_pct,SOL_day_change_pct,BTC_normal_daily_move_pct,ETH_normal_daily_move_pct,SOL_normal_daily_move_pct,fear_greed,caution_active,caution_reasons,risk_gate_paused,equity_total,btc_hold_benchmark,equity_trend,equity_dca,equity_hold,equity_sentiment,drawdown_pct
+2026-12-08 00:12:55,47487.2,1444.02,59.21,0.184,0.129,0.203,4.158,4.009,4.616,7,0,,0,9995.09,9980.02,4500.0,2499.58,1996.0,999.5,0.049

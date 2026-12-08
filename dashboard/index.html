@@ -97,6 +97,64 @@ td canvas{width:90px;height:26px}
 .empty{color:var(--muted);text-align:center;padding:26px 8px}
 footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
 #toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:#0b0f15;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;display:none;z-index:20;font-size:13px}
+/* ---------- v2: desk + three portfolios ---------- */
+.brake{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:13px}
+.brake b.lv{padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.brake .meta{margin-inline-start:auto;color:var(--muted);font-size:12px}
+.scene{position:relative;direction:ltr;height:240px;margin-top:12px;border-radius:12px;background:#0c1118;border:1px solid var(--line);overflow:hidden}
+.room{position:absolute;border:1px dashed #263244;border-radius:10px}
+.room.floor{left:1.5%;top:5%;width:55%;height:90%}
+.room.meet{left:59%;top:5%;width:39.5%;height:90%;background:rgba(232,184,74,.04);border-color:#3a3220}
+.room .rl{position:absolute;top:5px;left:9px;font-size:10px;color:var(--dim);letter-spacing:.4px}
+.tablet{position:absolute;left:79%;top:53%;width:13%;height:30%;transform:translate(-50%,-50%);border-radius:999px;background:#1a222e;border:1px solid #2b3747}
+.desk{position:absolute;width:11%;height:15%;transform:translate(-50%,0);border-radius:6px;background:#161d28;border:1px solid #263244}
+.desk i{position:absolute;left:50%;top:-9px;width:34%;height:10px;transform:translateX(-50%);border-radius:3px 3px 0 0;background:var(--c);opacity:.55;animation:mon 3.2s ease-in-out infinite}
+@keyframes mon{50%{opacity:.95}}
+.av{position:absolute;left:var(--dx);top:var(--dy);transform:translate(-50%,-50%);width:46px;padding:0;border:0;background:none;color:var(--text);cursor:pointer;transition:left 1s cubic-bezier(.5,.1,.2,1),top 1s cubic-bezier(.5,.1,.2,1);font:inherit;text-align:center}
+.scene.meet .av{left:var(--mx);top:var(--my)}
+.av svg{display:block;width:40px;height:40px;margin:0 auto;animation:bob 3s ease-in-out infinite}
+.av:nth-of-type(2n) svg{animation-delay:-1.4s}
+@keyframes bob{50%{transform:translateY(-2px)}}
+.av .nm{display:block;font-size:10px;color:var(--muted);white-space:nowrap;margin-top:1px}
+.av.talk svg{animation:talk .5s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--c))}
+.av.talk .nm{color:var(--text)}
+@keyframes talk{50%{transform:translateY(-4px) scale(1.06)}}
+.av:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.a-news{--c:#5aa9ff;--dx:12%;--dy:30%;--mx:68%;--my:30%} .a-market{--c:#3cc9c0;--dx:41%;--dy:30%;--mx:90%;--my:30%}
+.a-skeptic{--c:#b58cff;--dx:12%;--dy:74%;--mx:68%;--my:76%} .a-manager{--c:#e8b84a;--dx:41%;--dy:74%;--mx:90%;--my:76%}
+.d-news{left:21%;top:22%} .d-market{left:50%;top:22%} .d-skeptic{left:21%;top:66%} .d-manager{left:50%;top:66%}
+.say{min-height:58px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);border-inline-start:3px solid var(--c,var(--line));font-size:13px}
+.say .who{font-size:11px;color:var(--muted);margin-bottom:2px}
+.mbar{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.mbar button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer;min-height:32px}
+.mbar button:disabled{opacity:.35;cursor:default}
+.mbar .sp{margin-inline-start:auto}
+.trow{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.trow .who{flex:0 0 112px;font-size:12px}
+.trow .who b{display:block;color:var(--text)} .trow .who span{color:var(--muted);font-size:11px}
+.trow .who i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-inline-end:6px}
+.trow .body{flex:1;min-width:0}
+.vchip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-inline-end:6px;white-space:nowrap}
+.pcard{cursor:pointer;border-top:3px solid var(--c);text-align:start;font:inherit;color:inherit}
+.pcard.on{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--panel);border-color:var(--c)}
+.pcard .v{font-size:22px;font-weight:700}
+.pcard .row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:3px}
+.bookbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.seg.big button{padding:7px 12px;min-height:34px}
+#ctip2{position:absolute;display:none;pointer-events:none;background:#0b0f15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;z-index:3;white-space:nowrap}
+@media(max-width:560px){
+  .scene{height:310px}
+  .room.floor{left:2%;top:3%;width:96%;height:40%} .room.meet{left:2%;top:46%;width:96%;height:51%}
+  .tablet{left:50%;top:72%;width:30%;height:16%}
+  .a-news{--dx:14%;--dy:24%;--mx:22%;--my:64%} .a-market{--dx:38%;--dy:24%;--mx:78%;--my:64%}
+  .a-skeptic{--dx:62%;--dy:24%;--mx:22%;--my:86%} .a-manager{--dx:86%;--dy:24%;--mx:78%;--my:86%}
+  .desk{width:19%;height:7%} .d-news{left:14%;top:33%} .d-market{left:38%;top:33%} .d-skeptic{left:62%;top:33%} .d-manager{left:86%;top:33%}
+  .desk i{display:none}
+  .trow{flex-direction:column;gap:4px} .trow .who{flex:none}
+  .brake .meta{margin-inline-start:0;width:100%}
+  .mbar #oWhen{order:-1;flex:1 1 100%} .mbar .sp{margin-inline-start:0;flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.av,.av svg,.desk i{animation:none!important;transition:none!important}}
 @media(max-width:1000px){.g6{grid-template-columns:repeat(3,1fr)}.hero .v{font-size:22px}.g4{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
 @media(max-width:560px){.wrap{padding:8px}.g6,.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.kpi .v{font-size:18px}.status{margin-inline-start:0;width:100%}}
 </style>
@@ -119,6 +177,37 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
     </div>
   </header>
 
+  <div id="v2" style="display:none">
+    <div class="grid">
+      <div class="card">
+        <h2><span data-i18n="o_title"></span> <span class="tag" id="oStatus"></span></h2>
+        <div class="brake" id="oBrake"></div>
+        <div class="scene" id="scene">
+          <div class="room floor"><span class="rl" data-i18n="o_floor"></span></div>
+          <div class="room meet"><span class="rl" data-i18n="o_room"></span></div>
+          <div class="tablet"></div>
+          <div class="desk d-news a-news"><i></i></div><div class="desk d-market a-market"><i></i></div>
+          <div class="desk d-skeptic a-skeptic"><i></i></div><div class="desk d-manager a-manager"><i></i></div>
+          <span id="avs"></span>
+        </div>
+        <div class="say" id="oSay"></div>
+        <div class="mbar"><button type="button" id="oPrev">‹</button><span id="oWhen"></span><button type="button" id="oNext">›</button>
+          <button type="button" id="oPlay"></button><span class="sp" id="oScout"></span></div>
+        <div id="oTalk"></div>
+      </div>
+    </div>
+    <div class="grid g4" id="pcards"></div>
+    <div class="grid">
+      <div class="card">
+        <h2><span data-i18n="c_title"></span>
+          <div class="seg" id="cmpMode"><button data-m="ai" class="on"></button><button data-m="rules"></button><button data-m="both"></button></div></h2>
+        <div class="legend" id="cmpLegend"></div>
+        <div class="chartbox"><canvas id="cmp" height="280"></canvas><div id="ctip2"></div></div>
+      </div>
+    </div>
+    <div class="bookbar"><span class="sub" data-i18n="b_details"></span>
+      <div class="seg big" id="bookSeg"></div><div class="seg big" id="modeSeg"></div></div>
+  </div>
   <div class="grid g3" id="tickers"></div>
 
   <div class="grid g4" id="globals"></div>
@@ -215,7 +304,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
   <footer>
     <span data-i18n="footer"></span>
     <div class="dl"><span data-i18n="downloads"></span>
-      <a href="data/history.csv">history.csv</a><a href="data/trades.csv">trades.csv</a><a href="data/market.csv">market.csv</a><a href="data/events.csv">events.csv</a><a href="data/news.csv">news.csv</a><a href="data/global.csv">global.csv</a></div>
+      <a href="data/history.csv">history.csv</a><a href="data/trades.csv">trades.csv</a><a href="data/market.csv">market.csv</a><a href="data/events.csv">events.csv</a><a href="data/news.csv">news.csv</a><a href="data/global.csv">global.csv</a><a href="data/ai_meetings.csv">ai_meetings.csv</a><a href="data/ai_log.csv">ai_log.csv</a></div>
     <div id="errTxt"></div>
   </footer>
 </div>
@@ -322,7 +411,7 @@ function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   $("langBtn").textContent = t("lang_btn");
   const rb = $("range").children; rb[0].textContent = t("r24"); rb[1].textContent = t("r7"); rb[2].textContent = t("rall");
-  if (S) { buildStatic(); renderAll(); } else { $("feedTxt").textContent = t("px_conn"); $("botTxt").textContent = t("bot_wait"); }
+  if (S) { buildStatic(); renderAll(); renderV2(); } else { $("feedTxt").textContent = t("px_conn"); $("botTxt").textContent = t("bot_wait"); }
 }
 const $ = id => document.getElementById(id);
 let S = null, live = {}, liveAt = 0, range = 0, seenTrades = null, hoverX = null;
@@ -351,8 +440,13 @@ async function decryptFile(buf, pass){
 }
 function showLock(bad){ $("lock").style.display = "grid"; $("lockErr").textContent = bad ? t("lock_bad") : ""; $("lockGo").textContent = t("lock_go"); setTimeout(()=>$("lockPass").focus(), 50); }
 async function fetchState(){
-  if (MODE !== "enc") for (const path of ["data/state.json","../data/state.json"]) {
-    try { const r = await fetch(path+"?t="+Date.now(), {cache:"no-store"}); if (r.ok) { const j = await r.json(); MODE = "plain"; return j; } } catch(e) {}
+  if (MODE !== "enc") {
+    // The site copy can lag when a deploy fails, so the repository copy is read too and the newer one wins.
+    const paths = ["data/state.json","../data/state.json"], h = location.hostname;
+    if (h.endsWith(".github.io")) paths.push(`https://raw.githubusercontent.com/${h.split(".")[0]}/${location.pathname.split("/")[1]}/main/data/state.json`);
+    const got = await Promise.all(paths.map(async path => { try { const r = await fetch(path+"?t="+Date.now(), {cache:"no-store"}); if (r.ok) return await r.json(); } catch(e) {} return null; }));
+    const best = got.filter(Boolean).sort((a,b) => (b.updated_at||0)-(a.updated_at||0))[0];
+    if (best) { MODE = "plain"; return best; }
   }
   if (MODE === "plain") return null;
   let r; try { r = await fetch("data/state.json.enc?t="+Date.now(), {cache:"no-store"}); } catch(e) { return null; }
@@ -367,10 +461,10 @@ async function loadState(){
   if (!s) { if (!S && MODE !== "enc") $("botTxt").textContent = t("bot_wait"); return; }
   $("lock").style.display = "none";
   const first = !S;
-  S = s;
+  onNewState(s);
   if (first) { buildStatic(); startLive(); }
   announceTrades();
-  renderAll();
+  renderAll(); renderV2();
 }
 $("lockForm").addEventListener("submit", async e => {
   e.preventDefault(); const v = $("lockPass").value; if (!v) return;
@@ -776,10 +870,186 @@ function bindChart(){
   $("coinTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; coin = b.dataset.c; renderCoinTabs(); drawCandles(); });
 }
 
+/* ---------- v2: three portfolios, shadows and the AI desk ---------- */
+Object.assign(I18N.en, {
+  s_cash:"Cash reserve", d_cash:"Never invested. This is what keeps the safe portfolio calm.",
+  o_title:"The risk desk", o_floor:"DESKS", o_room:"MEETING ROOM", o_replay:"▶ Replay meeting", o_none:"The team has not met yet. The first meeting happens on the bot's next run.",
+  o_scout:a=>`Scout checked ${a.n} new headlines ${a.ago}: alert ${a.alert}/3`, o_meeting:"Meeting", o_of:"of",
+  a_news:"Noor", r_news:"News analyst", a_market:"Sami", r_market:"Market analyst", a_skeptic:"Layla", r_skeptic:"Skeptic", a_manager:"Faisal", r_manager:"Portfolio manager",
+  v_m2:"▼ Very negative", v_m1:"▼ Negative", v_0:"● Neutral", v_1:"▲ Positive", v_2:"▲ Very positive",
+  br_0:"Normal: strategies run freely", br_1:"No new buying", br_2:"Half size, no new buying", br_3:"Exit: out of the market",
+  br_short:"Short side:", br_until:"until", br_exp:"The last brake expired by itself.", o_cost:a=>`AI cost today $${a.today} of $${a.cap} · total $${a.total}`,
+  st_ok:"AI team connected", st_no_key:"AI team not connected yet: the AI copies follow the rules only", st_auth_failed:"AI sign-in failed on the last run", st_budget:"Daily AI budget reached: the team rests until tomorrow", st_error:"The last AI call failed; the brake stays as it was", st_starting:"Starting",
+  why_first:"first meeting", why_alert:"called by the scout", why_shock:"called after an abnormal move", why_routine:"routine check",
+  rec:a=>`right ${a.hit} of ${a.n}`, rec0:"no scored calls yet", wrong_if:"Wrong if:", valid:a=>`valid ${a}h`, after24:"24h later BTC moved",
+  p_safe:"Safe", p_balanced:"Balanced", p_aggressive:"High risk", p_all:"All three together", p_ai:"With AI desk", p_rules:"Rules only", p_fx:"AI effect", p_dd:"Max drawdown",
+  t_safe:"60% cash · slow trend · weekly buys", t_balanced:"Trend · weekly buys · hold · sentiment", t_aggressive:"Fast trend · 2x long/short · hold", t_all:"$30,000 split equally",
+  c_title:"The three portfolios (return % since start)", m_ai:"With AI", m_rules:"Rules only", m_both:"Both", c_btc:"BTC hold", c_dash:"dashed = rules-only copy",
+  b_details:"Details below for:"});
+Object.assign(I18N.ar, {
+  s_cash:"احتياطي نقدي", d_cash:"لا يُستثمر أبداً. هذا ما يجعل المحفظة الآمنة هادئة.",
+  o_title:"مكتب المخاطر", o_floor:"المكاتب", o_room:"غرفة الاجتماعات", o_replay:"▶ إعادة الاجتماع", o_none:"الفريق لم يجتمع بعد. أول اجتماع يكون في التشغيل القادم للبوت.",
+  o_scout:a=>`الكشّاف فحص ${a.n} عنوان جديد ${a.ago}: مستوى التنبيه ${a.alert}/3`, o_meeting:"اجتماع", o_of:"من",
+  a_news:"نور", r_news:"محللة الأخبار", a_market:"سامي", r_market:"محلل السوق", a_skeptic:"ليلى", r_skeptic:"المشكّكة", a_manager:"فيصل", r_manager:"مدير المحافظ",
+  v_m2:"▼ سلبي جداً", v_m1:"▼ سلبي", v_0:"● محايد", v_1:"▲ إيجابي", v_2:"▲ إيجابي جداً",
+  br_0:"طبيعي: الاستراتيجيات تعمل بحرية", br_1:"إيقاف الشراء الجديد", br_2:"نصف الحجم وبدون شراء جديد", br_3:"خروج من السوق",
+  br_short:"جهة البيع على المكشوف:", br_until:"حتى", br_exp:"آخر فرملة انتهت تلقائياً.", o_cost:a=>`تكلفة الذكاء الاصطناعي اليوم $${a.today} من $${a.cap} · الإجمالي $${a.total}`,
+  st_ok:"فريق الذكاء الاصطناعي متصل", st_no_key:"الفريق غير متصل بعد: نسخ الذكاء الاصطناعي تتبع القواعد فقط", st_auth_failed:"فشل دخول الفريق في آخر تشغيل", st_budget:"انتهت ميزانية اليوم: الفريق يرتاح حتى الغد", st_error:"فشل آخر اتصال بالفريق؛ الفرملة باقية كما هي", st_starting:"بدء التشغيل",
+  why_first:"أول اجتماع", why_alert:"بطلب من الكشّاف", why_shock:"بعد حركة غير طبيعية", why_routine:"مراجعة دورية",
+  rec:a=>`أصاب ${a.hit} من ${a.n}`, rec0:"لا توجد توقعات مقيّمة بعد", wrong_if:"يكون القرار خاطئاً إذا:", valid:a=>`صالح ${a} ساعة`, after24:"بعد 24 ساعة تحرك البيتكوين",
+  p_safe:"الآمنة", p_balanced:"المتوسطة", p_aggressive:"عالية المخاطر", p_all:"الثلاث معاً", p_ai:"مع فريق الذكاء", p_rules:"قواعد فقط", p_fx:"أثر الذكاء", p_dd:"أقصى تراجع",
+  t_safe:"60% نقد · ترند هادئ · شراء أسبوعي", t_balanced:"ترند · شراء أسبوعي · احتفاظ · مشاعر", t_aggressive:"ترند سريع · رافعة 2x شراء/بيع · احتفاظ", t_all:"30,000$ مقسمة بالتساوي",
+  c_title:"المحافظ الثلاث (العائد % منذ البداية)", m_ai:"مع الذكاء", m_rules:"قواعد فقط", m_both:"الاثنان", c_btc:"احتفاظ بالبيتكوين", c_dash:"الخط المتقطع = نسخة القواعد فقط",
+  b_details:"التفاصيل بالأسفل لـ:"});
+COLORS.cash = "#7d8898";
+let RAW = null, BOOK = "balanced", WITHAI = true, cmpMode = "ai", cmpHover = null, cmpGeom = null, meetIdx = -1, playTok = 0;
+const PORT = ["safe","balanced","aggressive"], PCOL = {safe:"#3cc9c0", balanced:"#5aa9ff", aggressive:"#e06c9f", all:"#e8b84a"};
+const AG = ["news","market","skeptic","manager"], ACOL = {news:"#5aa9ff", market:"#3cc9c0", skeptic:"#b58cff", manager:"#e8b84a"};
+try { const b = localStorage.getItem("mizan_book"); if (PORT.includes(b)) BOOK = b; } catch(e) {}
+const bookKey = () => BOOK + (WITHAI ? "" : "_rules");
+function selectBook(){
+  S = Object.assign({}, RAW.shared, RAW.books[bookKey()], {started_at:RAW.started_at, updated_at:RAW.updated_at, runs:RAW.runs});
+  document.querySelectorAll(".dl a").forEach(a => { const f = a.textContent.trim(); if (f === "history.csv" || f === "trades.csv") a.setAttribute("href", "data/"+bookKey()+"/"+f); });
+}
+function switchBook(){ selectBook(); seenTrades = null; coin = null; buildStatic(); announceTrades(); renderAll(); renderV2(); try { localStorage.setItem("mizan_book", BOOK); } catch(e) {} }
+const bookEq = b => Object.values(b.sleeves).reduce((a, sl) => a + sleeveEq(sl), 0);
+const tx = o => (o && (o[lang] || o.en)) || "";
+function avatar(a){
+  return `<button type="button" class="av a-${a}" data-a="${a}" aria-label="${t("a_"+a)}, ${t("r_"+a)}"><svg viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M7 40c0-9 5-14 13-14s13 5 13 14z" fill="${ACOL[a]}"/><circle cx="20" cy="15" r="9" fill="#e9c9a8"/>
+    <path d="${{news:"M9.500 25c-3-19 24-19 21 0c-1-3-1-7-2-10c-5-4-12-4-17 0c-1 3-1 7-2 10z", market:"M11 14c1-9 17-9 18 0c-3-4-15-4-18 0z", skeptic:"M10 24c-3-18 23-18 20 0c0-8-1-11-3-12c-4 2-10 2-14 0c-2 1-3 4-3 12z", manager:"M11 12c2-7 16-7 18 0c-5-3-13-3-18 0z"}[a]}" fill="#2a2f3a"/>
+    <circle cx="16.5" cy="16" r="1.2" fill="#2a2f3a"/><circle cx="23.5" cy="16" r="1.2" fill="#2a2f3a"/>
+    ${a==="skeptic" ? '<path d="M14 13.200l4 1M26 13.200l-4 1" stroke="#2a2f3a" stroke-width="1.2" stroke-linecap="round"/>' : ""}
+    ${a==="market" ? '<rect x="13.5" y="13.8" width="5.5" height="4.5" rx="1.5" fill="none" stroke="#2a2f3a"/><rect x="21" y="13.8" width="5.5" height="4.5" rx="1.5" fill="none" stroke="#2a2f3a"/>' : ""}
+    <path d="M17 20.500q3 2 6 0" fill="none" stroke="#8a5a44" stroke-width="1.2" stroke-linecap="round"/></svg><span class="nm">${t("a_"+a)}</span></button>`;
+}
+function brakeColor(l){ return ["var(--up)","var(--gold)","#ff9f5a","var(--down)"][l]; }
+function renderDesk(){
+  const ai = RAW.ai, d = ai.directive, ms = ai.meetings;
+  if (!$("avs").dataset.lang || $("avs").dataset.lang !== lang) { $("avs").innerHTML = AG.map(avatar).join(""); $("avs").dataset.lang = lang; }
+  $("oStatus").textContent = t("st_"+ai.status);
+  const cap = (RAW.ai_cap ?? 1.5).toFixed(2);
+  $("oBrake").innerHTML = `<b class="lv" style="color:${brakeColor(d.long)}">${t("br_"+d.long)}</b>`
+    + (d.short ? `<span>${t("br_short")} <b style="color:${brakeColor(d.short)}">${t("br_"+d.short)}</b></span>` : "")
+    + (d.until ? `<span class="sub">${t("br_until")} <span class="num">${stamp(d.until)}</span></span>` : d.expired ? `<span class="sub">${t("br_exp")}</span>` : "")
+    + `<span class="meta">${t("o_cost", {today:ai.cost.today.toFixed(2), cap, total:ai.cost.total.toFixed(2)})}</span>`;
+  const sc = ai.scout; $("oScout").textContent = sc ? t("o_scout", {n:sc.n, ago:ago(sc.t), alert:sc.alert}) : "";
+  if (meetIdx < 0 || meetIdx >= ms.length) meetIdx = ms.length-1;
+  $("oPrev").disabled = meetIdx <= 0; $("oNext").disabled = meetIdx >= ms.length-1; $("oPlay").disabled = !ms.length; $("oPlay").textContent = t("o_replay");
+  const m = ms[meetIdx];
+  if (!m) { $("oWhen").textContent = ""; $("oTalk").innerHTML = ""; if (!playTok) $("oSay").innerHTML = `<span class="sub">${t("o_none")}</span>`; return; }
+  $("oWhen").innerHTML = `${t("o_meeting")} ${meetIdx+1} ${t("o_of")} ${ms.length} · <span class="num">${stamp(m.t)}</span> · ${t("why_"+m.why)}`;
+  const chip = v => `<span class="vchip ${v<0?"down":v>0?"up":"flat"}">${t("v_"+(v<0?"m"+(-v):v))}</span>`;
+  $("oTalk").innerHTML = AG.map(a => { const s = ai.scores[a], k = m.talk[a] || {}, dc = m.decision;
+    const body = a !== "manager" ? chip(k.view||0) + esc(tx(k))
+      : `<span class="vchip" style="color:${brakeColor(dc.long)}">${t("br_"+dc.long)}</span>` + (dc.long||dc.short ? `<span class="vchip flat">${t("valid", dc.ttl)}</span>` : "") + esc(tx(dc))
+        + `<div class="sub" style="margin-top:4px">${t("wrong_if")} ${esc(lang==="ar" ? dc.invalid_ar||dc.invalid_en : dc.invalid_en)}</div>`
+        + (m.scored ? `<div class="sub">${t("after24")} <span class="num ${cls(m.ret24)}">${pct(m.ret24)}</span></div>` : "");
+    return `<div class="trow" style="--c:${ACOL[a]}"><div class="who"><b><i></i>${t("a_"+a)}</b><span>${t("r_"+a)} · ${s.n ? t("rec", s) : t("rec0")}</span></div><div class="body">${body}</div></div>`; }).join("");
+  if (!playTok) showSay("manager", tx(m.decision));
+}
+function showSay(a, text){ const el = $("oSay"); el.style.setProperty("--c", ACOL[a]); el.innerHTML = `<div class="who">${t("a_"+a)} · ${t("r_"+a)}</div><div>${esc(text)}</div>`; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function playMeeting(){
+  const m = RAW && RAW.ai.meetings[meetIdx]; if (!m) return;
+  const tok = ++playTok, scene = $("scene"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const mark = a => document.querySelectorAll(".av").forEach(el => el.classList.toggle("talk", el.dataset.a === a));
+  scene.classList.add("meet"); await sleep(calm ? 50 : 1100);
+  for (const a of AG){
+    if (tok !== playTok) return;
+    mark(a); const full = a === "manager" ? tx(m.decision) : tx(m.talk[a]);
+    if (calm) showSay(a, full); else for (let i = 4; i <= full.length+3; i += 4){ if (tok !== playTok) return; showSay(a, full.slice(0, i)); await sleep(28); }
+    await sleep(calm ? 1500 : 1700);
+  }
+  if (tok !== playTok) return;
+  mark(null); scene.classList.remove("meet"); playTok = 0; renderDesk();
+}
+function renderCards(){
+  const cap = RAW.start_capital, rows = PORT.map(p => ({p, ai:bookEq(RAW.books[p]), ru:bookEq(RAW.books[p+"_rules"]), ddA:RAW.books[p].risk.max_dd, ddR:RAW.books[p+"_rules"].risk.max_dd, cap}));
+  rows.push({p:"all", ai:rows.reduce((a,r)=>a+r.ai,0), ru:rows.reduce((a,r)=>a+r.ru,0), cap:cap*3});
+  $("pcards").innerHTML = rows.map(r => { const g = r.ai/r.cap-1, gr = r.ru/r.cap-1, fx = r.ai-r.ru, tag = r.p === "all" ? "div" : "button";
+    return `<${tag} ${tag==="button"?'type="button"':""} class="card pcard ${r.p===BOOK?"on":""}" data-p="${r.p}" style="--c:${PCOL[r.p]}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${t("p_"+r.p)}</b><span class="num ${cls(g)}" style="font-size:12px">${pct(g)}</span></div>
+      <div class="sub">${t("t_"+r.p)}</div>
+      <div class="v num">${usd(r.ai)}</div>
+      <div class="row"><span>${t("p_rules")}</span><span class="num">${usd(r.ru)} <span class="${cls(gr)}">${(gr>0?"+":"")+(gr*100).toFixed(2)}%</span></span></div>
+      <div class="row"><span>${t("p_fx")}</span><span class="num ${cls(fx)}">${signed(fx)}</span></div>
+      ${r.ddA!=null ? `<div class="row"><span>${t("p_dd")}</span><span class="num">-${(r.ddA*100).toFixed(1)}% / -${(r.ddR*100).toFixed(1)}%</span></div>` : `<div class="row"><span>&nbsp;</span></div>`}
+    </${tag}>`; }).join("");
+}
+function cmpSeries(){
+  const cap = RAW.start_capital, now = Date.now()/1000, out = [];
+  const mk = (key, name, color, dash) => { const b = RAW.books[key]; const pts = b.equity.map(r => [r[0], r[1]/cap-1]); pts.push([now, bookEq(b)/cap-1]); out.push({name, color, dash, pts}); };
+  for (const p of PORT){ if (cmpMode !== "rules") mk(p, t("p_"+p), PCOL[p], null); if (cmpMode !== "ai") mk(p+"_rules", t("p_"+p), PCOL[p], cmpMode === "both" ? [5,4] : null); }
+  const b = RAW.books.balanced; if (b.bench){ const pts = b.equity.map(r => [r[0], r[2]/cap-1]); pts.push([now, b.bench.qty*price("BTC")/cap-1]); out.push({name:t("c_btc"), color:"#7d8898", dash:[2,3], pts}); }
+  return out;
+}
+function drawCmp(){
+  const c = $("cmp"), {x,w,h} = fit(c), ser = cmpSeries(); if (!ser.length || ser[0].pts.length < 1) return;
+  const L = 8, R = 52, T = 10, B = 22, pw = w-L-R, ph = h-T-B;
+  let mn = 0, mx = 0, t0 = Infinity, t1 = -Infinity;
+  for (const s of ser) for (const p of s.pts){ mn = Math.min(mn,p[1]); mx = Math.max(mx,p[1]); t0 = Math.min(t0,p[0]); t1 = Math.max(t1,p[0]); }
+  const pad = (mx-mn)*0.12||0.01; mn -= pad; mx += pad;
+  const X = ts => L+(ts-t0)/((t1-t0)||1)*pw, Y = v => T+(mx-v)/(mx-mn)*ph;
+  x.clearRect(0,0,w,h); x.direction = "ltr"; x.font = "11px ui-monospace,Menlo,monospace"; x.textBaseline = "middle";
+  const stepV = niceStep((mx-mn)/5);
+  for (let v = Math.ceil(mn/stepV)*stepV; v<=mx; v+=stepV){
+    x.strokeStyle = Math.abs(v)<1e-9 ? "#3a4658" : "#18202b"; x.lineWidth = 1; x.beginPath(); x.moveTo(L,Y(v)); x.lineTo(L+pw,Y(v)); x.stroke();
+    x.fillStyle = "#6b7788"; x.textAlign = "left"; x.fillText((v>0?"+":"")+(v*100).toFixed(Math.abs(stepV)<0.01?1:0)+"%", L+pw+6, Y(v));
+  }
+  x.textAlign = "center"; x.fillStyle = "#6b7788";
+  for (let i=0;i<=4;i++){ const ts = t0+(t1-t0)*i/4, d = new Date(ts*1000); const lab = (t1-t0)<2.5*86400 ? d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}); x.fillText(lab, Math.min(Math.max(X(ts),24),L+pw-22), h-9); }
+  for (const s of [...ser].reverse()){
+    x.beginPath(); s.pts.forEach((p,i)=>{ i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])); });
+    x.setLineDash(s.dash||[]); x.strokeStyle = s.color; x.lineWidth = s.dash ? 1.5 : 2; x.lineJoin = "round"; x.stroke(); x.setLineDash([]);
+    if (!s.dash){ const lp = s.pts[s.pts.length-1]; x.beginPath(); x.arc(X(lp[0]),Y(lp[1]),4,0,7); x.fillStyle = s.color; x.fill(); x.strokeStyle = "#10151d"; x.lineWidth = 2; x.stroke(); }
+  }
+  cmpGeom = {ser,X,Y,L,pw,T,ph,t0,t1};
+  const tip = $("ctip2");
+  if (cmpHover == null) { tip.style.display = "none"; return; }
+  const ts = t0+(Math.min(Math.max(cmpHover,L),L+pw)-L)/pw*(t1-t0), px = X(ts);
+  x.strokeStyle = "#3a4658"; x.lineWidth = 1; x.beginPath(); x.moveTo(px,T); x.lineTo(px,T+ph); x.stroke();
+  let html = "", when = ts;
+  for (const s of ser){ let best = s.pts[0]; for (const p of s.pts) if (Math.abs(p[0]-ts) < Math.abs(best[0]-ts)) best = p; when = best[0];
+    x.beginPath(); x.arc(X(best[0]),Y(best[1]),3.5,0,7); x.fillStyle = s.color; x.fill(); x.strokeStyle = "#10151d"; x.lineWidth = 2; x.stroke();
+    html += `<div><i class="sw" style="background:${s.color}"></i>${esc(s.name)}${s.dash && s.dash[0]===5 ? " · "+t("p_rules") : ""} <b class="num ${cls(best[1])}">${(best[1]>0?"+":"")+(best[1]*100).toFixed(2)}%</b></div>`; }
+  tip.innerHTML = `<div class="num" style="color:#8693a5">${stamp(when)}</div>` + html; tip.style.display = "block";
+  const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(px-tw/2,4), Math.max(4,L+pw-tw))+"px"; tip.style.top = "4px";
+}
+function renderCmp(){
+  const b = $("cmpMode").children; b[0].textContent = t("m_ai"); b[1].textContent = t("m_rules"); b[2].textContent = t("m_both");
+  $("cmpLegend").innerHTML = PORT.map(p => `<span><i class="sw" style="background:${PCOL[p]}"></i>${t("p_"+p)}</span>`).join("")
+    + `<span><i class="sw" style="background:#7d8898"></i>${t("c_btc")}</span>` + (cmpMode === "both" ? `<span class="sub">${t("c_dash")}</span>` : "");
+  drawCmp();
+}
+function renderBookBar(){
+  $("bookSeg").innerHTML = PORT.map(p => `<button type="button" data-p="${p}" class="${p===BOOK?"on":""}">${t("p_"+p)}</button>`).join("");
+  $("modeSeg").innerHTML = `<button type="button" data-m="1" class="${WITHAI?"on":""}">${t("p_ai")}</button><button type="button" data-m="0" class="${WITHAI?"":"on"}">${t("p_rules")}</button>`;
+}
+function renderV2(){ if (!RAW) return; $("v2").style.display = ""; renderDesk(); renderCards(); renderCmp(); renderBookBar(); }
+$("pcards").addEventListener("click", e => { const c = e.target.closest("button.pcard"); if (!c || !RAW) return; BOOK = c.dataset.p; switchBook(); });
+$("bookSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; BOOK = b.dataset.p; switchBook(); });
+$("modeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; WITHAI = b.dataset.m === "1"; switchBook(); });
+$("cmpMode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cmpMode = b.dataset.m; [...$("cmpMode").children].forEach(x => x.classList.toggle("on", x===b)); if (RAW) renderCmp(); });
+$("oPrev").addEventListener("click", () => { playTok = 0; $("scene").classList.remove("meet"); meetIdx--; renderDesk(); });
+$("oNext").addEventListener("click", () => { playTok = 0; $("scene").classList.remove("meet"); meetIdx++; renderDesk(); });
+$("oPlay").addEventListener("click", playMeeting);
+$("scene").addEventListener("click", e => { const a = e.target.closest(".av"); if (!a || !RAW || playTok) return; const m = RAW.ai.meetings[meetIdx]; if (!m) return; const k = a.dataset.a; showSay(k, k === "manager" ? tx(m.decision) : tx(m.talk[k])); });
+{ const c = $("cmp"); const move = e => { const r = c.getBoundingClientRect(); cmpHover = (e.touches?e.touches[0].clientX:e.clientX)-r.left; if (RAW) drawCmp(); }; const out = () => { cmpHover = null; if (RAW) drawCmp(); };
+  c.addEventListener("mousemove",move); c.addEventListener("touchstart",move,{passive:true}); c.addEventListener("touchmove",move,{passive:true}); c.addEventListener("mouseleave",out); c.addEventListener("touchend",out);
+  window.addEventListener("resize", () => { if (RAW) drawCmp(); }); }
+function onNewState(s){
+  if (s.version !== 2) { RAW = null; S = s; return; }
+  const before = RAW ? RAW.ai.meetings.length && RAW.ai.meetings[RAW.ai.meetings.length-1].id : null;
+  RAW = s; selectBook();
+  const ms = s.ai.meetings, last = ms.length ? ms[ms.length-1].id : 0;
+  let seen = 0; try { seen = +localStorage.getItem("mizan_meet") || 0; } catch(e) {}
+  if (last && last !== before && last > seen && !playTok) { meetIdx = ms.length-1; try { localStorage.setItem("mizan_meet", last); } catch(e) {} setTimeout(playMeeting, 600); }
+}
 bindChart();
 loadState();
 setInterval(loadState, 60000);
-setInterval(() => { if (S) { renderLive(); drawDaily(); } }, 5000);
+setInterval(() => { if (S) { renderLive(); drawDaily(); if (RAW) { renderCards(); drawCmp(); } } }, 5000);
 let liveStarted = false;
 function startLive(){ if (liveStarted || new URLSearchParams(location.search).has("nolive")) return; liveStarted = true; connectWS(); setInterval(pollFallback, 6000); }
 $("langBtn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mizan_lang", lang); } catch(e) {} applyLang(); });

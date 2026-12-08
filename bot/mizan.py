@@ -338,9 +338,21 @@ def trend_signal(closes, sc):
             "target": score * scale / len(sc["assets"])}
 
 
+# The AI desk can only brake. Level 0 normal, 1 no new buying, 2 also halve, 3 exit.
+AI_FACTOR = {0: 1.0, 1: 1.0, 2: 0.5, 3: 0.0}
+
+
+def ai_levels(state):
+    d = state.get("ai_dir") or {}
+    return int(d.get("long", 0)), int(d.get("short", 0)), int(d.get("id", 0))
+
+
 def run_trend(state, cfg, market, book, now):
+    if "trend" not in cfg["sleeves"] or "trend" not in state["sleeves"]:
+        return
     sc = cfg["sleeves"]["trend"]
     sl = state["sleeves"]["trend"]
+    ai_long, _, ai_id = ai_levels(state)
     sig, newest = {}, 0
     for sym in sc["assets"]:
         done = completed(market["daily"].get(sym, []), now)
@@ -348,6 +360,7 @@ def run_trend(state, cfg, market, book, now):
             continue
         s = trend_signal([c[1] for c in done], sc)
         if s:
+            s["target"] *= AI_FACTOR[ai_long]
             sig[sym] = s
             newest = max(newest, done[-1][0])
     eq = sleeve_equity(sl, state["prices"])
@@ -355,9 +368,11 @@ def run_trend(state, cfg, market, book, now):
         pos = sl["pos"].get(sym)
         s["current"] = (pos["qty"] * state["prices"].get(sym, 0.0) / eq) if pos and eq > 0 else 0.0
     state["signals"]["trend"] = sig
-    if not sig or newest <= state["last"]["trend_day"]:
-        return  # act once per finished daily candle
-    state["last"]["trend_day"] = newest
+    forced = state["last"].get("trend_ai", 0) != ai_id      # a new AI directive: rebalance now
+    if not sig or (newest <= state["last"]["trend_day"] and not forced):
+        return  # otherwise act once per finished daily candle
+    state["last"]["trend_day"] = max(newest, state["last"]["trend_day"])
+    state["last"]["trend_ai"] = ai_id
     band = sc["band"] / len(sc["assets"])
     orders = []
     for sym, s in sig.items():
@@ -366,12 +381,12 @@ def run_trend(state, cfg, market, book, now):
             orders.append((diff, sym, s))
     for diff, sym, s in sorted(orders):  # sells first, to free cash
         px = state["prices"][sym]
-        why = f"trend {sum(s['votes'])}/{len(s['votes'])}, vol {s['vol'] * 100:.0f}%"
+        why = f"trend {sum(s['votes'])}/{len(s['votes'])}, vol {s['vol'] * 100:.0f}%" + (f", AI brake {ai_long}" if ai_long else "")
         if diff < 0:
             pos = sl["pos"][sym]
             qty = pos["qty"] if s["target"] == 0 else (-diff * eq) / px
             book.sell("trend", sym, qty, px, why)
-        elif not state["risk"]["paused"] and not state["caution"]["active"]:
+        elif not state["risk"]["paused"] and not state["caution"]["active"] and ai_long == 0:
             book.buy("trend", sym, diff * eq, px, why)
 
 
@@ -429,25 +444,33 @@ def run_longshort(state, cfg, market, book, now):
                     "current": cur / eq if eq > 0 else 0.0, "funding_hourly": rates.get(sym)}
         newest = max(newest, done[-1][0])
     state["signals"]["longshort"] = sig
-    if not sig or eq <= 0 or newest <= last.get("ls_day", 0):
-        return  # act once per finished daily candle
-    last["ls_day"] = newest
+    ai_long, ai_short, ai_id = ai_levels(state)
+    forced = last.get("ls_ai", 0) != ai_id
+    if not sig or eq <= 0 or (newest <= last.get("ls_day", 0) and not forced):
+        return  # act once per finished daily candle, or when the AI directive changes
+    last["ls_day"] = max(newest, last.get("ls_day", 0))
+    last["ls_ai"] = ai_id
     band = sc["band"] * sc["max_leverage"] / len(sc["assets"])
     blocked = state["risk"]["paused"] or state["caution"]["active"]
     for sym, s in sig.items():
         cur, tgt = s["current"], s["target"]
-        if blocked:  # may only reduce or close, never open or add
+        level = ai_long if tgt > 0 else ai_short if tgt < 0 else 0
+        tgt *= AI_FACTOR[level]
+        if blocked or level >= 1:  # may only reduce or close, never open or add
             tgt = 0.0 if (cur != 0 and cur * tgt <= 0) else (tgt if abs(tgt) < abs(cur) else cur)
         if abs(tgt - cur) > band or (tgt == 0 and cur != 0):
             side = "short" if s["net"] < 0 else "long" if s["net"] > 0 else "flat"
-            why = f"{side} {s['long']}L/{s['short']}S of {s['n']}, vol {s['vol'] * 100:.0f}%"
+            why = f"{side} {s['long']}L/{s['short']}S of {s['n']}, vol {s['vol'] * 100:.0f}%" + (f", AI brake {level}" if level else "")
             perp_trade(book, "longshort", sym, (tgt - cur) * eq / prices[sym], prices[sym], why)
 
 
 def run_dca(state, cfg, book, now):
+    if "dca" not in cfg["sleeves"] or "dca" not in state["sleeves"]:
+        return
     sc = cfg["sleeves"]["dca"]
     sl, last = state["sleeves"]["dca"], state["last"]
-    while last["dca_done"] < sc["installments"] and now >= last["dca_next"]:
+    hold_off = ai_levels(state)[0] >= 3          # instalments wait while the AI says "exit"
+    while not hold_off and last["dca_done"] < sc["installments"] and now >= last["dca_next"]:
         n = last["dca_done"] + 1
         part = sl["start"] / sc["installments"]
         for sym, w in sc["weights"].items():
@@ -459,6 +482,8 @@ def run_dca(state, cfg, book, now):
 
 
 def run_hold(state, cfg, book):
+    if "hold" not in cfg["sleeves"] or "hold" not in state["sleeves"]:
+        return
     sc = cfg["sleeves"]["hold"]
     if state["last"]["hold_done"]:
         return
@@ -471,6 +496,8 @@ def run_hold(state, cfg, book):
 
 
 def run_sentiment(state, cfg, market, book):
+    if "sentiment" not in cfg["sleeves"] or "sentiment" not in state["sleeves"]:
+        return
     sc = cfg["sleeves"]["sentiment"]
     sl = state["sleeves"]["sentiment"]
     fng = market.get("fng")
@@ -484,7 +511,7 @@ def run_sentiment(state, cfg, market, book):
         return  # act once per index reading (it updates daily)
     state["last"]["sent_ts"] = ts
     px = state["prices"][sym]
-    if zone == "fear" and not state["risk"]["paused"]:
+    if zone == "fear" and not state["risk"]["paused"] and ai_levels(state)[0] == 0:
         book.buy("sentiment", sym, sl["start"] * sc["step"], px, f"fear & greed {value}")
     elif zone == "greed" and sym in sl["pos"]:
         pos = sl["pos"][sym]
@@ -584,7 +611,7 @@ def step(state, cfg, market, now):
     state["traded"] = list(cfg["assets"])
     # daily candles [time, open, high, low, close] for the price chart
     state["ohlc"] = {sym: [[c[0], c[3], c[4], c[5], c[1]] for c in market["daily"][sym][-120:] if len(c) >= 6]
-                     for sym in dict.fromkeys(list(cfg["assets"]) + cfg["sleeves"]["trend"]["assets"]) if market["daily"].get(sym)}
+                     for sym in market["daily"] if market["daily"].get(sym)}
     state["costs"] = {"fee_pct": cfg["fee_pct"], "slippage_pct": cfg["slippage_pct"]}
     state["market"] = {sym: market_stats(c, now) for sym, c in market["daily"].items() if c}
     if market.get("global"):
@@ -644,8 +671,8 @@ def load_state(cfg, now):
 def append_csv(name, header, rows):
     if not rows:
         return
-    os.makedirs(DATA_DIR, exist_ok=True)
     path = os.path.join(DATA_DIR, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             first = f.readline().strip()
@@ -666,14 +693,16 @@ def iso(ts):
     return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(ts))
 
 
-def write_logs(state, cfg, now, trade_seq0, event_seq0, fresh_news):
-    """Permanent, analysis-friendly logs (CSV opens in Excel / Google Sheets)."""
+def write_logs(state, cfg, now, trade_seq0, event_seq0, fresh_news, prefix="", book=True, shared=True):
+    """Permanent, analysis-friendly logs (CSV opens in Excel / Google Sheets).
+    prefix: sub-folder for one portfolio's own files; shared: the market-wide files."""
     syms = list(cfg["assets"])
     sleeves = list(cfg["sleeves"])
     mv = state["caution"].get("moves", {})
-    fng = state["signals"].get("sentiment", {}).get("value", "")
+    fng = (state.get("fng_hist") or [state["signals"].get("sentiment", {}).get("value", "")])[-1]
     eq = state["equity"][-1] if state["equity"] else [now, "", ""] + [""] * len(sleeves)
-    append_csv("history.csv",
+    if book:
+      append_csv(prefix + "history.csv",
                ["time_utc"] + [f"{s}_price" for s in syms] + [f"{s}_day_change_pct" for s in syms]
                + [f"{s}_normal_daily_move_pct" for s in syms]
                + ["fear_greed", "caution_active", "caution_reasons", "risk_gate_paused",
@@ -683,11 +712,13 @@ def write_logs(state, cfg, now, trade_seq0, event_seq0, fresh_news):
                 + [round(mv[s]["sigma"] * 100, 3) if s in mv else "" for s in syms]
                 + [fng, int(state["caution"]["active"]), " | ".join(state["caution"]["reasons"]),
                    int(state["risk"]["paused"])] + eq[1:] + [round(state["risk"]["dd"] * 100, 3)]])
-    append_csv("trades.csv",
+      append_csv(prefix + "trades.csv",
                ["id", "time_utc", "sleeve", "side", "symbol", "qty", "price", "value_usd", "fee_usd", "realized_pnl_usd", "reason", "market"],
                [[t["id"], iso(t["t"]), t["sleeve"], t["side"], t["sym"], t["qty"], t["price"], round(t["value"], 4),
                  round(t["fee"], 4), "" if t["pnl"] is None else round(t["pnl"], 4), t["reason"], "perp" if t.get("perp") else "spot"]
                 for t in state["trades"] if t.get("id", 0) > trade_seq0])
+    if not shared:
+        return
     append_csv("events.csv",
                ["id", "time_utc", "symbol", "day_change_pct", "times_normal_move", "price", "fear_greed", "scheduled_event", "headlines_at_the_time"],
                [[e["id"], iso(e["t"]), e["sym"], round(e["move"] * 100, 3), round(e["mult"], 2), e["price"], e["fng"], e["label"],

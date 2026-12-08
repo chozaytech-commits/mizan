@@ -78,9 +78,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sleep 720
+          # Only recent runs count: an old run stuck in "queued" must not block the chain.
+          cutoff=$(date -u -d '-40 minutes' +%Y-%m-%dT%H:%M:%SZ)
           waiting=0
           for s in queued pending waiting requested; do
-            n=$(gh run list --workflow mizan.yml --status "$s" --json databaseId --jq length)
-            waiting=$((waiting + n))
+            n=$(gh run list --workflow mizan.yml --status "$s" --json createdAt --jq "[.[] | select(.createdAt > \"$cutoff\")] | length")
+            waiting=$((waiting + ${n:-0}))
           done
           if [ "$waiting" = "0" ]; then gh workflow run mizan.yml --ref main; fi

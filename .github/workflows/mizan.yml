@@ -22,17 +22,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  run:
+  bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
+      # No API key is stored anywhere: the bot swaps this run's GitHub identity
+      # for a 10-minute Claude token (workload identity federation).
       - name: Run the bot (one step)
-        run: python3 bot/mizan.py
+        run: python3 bot/team.py
 
       - name: Save state
         run: |
@@ -44,23 +43,41 @@ jobs:
 
       - name: Build dashboard site
         run: |
-          mkdir -p _site/data
+          mkdir -p _site
           cp dashboard/index.html _site/index.html
-          cp data/* _site/data/ 2>/dev/null || true
+          cp -r data _site/data
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  # The dashboard also reads the repository copy of the data, so a failed
+  # deploy only delays the page, it never stops the bot.
+  deploy:
+    needs: bot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
 
+  next:
+    needs: bot
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
       - name: Wait, then start the next run
-        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          sleep 780
+          sleep 720
           waiting=0
           for s in queued pending waiting requested; do
             n=$(gh run list --workflow mizan.yml --status "$s" --json databaseId --jq length)

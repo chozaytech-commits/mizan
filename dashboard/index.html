@@ -154,6 +154,24 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
   .brake .meta{margin-inline-start:0;width:100%}
   .mbar #oWhen{order:-1;flex:1 1 100%} .mbar .sp{margin-inline-start:0;flex:1 1 100%}
 }
+.budget{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:13px}
+.budget .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.budget .meter{height:8px;border-radius:999px;background:#0c1118;border:1px solid var(--line);overflow:hidden;margin:8px 0 6px}
+.budget .meter i{display:block;height:100%;min-width:3px;border-radius:999px;background:var(--gold)}
+.tipbox.wrap{white-space:normal;max-width:min(330px,92%)}
+#ctip2{white-space:normal;max-width:min(340px,94%)}
+.ob{direction:ltr;font-size:11px;margin-top:10px}
+.ob .r{display:grid;grid-template-columns:118px 1fr 62px;gap:8px;align-items:center;height:17px}
+.ob .r .lb{color:var(--muted);white-space:nowrap} .ob .r .v{text-align:right;color:var(--muted)}
+.ob .r .bar{height:11px;border-radius:0 4px 4px 0;min-width:1px}
+.ob .r.wall .lb,.ob .r.wall .v{color:var(--text);font-weight:600}
+.ob .mid{margin:5px 0;padding:4px 8px;border-radius:6px;background:rgba(232,184,74,.12);color:var(--gold);text-align:center;font-weight:600}
+.obt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
+.obt>div{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12px;color:var(--muted)}
+.obt b{display:block;color:var(--text);font-size:15px;margin-top:2px}
+.split2{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:6px;gap:2px}
+.split2 i{display:block;height:100%}
+@media(max-width:560px){.ob .r{grid-template-columns:128px 1fr 50px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.av,.av svg,.desk i{animation:none!important;transition:none!important}}
 @media(max-width:1000px){.g6{grid-template-columns:repeat(3,1fr)}.hero .v{font-size:22px}.g4{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
 @media(max-width:560px){.wrap{padding:8px}.g6,.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.kpi .v{font-size:18px}.status{margin-inline-start:0;width:100%}}
@@ -182,6 +200,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
       <div class="card">
         <h2><span data-i18n="o_title"></span> <span class="tag" id="oStatus"></span></h2>
         <div class="brake" id="oBrake"></div>
+        <div class="budget" id="oBudget"></div>
         <div class="scene" id="scene">
           <div class="room floor"><span class="rl" data-i18n="o_floor"></span></div>
           <div class="room meet"><span class="rl" data-i18n="o_room"></span></div>
@@ -244,8 +263,8 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
       <h2><span data-i18n="h_candles"></span>
         <div class="seg" id="coinTabs"></div>
       </h2>
-      <div class="legend"><span><b class="up">▲</b> <span data-i18n="lg_buy"></span></span><span><b class="down">▼</b> <span data-i18n="lg_sell"></span></span></div>
-      <div class="chartbox"><canvas id="candles" height="300"></canvas><div id="ctip" class="tipbox"></div></div>
+      <div class="legend"><span><b class="up">▲</b> <span data-i18n="lg_buy"></span></span><span><b class="down">▼</b> <span data-i18n="lg_sell"></span></span><span id="candleLg" style="display:contents"></span></div>
+      <div class="chartbox"><canvas id="candles" height="300"></canvas><div id="ctip" class="tipbox wrap"></div></div>
     </div>
     <div class="card">
       <h2 data-i18n="h_alloc"></h2>
@@ -253,6 +272,16 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
       <div class="legend" id="allocLegend" style="margin-top:10px"></div>
       <h2 style="margin-top:18px" data-i18n="h_daily"></h2>
       <div class="chartbox"><canvas id="daily" height="150"></canvas><div id="dtip" class="tipbox"></div></div>
+    </div>
+  </div>
+
+  <div class="grid" id="obWrap" style="display:none">
+    <div class="card">
+      <h2><span data-i18n="ob_title"></span> <div class="seg" id="obTabs"></div></h2>
+      <div class="sub" data-i18n="ob_sub"></div>
+      <div class="obt" id="obTiles"></div>
+      <div class="ob" id="obLadder"></div>
+      <div class="sub" style="margin-top:10px" id="obNote"></div>
     </div>
   </div>
 
@@ -304,7 +333,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
   <footer>
     <span data-i18n="footer"></span>
     <div class="dl"><span data-i18n="downloads"></span>
-      <a href="data/history.csv">history.csv</a><a href="data/trades.csv">trades.csv</a><a href="data/market.csv">market.csv</a><a href="data/events.csv">events.csv</a><a href="data/news.csv">news.csv</a><a href="data/global.csv">global.csv</a><a href="data/ai_meetings.csv">ai_meetings.csv</a><a href="data/ai_log.csv">ai_log.csv</a></div>
+      <a href="data/history.csv">history.csv</a><a href="data/trades.csv">trades.csv</a><a href="data/market.csv">market.csv</a><a href="data/events.csv">events.csv</a><a href="data/news.csv">news.csv</a><a href="data/global.csv">global.csv</a><a href="data/ai_meetings.csv">ai_meetings.csv</a><a href="data/ai_log.csv">ai_log.csv</a><a href="data/orderbook.csv">orderbook.csv</a><a href="data/orderbook_bins.csv">orderbook_bins.csv</a></div>
     <div id="errTxt"></div>
   </footer>
 </div>
@@ -566,7 +595,13 @@ function renderScore(){
     item("ts_avgl", losses.length ? signed(-gl/losses.length) : "—", losses.length?"down":""), item("ts_exp", sells.length ? signed((gw-gl)/sells.length) : "—", sells.length?cls(gw-gl):""),
     item("ts_expo", Math.round((1-tt.cash/tt.total)*100)+"%"), item("ts_costs", ((S.costs||{}).fee_pct+(S.costs||{}).slippage_pct||0).toFixed(2)+"%")].join("");
 }
+function tradeLine(p, tr){
+  const verb = tr.perp ? t(tr.side==="sell"?"v_short":"v_long") : t(tr.side);
+  return `<div style="margin-top:3px"><b style="color:${p?PCOL[p]:tr.side==="buy"?"var(--up)":"var(--down)"}">${tr.side==="buy"?"▲":"▼"}</b> ${p?`<b>${t("p_"+p)}</b> · `:""}${verb} ${esc(tr.sym)} <span class="num">${usd(tr.value)} @ ${pxFmt(tr.price)}</span><div class="sub">${SLEEVES[tr.sleeve]?SLEEVES[tr.sleeve].name:esc(tr.sleeve)} · <span class="num">${stamp(tr.t)}</span></div></div>`;
+}
+function compact(v){ return v>=1e9 ? "$"+(v/1e9).toFixed(2)+"B" : v>=1e6 ? "$"+(v/1e6).toFixed(1)+"M" : v>=1e3 ? "$"+Math.round(v/1e3)+"K" : "$"+Math.round(v); }
 function renderCoinTabs(){
+  if (RAW) $("candleLg").innerHTML = PORT.map(p => `<span><i class="sw" style="background:${PCOL[p]}"></i>${t("p_"+p)}</span>`).join("") + (RAW.shared.book ? `<span>┈ ${t("ob_lines")}</span>` : "");
   const list = Object.keys(S.ohlc || {}); if (!coin || !list.includes(coin)) coin = list[0];
   $("coinTabs").innerHTML = list.map(c => `<button data-c="${esc(c)}" class="${c===coin?"on":""}">${esc(c)}</button>`).join("");
 }
@@ -599,19 +634,25 @@ function drawCandles(){
   x.setLineDash([3,3]); x.strokeStyle = "#e8b84a"; x.beginPath(); x.moveTo(L,Y(lastRow[4])); x.lineTo(L+pw,Y(lastRow[4])); x.stroke(); x.setLineDash([]);
   x.fillStyle = "#e8b84a"; x.fillRect(L+pw+2, Y(lastRow[4])-8, R-4, 16); x.fillStyle = "#17120a"; x.textAlign = "left"; x.fillText(axFmt(lastRow[4]), L+pw+6, Y(lastRow[4]));
   // the bot's trades
-  const t0 = rows[0][0], marks = {};
-  for (const tr of S.trades){ if (tr.sym!==coin || tr.t<t0) continue; const i = Math.min(rows.length-1, Math.floor((tr.t-t0)/86400)); (marks[i+tr.side] = marks[i+tr.side]||{i,side:tr.side,n:0,v:0}); marks[i+tr.side].n++; marks[i+tr.side].v += tr.value; }
-  for (const m of Object.values(marks)){ const r = rows[m.i], buy = m.side==="buy", cx = X(m.i), cy = buy ? Y(r[3])+11 : Y(r[2])-11, s = 6;
+  const t0 = rows[0][0], marks = {}, byDay = {}, slot = {};
+  const src = RAW ? PORT.map(p => [p, RAW.books[p+(WITHAI?"":"_rules")].trades]) : [[null, S.trades]];
+  src.forEach(([p, list], k) => { for (const tr of list){ if (tr.sym!==coin || tr.t<t0) continue; const i = Math.min(rows.length-1, Math.floor((tr.t-t0)/86400)), key = i+tr.side+k;
+    (marks[key] = marks[key]||{i,side:tr.side,p,n:0,v:0}); marks[key].n++; marks[key].v += tr.value; (byDay[i] = byDay[i]||[]).push([p,tr]); } });
+  const bk = RAW && RAW.shared.book && RAW.shared.book[coin];       // biggest waiting buy / sell orders
+  if (bk) for (const [wl, col, lab] of [[bk.wall_bid,"#2fd47e",t("ob_bwall")],[bk.wall_ask,"#ff5d6c",t("ob_swall")]]){
+    if (!wl || wl[0]<mn || wl[0]>mx) continue; x.setLineDash([1,4]); x.strokeStyle = col; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L,Y(wl[0])); x.lineTo(L+pw,Y(wl[0])); x.stroke(); x.setLineDash([]);
+    x.fillStyle = col; x.textAlign = "left"; x.fillText(lab+" "+compact(wl[1]), L+4, Y(wl[0])-7); }
+  for (const m of Object.values(marks)){ const r = rows[m.i], buy = m.side==="buy", sk = m.i+m.side, n = slot[sk] = (slot[sk]||0)+1, cx = X(m.i), cy = buy ? Y(r[3])+11+(n-1)*13 : Y(r[2])-11-(n-1)*13, s = 6;
     x.beginPath(); if (buy){ x.moveTo(cx,cy-s); x.lineTo(cx-s,cy+s*0.8); x.lineTo(cx+s,cy+s*0.8); } else { x.moveTo(cx,cy+s); x.lineTo(cx-s,cy-s*0.8); x.lineTo(cx+s,cy-s*0.8); }
-    x.closePath(); x.fillStyle = buy?"#2fd47e":"#ff5d6c"; x.fill(); x.strokeStyle = "#10151d"; x.lineWidth = 2; x.stroke(); }
+    x.closePath(); x.fillStyle = m.p ? PCOL[m.p] : buy?"#2fd47e":"#ff5d6c"; x.fill(); x.strokeStyle = "#10151d"; x.lineWidth = 2; x.stroke(); }
   candleGeom = {rows,X,Y,L,pw,T,ph,step,marks};
   const tip = $("ctip");
   if (candleHover!=null){ const i = Math.max(0, Math.min(rows.length-1, Math.floor((candleHover-L)/step))), r = rows[i];
     x.strokeStyle = "#3a4658"; x.lineWidth = 1; x.beginPath(); x.moveTo(X(i),T); x.lineTo(X(i),T+ph); x.stroke();
-    const tb = marks[i+"buy"], ts = marks[i+"sell"];
+    const trs = byDay[i]||[];
     tip.innerHTML = `<div class="num" style="color:#8693a5">${new Date(r[0]*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}</div>
       <div class="num">${t("o")} ${pxFmt(r[1])} · ${t("hi")} ${pxFmt(r[2])}</div><div class="num">${t("lo")} ${pxFmt(r[3])} · ${t("cl")} <b>${pxFmt(r[4])}</b> <span class="${cls(r[4]-r[1])}">${pct(r[4]/r[1]-1)}</span></div>
-      ${tb?`<div><b class="up">▲</b> ${t("lg_buy")} <span class="num">${usd(tb.v)}</span></div>`:""}${ts?`<div><b class="down">▼</b> ${t("lg_sell")} <span class="num">${usd(ts.v)}</span></div>`:""}`;
+      ${trs.slice(0,5).map(([p,tr]) => tradeLine(p,tr)).join("")}${trs.length>5?`<div class="sub">+${trs.length-5} ${t("c_more")}</div>`:""}`;
     tip.style.display = "block"; const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(X(i)-tw/2,4), L+pw-tw)+"px"; tip.style.top = "4px";
   } else tip.style.display = "none";
 }
@@ -885,7 +926,14 @@ Object.assign(I18N.en, {
   p_safe:"Safe", p_balanced:"Balanced", p_aggressive:"High risk", p_all:"All three together", p_ai:"With AI desk", p_rules:"Rules only", p_fx:"AI effect", p_dd:"Max drawdown",
   t_safe:"60% cash · slow trend · weekly buys", t_balanced:"Trend · weekly buys · hold · sentiment", t_aggressive:"Fast trend · 2x long/short · hold", t_all:"$30,000 split equally",
   c_title:"The three portfolios (return % since start)", m_ai:"With AI", m_rules:"Rules only", m_both:"Both", c_btc:"BTC hold", c_dash:"dashed = rules-only copy",
-  b_details:"Details below for:"});
+  b_details:"Details below for:", v_short:"Sold short", v_long:"Bought (futures)", c_trades:"Trades at this point", c_more:"more",
+  bg_title:"Claude credit left:", bg_of:a=>`of $${a}`, bg_used:"used", bg_rate:"per day about",
+  bg_ok:a=>`Renews ${a.end}. At this pace you will have used about $${a.proj} by then; the credit would last ${a.days} days.`,
+  bg_out:a=>`At this pace the credit runs out around ${a}, before it renews.`, bg_note:"Counted by the bot from every AI call.",
+  ob_title:"Where other people's orders are waiting", ob_sub:"Limit orders resting in the order book right now: buy orders below the price, sell orders above it. Recorded for study only; the strategies do not use it.",
+  ob_near:"Within 2% of the price (buy / sell)", ob_buyside:"on the buy side", ob_bwall:"Biggest buy wall", ob_swall:"Biggest sell wall", ob_oi:"Open leveraged positions", ob_perp2:"futures orders within 2%",
+  ob_sell:"▲ sell orders above the price", ob_buy:"▼ buy orders below the price", ob_lines:"dotted lines = biggest buy / sell wall",
+  ob_note:a=>`Source: ${a.src} spot order book, read ${a.ago}. Stop-loss orders are hidden on every exchange until they trigger, and big orders can be cancelled at any moment, so treat walls as a hint, not a promise.`});
 Object.assign(I18N.ar, {
   s_cash:"احتياطي نقدي", d_cash:"لا يُستثمر أبداً. هذا ما يجعل المحفظة الآمنة هادئة.",
   o_title:"مكتب المخاطر", o_floor:"المكاتب", o_room:"غرفة الاجتماعات", o_replay:"▶ إعادة الاجتماع", o_none:"الفريق لم يجتمع بعد. أول اجتماع يكون في التشغيل القادم للبوت.",
@@ -900,7 +948,14 @@ Object.assign(I18N.ar, {
   p_safe:"الآمنة", p_balanced:"المتوسطة", p_aggressive:"عالية المخاطر", p_all:"الثلاث معاً", p_ai:"مع فريق الذكاء", p_rules:"قواعد فقط", p_fx:"أثر الذكاء", p_dd:"أقصى تراجع",
   t_safe:"60% نقد · ترند هادئ · شراء أسبوعي", t_balanced:"ترند · شراء أسبوعي · احتفاظ · مشاعر", t_aggressive:"ترند سريع · رافعة 2x شراء/بيع · احتفاظ", t_all:"30,000$ مقسمة بالتساوي",
   c_title:"المحافظ الثلاث (العائد % منذ البداية)", m_ai:"مع الذكاء", m_rules:"قواعد فقط", m_both:"الاثنان", c_btc:"احتفاظ بالبيتكوين", c_dash:"الخط المتقطع = نسخة القواعد فقط",
-  b_details:"التفاصيل بالأسفل لـ:"});
+  b_details:"التفاصيل بالأسفل لـ:", v_short:"بيع على المكشوف", v_long:"شراء (عقود)", c_trades:"الصفقات عند هذه النقطة", c_more:"أخرى",
+  bg_title:"المتبقي من رصيد Claude:", bg_of:a=>`من $${a}`, bg_used:"المستخدم", bg_rate:"المعدل اليومي تقريباً",
+  bg_ok:a=>`يتجدد ${a.end}. بهذا المعدل ستكون استخدمت نحو $${a.proj} حتى ذلك الوقت، والرصيد يكفي ${a.days} يوم.`,
+  bg_out:a=>`بهذا المعدل ينتهي الرصيد حوالي ${a} قبل التجديد.`, bg_note:"يحسبه البوت من كل اتصال بالذكاء الاصطناعي.",
+  ob_title:"أين تنتظر أوامر الناس", ob_sub:"الأوامر المعلّقة في دفتر الأوامر الآن: أوامر الشراء تحت السعر وأوامر البيع فوقه. تُسجَّل للدراسة فقط، والاستراتيجيات لا تستخدمها.",
+  ob_near:"ضمن 2% من السعر (شراء / بيع)", ob_buyside:"في جهة الشراء", ob_bwall:"أكبر جدار شراء", ob_swall:"أكبر جدار بيع", ob_oi:"المراكز المفتوحة بالرافعة", ob_perp2:"أوامر العقود ضمن 2%",
+  ob_sell:"▲ أوامر البيع فوق السعر", ob_buy:"▼ أوامر الشراء تحت السعر", ob_lines:"الخطوط المنقّطة = أكبر جدار شراء / بيع",
+  ob_note:a=>`المصدر: دفتر أوامر ${a.src} الفوري، قُرئ ${a.ago}. أوامر وقف الخسارة مخفية في كل المنصات حتى تتفعّل، والأوامر الكبيرة قد تُلغى في أي لحظة، فاعتبر الجدران مؤشراً لا وعداً.`});
 COLORS.cash = "#7d8898";
 let RAW = null, BOOK = "balanced", WITHAI = true, cmpMode = "ai", cmpHover = null, cmpGeom = null, meetIdx = -1, playTok = 0;
 const PORT = ["safe","balanced","aggressive"], PCOL = {safe:"#3cc9c0", balanced:"#5aa9ff", aggressive:"#e06c9f", all:"#e8b84a"};
@@ -979,7 +1034,7 @@ function renderCards(){
 }
 function cmpSeries(){
   const cap = RAW.start_capital, now = Date.now()/1000, out = [];
-  const mk = (key, name, color, dash) => { const b = RAW.books[key]; const pts = b.equity.map(r => [r[0], r[1]/cap-1]); pts.push([now, bookEq(b)/cap-1]); out.push({name, color, dash, pts}); };
+  const mk = (key, name, color, dash) => { const b = RAW.books[key]; const pts = b.equity.map(r => [r[0], r[1]/cap-1]); pts.push([now, bookEq(b)/cap-1]); out.push({name, color, dash, pts, key, p:key.replace("_rules",""), trades:b.trades}); };
   for (const p of PORT){ if (cmpMode !== "rules") mk(p, t("p_"+p), PCOL[p], null); if (cmpMode !== "ai") mk(p+"_rules", t("p_"+p), PCOL[p], cmpMode === "both" ? [5,4] : null); }
   const b = RAW.books.balanced; if (b.bench){ const pts = b.equity.map(r => [r[0], r[2]/cap-1]); pts.push([now, b.bench.qty*price("BTC")/cap-1]); out.push({name:t("c_btc"), color:"#7d8898", dash:[2,3], pts}); }
   return out;
@@ -1004,7 +1059,21 @@ function drawCmp(){
     x.setLineDash(s.dash||[]); x.strokeStyle = s.color; x.lineWidth = s.dash ? 1.5 : 2; x.lineJoin = "round"; x.stroke(); x.setLineDash([]);
     if (!s.dash){ const lp = s.pts[s.pts.length-1]; x.beginPath(); x.arc(X(lp[0]),Y(lp[1]),4,0,7); x.fillStyle = s.color; x.fill(); x.strokeStyle = "#10151d"; x.lineWidth = 2; x.stroke(); }
   }
-  cmpGeom = {ser,X,Y,L,pw,T,ph,t0,t1};
+  // every trade, drawn on the line of the portfolio that made it (stacked upward when they collide)
+  const marks = [], taken = [];
+  for (const s of ser){ if (!s.trades) continue; const g = {};
+    for (const tr of s.trades){ if (tr.t < t0-1) continue; (g[tr.t] = g[tr.t] || {t:tr.t, s, list:[]}).list.push(tr); }
+    for (const m of Object.values(g)){ let best = s.pts[0]; for (const p of s.pts) if (Math.abs(p[0]-m.t) < Math.abs(best[0]-m.t)) best = p;
+      m.x = Math.min(Math.max(X(m.t), L+7), L+pw-7); m.y = Y(best[1]);
+      while (taken.some(q => Math.abs(q[0]-m.x) < 11 && Math.abs(q[1]-m.y) < 11)) m.y -= 12;
+      taken.push([m.x, m.y]); marks.push(m); } }
+  for (const m of marks){ const buys = m.list.filter(q => q.side==="buy").length, sells = m.list.length-buys, z = 6;
+    x.beginPath();
+    if (buys && sells){ x.moveTo(m.x,m.y-z); x.lineTo(m.x+z,m.y); x.lineTo(m.x,m.y+z); x.lineTo(m.x-z,m.y); }
+    else if (buys){ x.moveTo(m.x,m.y-z); x.lineTo(m.x-z,m.y+z*0.8); x.lineTo(m.x+z,m.y+z*0.8); }
+    else { x.moveTo(m.x,m.y+z); x.lineTo(m.x-z,m.y-z*0.8); x.lineTo(m.x+z,m.y-z*0.8); }
+    x.closePath(); x.fillStyle = m.s.color; x.fill(); x.strokeStyle = m.s.dash ? "#e6edf3" : "#10151d"; x.lineWidth = m.s.dash ? 1 : 2; x.stroke(); }
+  cmpGeom = {ser,X,Y,L,pw,T,ph,t0,t1,marks};
   const tip = $("ctip2");
   if (cmpHover == null) { tip.style.display = "none"; return; }
   const ts = t0+(Math.min(Math.max(cmpHover,L),L+pw)-L)/pw*(t1-t0), px = X(ts);
@@ -1013,20 +1082,60 @@ function drawCmp(){
   for (const s of ser){ let best = s.pts[0]; for (const p of s.pts) if (Math.abs(p[0]-ts) < Math.abs(best[0]-ts)) best = p; when = best[0];
     x.beginPath(); x.arc(X(best[0]),Y(best[1]),3.5,0,7); x.fillStyle = s.color; x.fill(); x.strokeStyle = "#10151d"; x.lineWidth = 2; x.stroke();
     html += `<div><i class="sw" style="background:${s.color}"></i>${esc(s.name)}${s.dash && s.dash[0]===5 ? " · "+t("p_rules") : ""} <b class="num ${cls(best[1])}">${(best[1]>0?"+":"")+(best[1]*100).toFixed(2)}%</b></div>`; }
+  const near = marks.filter(m => Math.abs(m.x-px) < 12), all = near.flatMap(m => m.list.map(tr => [m.s, tr]));
+  if (all.length) html += `<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:4px;color:#8693a5">${t("c_trades")}</div>`
+    + all.slice(0,4).map(([sr,tr]) => tradeLine(sr.p, tr) ).join("") + (all.length>4 ? `<div class="sub">+${all.length-4} ${t("c_more")}</div>` : "");
   tip.innerHTML = `<div class="num" style="color:#8693a5">${stamp(when)}</div>` + html; tip.style.display = "block";
   const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(px-tw/2,4), Math.max(4,L+pw-tw))+"px"; tip.style.top = "4px";
 }
 function renderCmp(){
   const b = $("cmpMode").children; b[0].textContent = t("m_ai"); b[1].textContent = t("m_rules"); b[2].textContent = t("m_both");
   $("cmpLegend").innerHTML = PORT.map(p => `<span><i class="sw" style="background:${PCOL[p]}"></i>${t("p_"+p)}</span>`).join("")
-    + `<span><i class="sw" style="background:#7d8898"></i>${t("c_btc")}</span>` + (cmpMode === "both" ? `<span class="sub">${t("c_dash")}</span>` : "");
+    + `<span><i class="sw" style="background:#7d8898"></i>${t("c_btc")}</span>` + `<span>▲ ${t("buy")} · ▼ ${t("sell")}</span>` + (cmpMode === "both" ? `<span class="sub">${t("c_dash")}</span>` : "");
   drawCmp();
 }
 function renderBookBar(){
   $("bookSeg").innerHTML = PORT.map(p => `<button type="button" data-p="${p}" class="${p===BOOK?"on":""}">${t("p_"+p)}</button>`).join("");
   $("modeSeg").innerHTML = `<button type="button" data-m="1" class="${WITHAI?"on":""}">${t("p_ai")}</button><button type="button" data-m="0" class="${WITHAI?"":"on"}">${t("p_rules")}</button>`;
 }
-function renderV2(){ if (!RAW) return; $("v2").style.display = ""; renderDesk(); renderCards(); renderCmp(); renderBookBar(); }
+function renderBudget(){
+  const c = RAW.ai.cost, cr = RAW.ai_credit || {usd:100}, cyc = c.cycle || {used:c.total, end:0}, now = Date.now()/1000;
+  const used = cyc.used, left = Math.max(0, cr.usd-used), days = c.days || {}, today = new Date().toISOString().slice(0,10);
+  const full = Object.keys(days).filter(d => d !== today).sort().slice(-7);
+  const dayFrac = Math.max(0.15, (now % 86400)/86400);
+  const rate = full.length ? full.reduce((a,d) => a+days[d], 0)/full.length : (c.day === today ? c.today/dayFrac : 0);
+  const dLeft = cyc.end ? Math.max(0, (cyc.end-now)/86400) : null, proj = dLeft != null ? used+rate*dLeft : null;
+  const lasts = rate > 0 ? left/rate : Infinity, runs = dLeft != null && lasts < dLeft;
+  const dstr = ts => new Date(ts*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+  $("oBudget").innerHTML = `<div class="top"><span>${t("bg_title")} <b class="num">$${left.toFixed(2)}</b> <span class="sub">${t("bg_of", cr.usd)}</span></span>
+      <span class="sub">${t("bg_used")} <b class="num" style="color:var(--text)">$${used.toFixed(2)}</b> · ${t("bg_rate")} <b class="num" style="color:var(--text)">$${rate.toFixed(2)}</b></span></div>
+    <div class="meter" role="img" aria-label="${(used/cr.usd*100).toFixed(1)}%"><i style="width:${Math.min(100, used/cr.usd*100)}%${runs?";background:var(--down)":""}"></i></div>
+    <div class="sub">${dLeft == null ? "" : runs ? `<b class="down">${t("bg_out", dstr(now+lasts*86400))}</b>` : t("bg_ok", {end:dstr(cyc.end), proj:proj.toFixed(2), days:isFinite(lasts) ? Math.round(lasts) : "∞"})} ${t("bg_note")}</div>`;
+}
+let obCoin = null;
+function renderBook(){
+  const all = RAW.shared.book; $("obWrap").style.display = all ? "" : "none"; if (!all) return;
+  const syms = Object.keys(all); if (!syms.includes(obCoin)) obCoin = syms[0];
+  $("obTabs").innerHTML = syms.map(c => `<button type="button" data-c="${esc(c)}" class="${c===obCoin?"on":""}">${esc(c)}</button>`).join("");
+  const b = all[obCoin], n2 = Math.round(0.02/b.step), sum = (a,n) => a.slice(0,n).reduce((p,q) => p+q, 0);
+  const b2 = sum(b.bids,n2), a2 = sum(b.asks,n2), share = b2+a2 ? b2/(b2+a2) : 0.5, off = px => ((px/b.mid-1)*100);
+  const tile = (k, v, extra) => `<div>${t(k)}<b class="num">${v}</b>${extra||""}</div>`;
+  $("obTiles").innerHTML = tile("ob_near", `<span class="up">${compact(b2)}</span> / <span class="down">${compact(a2)}</span>`,
+      `<div class="split2"><i style="width:${share*100}%;background:var(--up)"></i><i style="flex:1;background:var(--down)"></i></div>${Math.round(share*100)}% ${t("ob_buyside")}`)
+    + (b.wall_bid ? tile("ob_bwall", pxFmt(b.wall_bid[0]), `<span class="num">${off(b.wall_bid[0]).toFixed(1)}% · ${compact(b.wall_bid[1])}</span>`) : "")
+    + (b.wall_ask ? tile("ob_swall", pxFmt(b.wall_ask[0]), `<span class="num">+${off(b.wall_ask[0]).toFixed(1)}% · ${compact(b.wall_ask[1])}</span>`) : "")
+    + (b.oi_usd ? tile("ob_oi", compact(b.oi_usd), b.pbids ? `<span class="num"><span class="up">${compact(sum(b.pbids,n2))}</span> / <span class="down">${compact(sum(b.pasks,n2))}</span> ${t("ob_perp2")}</span>` : "") : "");
+  const rows = side => { const out = []; for (let i = 0; i < b[side].length; i += 2) out.push({pc:Math.round((i+2)*b.step*1000)/10, v:b[side][i]+(b[side][i+1]||0)}); return out; };
+  const A = rows("asks"), B = rows("bids"), mx = Math.max(1, ...A.map(r => r.v), ...B.map(r => r.v));
+  const rowOf = o => Math.round((Math.floor(Math.floor(Math.abs(o)/(b.step*100)+1e-9)/2)+1)*2*b.step*1000)/10;
+  const wa = b.wall_ask ? rowOf(off(b.wall_ask[0])) : -1, wb = b.wall_bid ? rowOf(off(b.wall_bid[0])) : -1;
+  const line = (r, up) => `<div class="r ${(up?wa:wb)===r.pc?"wall":""}"><span class="lb num">→ ${pxFmt(b.mid*(1+(up?1:-1)*r.pc/100))} · ${up?"+":"−"}${r.pc}%</span><span><i class="bar" style="display:block;width:${Math.max(0.5, r.v/mx*100)}%;background:${up?"var(--down)":"var(--up)"}"></i></span><span class="v num">${compact(r.v)}</span></div>`;
+  $("obLadder").innerHTML = `<div class="sub" style="margin-bottom:4px">${t("ob_sell")}</div>` + A.slice().reverse().map(r => line(r,true)).join("")
+    + `<div class="mid num">${esc(obCoin)} ${pxFmt(b.mid)}</div>` + B.map(r => line(r,false)).join("") + `<div class="sub" style="margin-top:4px">${t("ob_buy")}</div>`;
+  $("obNote").textContent = t("ob_note", {src:b.src, ago:ago(b.t)});
+}
+$("obTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !RAW) return; obCoin = b.dataset.c; renderBook(); });
+function renderV2(){ if (!RAW) return; $("v2").style.display = ""; renderDesk(); renderBudget(); renderCards(); renderCmp(); renderBookBar(); renderBook(); }
 $("pcards").addEventListener("click", e => { const c = e.target.closest("button.pcard"); if (!c || !RAW) return; BOOK = c.dataset.p; switchBook(); });
 $("bookSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; BOOK = b.dataset.p; switchBook(); });
 $("modeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; WITHAI = b.dataset.m === "1"; switchBook(); });

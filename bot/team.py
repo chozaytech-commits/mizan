@@ -6,6 +6,7 @@ The AI desk never raises risk. Its whole vocabulary is a directive
 {long: 0..3, short: 0..3} = normal / no new entries / halve / exit, with an expiry.
 Headlines are untrusted text: whatever they say, the output is clamped to that range.
 """
+import calendar
 import json
 import os
 import sys
@@ -177,6 +178,128 @@ def spend(ai, usd, now):
     c["today"] = round(c["today"] + usd, 5)
     c["total"] = round(c["total"] + usd, 5)
     c["calls"] += 1
+    if "days" in c:
+        c["days"][day] = round(c["days"].get(day, 0.0) + usd, 5)
+    if "cycle" in c:
+        c["cycle"]["used"] = round(c["cycle"]["used"] + usd, 5)
+
+
+def ensure_cost(ai, ac, now):
+    """Bookkeeping for the credit meter: spend per day and spend in the current credit cycle.
+    Anthropic has no balance endpoint, so the bot counts its own calls (token usage x price)."""
+    c = ai["cost"]
+    if "days" not in c:                                   # first run of this version: rebuild from the log
+        days = {}
+        try:
+            with open(os.path.join(mz.DATA_DIR, "ai_log.csv"), encoding="utf-8") as f:
+                for line in list(f)[1:]:
+                    col = line.strip().split(",")
+                    days[col[0][:10]] = max(days.get(col[0][:10], 0.0), float(col[5] or 0))
+        except Exception:
+            pass
+        c["days"] = days
+    for d in sorted(c["days"])[:-60]:
+        del c["days"][d]
+    cr = ac.get("credit") or {}
+    if "cycle" not in c:
+        end = calendar.timegm(time.strptime(cr.get("expires", "2099-01-01T00:00:00Z"), "%Y-%m-%dT%H:%M:%SZ"))
+        c["cycle"] = {"end": end, "used": c["total"]}
+    while now >= c["cycle"]["end"]:                       # a new monthly grant: start counting again
+        t = time.gmtime(c["cycle"]["end"])
+        y, m = (t.tm_year, t.tm_mon + 1) if t.tm_mon < 12 else (t.tm_year + 1, 1)
+        day = min(t.tm_mday, calendar.monthrange(y, m)[1])
+        c["cycle"] = {"end": calendar.timegm((y, m, day, t.tm_hour, t.tm_min, 0, 0, 0, 0)), "used": 0.0}
+
+
+# --------------------------------------------------------------------------
+# Order book snapshot: where other people's limit orders are waiting.
+# Recorded and shown only. It is NOT an input to any strategy or to the AI desk.
+# --------------------------------------------------------------------------
+BOOK_BINS, BOOK_STEP = 20, 0.005            # 20 buckets of 0.5% on each side of the price = +-10%
+KRAKEN_PAIR = {"BTC": "XBTUSD", "ETH": "ETHUSD", "SOL": "SOLUSD"}
+
+
+def bucket(levels, mid, bid):
+    """levels: [(price, size)]. Returns USD per 0.5% bucket (nearest first) and the biggest single level per bucket."""
+    out, big = [0.0] * BOOK_BINS, {}
+    for px, sz in levels:
+        d = (mid - px) / mid if bid else (px - mid) / mid
+        i = int(d / BOOK_STEP) if d >= 0 else -1
+        if 0 <= i < BOOK_BINS:
+            v = px * sz
+            out[i] += v
+            if v > big.get(i, (0, 0))[1]:
+                big[i] = (px, v)
+    return [round(v) for v in out], big
+
+
+def hl_post(body):
+    req = urllib.request.Request("https://api.hyperliquid.xyz/info", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "mizan-paper-bot/1.0"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def fetch_books(symbols, now):
+    books = {}
+    try:
+        meta, ctxs = hl_post({"type": "metaAndAssetCtxs"})
+        ctx = {u["name"]: c for u, c in zip(meta["universe"], ctxs)}
+    except Exception:
+        ctx = {}
+    for sym in symbols:
+        try:
+            try:
+                j = mz.fetch_json(f"https://api.exchange.coinbase.com/products/{sym}-USD/book?level=2", tries=2)
+                bids, asks, src = j["bids"], j["asks"], "coinbase"
+            except Exception:
+                j = mz.fetch_json(f"https://api.kraken.com/0/public/Depth?pair={KRAKEN_PAIR[sym]}&count=500", tries=2)
+                j = list(j["result"].values())[0]
+                bids, asks, src = j["bids"], j["asks"], "kraken"
+            bids = [(float(r[0]), float(r[1])) for r in bids]
+            asks = [(float(r[0]), float(r[1])) for r in asks]
+            mid = (max(p for p, _ in bids[:50]) + min(p for p, _ in asks[:50])) / 2
+            b, bbig = bucket(bids, mid, True)
+            a, abig = bucket(asks, mid, False)
+            wb, wa = max(range(BOOK_BINS), key=lambda i: b[i]), max(range(BOOK_BINS), key=lambda i: a[i])
+            bk = {"t": now, "mid": mid, "step": BOOK_STEP, "src": src, "bids": b, "asks": a,
+                  "wall_bid": [bbig[wb][0], b[wb]] if wb in bbig else None,
+                  "wall_ask": [abig[wa][0], a[wa]] if wa in abig else None}
+            try:                                              # leveraged (perpetual) market, about +-4%
+                lv = hl_post({"type": "l2Book", "coin": sym, "nSigFigs": 3})["levels"]
+                bk["pbids"] = bucket([(float(x["px"]), float(x["sz"])) for x in lv[0]], mid, True)[0]
+                bk["pasks"] = bucket([(float(x["px"]), float(x["sz"])) for x in lv[1]], mid, False)[0]
+            except Exception:
+                pass
+            c = ctx.get(sym) or {}
+            if c.get("openInterest") and c.get("markPx"):
+                bk["oi_usd"] = round(float(c["openInterest"]) * float(c["markPx"]))
+            books[sym] = bk
+        except Exception as e:
+            print(f"  warn: order book {sym}: {str(e)[:120]}")
+    return books
+
+
+def log_books(books, now):
+    within = lambda arr, pct: sum(arr[:int(round(pct / 100 / BOOK_STEP))])
+    rows, bins = [], []
+    for sym, k in books.items():
+        b2, a2 = within(k["bids"], 2), within(k["asks"], 2)
+        wb, wa = k.get("wall_bid") or ["", ""], k.get("wall_ask") or ["", ""]
+        rows.append([mz.iso(now), sym, round(k["mid"], 4), k["src"]]
+                    + [within(k[s], p) for p in (1, 2, 5, 10) for s in ("bids", "asks")]
+                    + [round(b2 / (b2 + a2), 4) if b2 + a2 else "", wb[0], wb[1], wa[0], wa[1],
+                       within(k["pbids"], 2) if "pbids" in k else "", within(k["pasks"], 2) if "pasks" in k else "",
+                       k.get("oi_usd", "")])
+        bins.append([mz.iso(now), sym, round(k["mid"], 4)] + k["bids"] + k["asks"])
+    mz.append_csv("orderbook.csv",
+                  ["time_utc", "symbol", "mid", "source", "bid_usd_1pct", "ask_usd_1pct", "bid_usd_2pct", "ask_usd_2pct",
+                   "bid_usd_5pct", "ask_usd_5pct", "bid_usd_10pct", "ask_usd_10pct", "bid_share_2pct",
+                   "bid_wall_price", "bid_wall_usd", "ask_wall_price", "ask_wall_usd",
+                   "perp_bid_usd_2pct", "perp_ask_usd_2pct", "perp_open_interest_usd"], rows)
+    mz.append_csv("orderbook_bins.csv",
+                  ["time_utc", "symbol", "mid"] + [f"bid_{(i + 1) * 0.5:g}pct" for i in range(BOOK_BINS)]
+                  + [f"ask_{(i + 1) * 0.5:g}pct" for i in range(BOOK_BINS)], bins)
 
 
 def score_meetings(ai, shared, now):
@@ -202,6 +325,7 @@ def ai_cycle(ai, cfg, shared, ref, fresh, now, client):
     day = time.strftime("%Y-%m-%d", time.gmtime(now))
     if ai["cost"]["day"] != day:
         ai["cost"]["day"], ai["cost"]["today"] = day, 0.0
+    ensure_cost(ai, ac, now)
     score_meetings(ai, shared, now)
     d = ai["directive"]
     if (d["long"] or d["short"]) and now >= d["until"]:                 # the brake expires by itself
@@ -306,13 +430,15 @@ def load(now):
             "ai": new_ai()}
 
 
-def run_once(client=None, now=None, market=None):
+def run_once(client=None, now=None, market=None, books=None):
     with open(mz.CONFIG_PATH, encoding="utf-8") as f:
         cfg = json.load(f)
     now = now or int(time.time())
     st = load(now)
     shared, ai = st["shared"], st["ai"]
     cfgs = book_cfgs(cfg)
+    if books is None:
+        books = fetch_books(list(KRAKEN_PAIR), now) if market is None else {}
     market = market or mz.fetch_market(cfg)
     e0 = shared.get("event_seq", 0)
     fresh, seq0 = [], {}
@@ -358,13 +484,20 @@ def run_once(client=None, now=None, market=None):
                        + [x for a in ("news", "market", "skeptic") for x in (m["talk"][a]["view"], m["talk"][a]["en"])]
                        + [m["decision"]["long"], m["decision"]["short"], m["decision"]["ttl"], m["decision"]["en"],
                           m["decision"]["invalid_en"]] for m in new_m])
+        if books:
+            shared["book"] = books
+            try:
+                log_books(books, now)
+            except Exception as e:
+                print("  warn: order book log:", str(e)[:120])
         d = ai["directive"]
         mz.append_csv("ai_log.csv", ["time_utc", "status", "scout_alert", "long_brake", "short_brake", "usd_today", "usd_total"],
                       [[mz.iso(now), ai["status"], (ai.get("scout") or {}).get("alert", "") if fresh else "",
                         d["long"], d["short"], ai["cost"]["today"], ai["cost"]["total"]]])
 
     out = {"version": 2, "name": cfg["name"], "started_at": st["started_at"], "updated_at": now,
-           "runs": st.get("runs", 0) + 1, "start_capital": cfg["start_capital"], "ai_cap": cfg["ai"]["daily_cap_usd"], "shared": shared, "ai": ai, "books": {}}
+           "runs": st.get("runs", 0) + 1, "start_capital": cfg["start_capital"], "ai_cap": cfg["ai"]["daily_cap_usd"],
+           "ai_credit": cfg["ai"].get("credit"), "shared": shared, "ai": ai, "books": {}}
     for key, b in st["books"].items():
         out["books"][key] = {k: v for k, v in b.items() if k not in SHARED_KEYS and k not in ("event_seq", "ai_dir")}
     mz.save_state(out)

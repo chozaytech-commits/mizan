@@ -201,14 +201,15 @@ def ensure_cost(ai, ac, now):
     for d in sorted(c["days"])[:-60]:
         del c["days"][d]
     cr = ac.get("credit") or {}
-    if "cycle" not in c:
-        end = calendar.timegm(time.strptime(cr.get("expires", "2099-01-01T00:00:00Z"), "%Y-%m-%dT%H:%M:%SZ"))
-        c["cycle"] = {"end": end, "used": c["total"]}
+    exp = cr.get("expires", "2099-01-01T00:00:00Z")
+    if "cycle" not in c or c["cycle"].get("src") != exp:      # first time, or the date in config.json changed
+        end = calendar.timegm(time.strptime(exp, "%Y-%m-%dT%H:%M:%SZ"))
+        c["cycle"] = {"end": end, "used": c.get("cycle", {}).get("used", c["total"]), "src": exp}
     while now >= c["cycle"]["end"]:                       # a new monthly grant: start counting again
         t = time.gmtime(c["cycle"]["end"])
         y, m = (t.tm_year, t.tm_mon + 1) if t.tm_mon < 12 else (t.tm_year + 1, 1)
         day = min(t.tm_mday, calendar.monthrange(y, m)[1])
-        c["cycle"] = {"end": calendar.timegm((y, m, day, t.tm_hour, t.tm_min, 0, 0, 0, 0)), "used": 0.0}
+        c["cycle"] = {"end": calendar.timegm((y, m, day, t.tm_hour, t.tm_min, 0, 0, 0, 0)), "used": 0.0, "src": exp}
 
 
 # --------------------------------------------------------------------------

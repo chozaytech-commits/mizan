@@ -347,6 +347,11 @@
       "service_account_id": "svac_01FZBRP6AVvNhHJCY39j4wGd",
       "workspace_id": "wrkspc_01Qr1q86ib1AyY6n1bJ2GaHe"
     },
-    "api_version": "2026-10-21"
+    "api_version": "2026-10-21",
+    "credit": {
+      "usd": 100,
+      "expires": "2026-12-30T21:49:00Z",
+      "renews": "monthly"
+    }
   }
 }

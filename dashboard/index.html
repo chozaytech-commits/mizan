@@ -2,6 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -942,7 +943,7 @@ Object.assign(I18N.en, {
   br_0:"Normal: strategies run freely", br_1:"No new buying", br_2:"Half size, no new buying", br_3:"Exit: out of the market",
   br_short:"Short side:", br_until:"until", br_exp:"The last brake expired by itself.", o_cost:a=>`AI cost today $${a.today} of $${a.cap} · total $${a.total}`,
   st_ok:"AI team connected", st_no_key:"AI team not connected yet: the AI copies follow the rules only", st_auth_failed:"AI sign-in failed on the last run", st_budget:"Daily AI budget reached: the team rests until tomorrow", st_error:"The last AI call failed; the brake stays as it was", st_starting:"Starting",
-  why_first:"first meeting", why_alert:"called by the scout", why_shock:"called after an abnormal move", why_routine:"routine check", why_flow:"called by the flow watcher",
+  why_first:"first meeting", why_alert:"called by the scout", why_shock:"called after an abnormal move", why_routine:"routine check", why_flow:"called by the flow watcher", heard:"Views he weighed (−2 very negative … +2 very positive):",
   rec:a=>`right ${a.hit} of ${a.n}`, rec0:"no scored calls yet", wrong_if:"Wrong if:", valid:a=>`valid ${a}h`, after24:"24h later BTC moved",
   p_safe:"Safe", p_balanced:"Balanced", p_aggressive:"High risk", p_all:"All three together", p_ai:"With AI desk", p_rules:"Rules only", p_fx:"AI effect", p_dd:"Max drawdown",
   t_safe:"60% cash · slow trend · weekly buys", t_balanced:"Trend · weekly buys · hold · sentiment", t_aggressive:"Fast trend · 2x long/short · hold", t_all:"$30,000 split equally",
@@ -970,7 +971,7 @@ Object.assign(I18N.ar, {
   br_0:"طبيعي: الاستراتيجيات تعمل بحرية", br_1:"إيقاف الشراء الجديد", br_2:"نصف الحجم وبدون شراء جديد", br_3:"خروج من السوق",
   br_short:"جهة البيع على المكشوف:", br_until:"حتى", br_exp:"آخر فرملة انتهت تلقائياً.", o_cost:a=>`تكلفة الذكاء الاصطناعي اليوم $${a.today} من $${a.cap} · الإجمالي $${a.total}`,
   st_ok:"فريق الذكاء الاصطناعي متصل", st_no_key:"الفريق غير متصل بعد: نسخ الذكاء الاصطناعي تتبع القواعد فقط", st_auth_failed:"فشل دخول الفريق في آخر تشغيل", st_budget:"انتهت ميزانية اليوم: الفريق يرتاح حتى الغد", st_error:"فشل آخر اتصال بالفريق؛ الفرملة باقية كما هي", st_starting:"بدء التشغيل",
-  why_first:"أول اجتماع", why_alert:"بطلب من الكشّاف", why_shock:"بعد حركة غير طبيعية", why_routine:"مراجعة دورية", why_flow:"بطلب من مراقب السيولة",
+  why_first:"أول اجتماع", why_alert:"بطلب من الكشّاف", why_shock:"بعد حركة غير طبيعية", why_routine:"مراجعة دورية", why_flow:"بطلب من مراقب السيولة", heard:"الآراء التي وزنها (−2 سلبي جداً … +2 إيجابي جداً):",
   rec:a=>`أصاب ${a.hit} من ${a.n}`, rec0:"لا توجد توقعات مقيّمة بعد", wrong_if:"يكون القرار خاطئاً إذا:", valid:a=>`صالح ${a} ساعة`, after24:"بعد 24 ساعة تحرك البيتكوين",
   p_safe:"الآمنة", p_balanced:"المتوسطة", p_aggressive:"عالية المخاطر", p_all:"الثلاث معاً", p_ai:"مع فريق الذكاء", p_rules:"قواعد فقط", p_fx:"أثر الذكاء", p_dd:"أقصى تراجع",
   t_safe:"60% نقد · ترند هادئ · شراء أسبوعي", t_balanced:"ترند · شراء أسبوعي · احتفاظ · مشاعر", t_aggressive:"ترند سريع · رافعة 2x شراء/بيع · احتفاظ", t_all:"30,000$ مقسمة بالتساوي",
@@ -1030,7 +1031,8 @@ function renderDesk(){
   const chip = v => `<span class="vchip ${v<0?"down":v>0?"up":"flat"}">${t("v_"+(v<0?"m"+(-v):v))}</span>`;
   $("oTalk").innerHTML = (m.note ? `<div class="sub" style="padding:8px 0;border-top:1px solid var(--line)">⚡ ${t("why_flow")}: <span dir="ltr">${esc(m.note)}</span></div>` : "") + AG.filter(a => a === "manager" || m.talk[a]).map(a => { const s = ai.scores[a] || {n:0,hit:0}, k = m.talk[a] || {}, dc = m.decision;
     const body = a !== "manager" ? chip(k.view||0) + esc(tx(k))
-      : `<span class="vchip" style="color:${brakeColor(dc.long)}">${t("br_"+dc.long)}</span>` + (dc.long||dc.short ? `<span class="vchip flat">${t("valid", dc.ttl)}</span>` : "") + esc(tx(dc))
+      : `<div class="sub" style="margin-bottom:5px">${t("heard")} ${AG.filter(q => q !== "manager" && m.talk[q]).map(q => `<span style="white-space:nowrap"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ACOL[q]}"></i> ${t("a_"+q)} <b class="${m.talk[q].view<0?"down":m.talk[q].view>0?"up":"flat"}">${m.talk[q].view>0?"+":""}${m.talk[q].view}</b></span>`).join(" · ")}</div>`
+        + `<span class="vchip" style="color:${brakeColor(dc.long)}">${t("br_"+dc.long)}</span>` + (dc.long||dc.short ? `<span class="vchip flat">${t("valid", dc.ttl)}</span>` : "") + esc(tx(dc))
         + `<div class="sub" style="margin-top:4px">${t("wrong_if")} ${esc(lang==="ar" ? dc.invalid_ar||dc.invalid_en : dc.invalid_en)}</div>`
         + (m.scored ? `<div class="sub">${t("after24")} <span class="num ${cls(m.ret24)}">${pct(m.ret24)}</span></div>` : "");
     return `<div class="trow" style="--c:${ACOL[a]}"><div class="who"><b><i></i>${t("a_"+a)}</b><span>${t("r_"+a)} · ${s.n ? t("rec", s) : t("rec0")}</span></div><div class="body">${body}</div></div>`; }).join("");
@@ -1204,6 +1206,16 @@ function onNewState(s){
   let seen = 0; try { seen = +localStorage.getItem("mizan_meet") || 0; } catch(e) {}
   if (last && last !== before && last > seen && !playTok) { meetIdx = ms.length-1; try { localStorage.setItem("mizan_meet", last); } catch(e) {} setTimeout(playMeeting, 600); }
 }
+// A phone can keep an old copy of this page for a long time. Every few minutes the page asks the server
+// whether a newer build exists and, if so, reloads itself once.
+const BUILD = (document.querySelector('meta[name="build"]') || {}).content;
+async function checkBuild(){
+  try { const r = await fetch("index.html?t="+Date.now(), {cache:"no-store"}); if (!r.ok) return;
+    const m = (await r.text()).match(/name="build" content="(\d+)"/); if (!m || m[1] === BUILD) return;
+    if (sessionStorage.getItem("mz_build") === m[1]) return; sessionStorage.setItem("mz_build", m[1]);
+    location.replace(location.pathname+"?b="+m[1]); } catch(e) {}
+}
+setInterval(checkBuild, 240000);
 bindChart();
 loadState();
 setInterval(loadState, 60000);

@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why the watcher called this run early"
+        required: false
+        default: ""
   push:
     branches: [main]
     paths-ignore: ["data/**"]
@@ -31,6 +36,8 @@ jobs:
       # No API key is stored anywhere: the bot swaps this run's GitHub identity
       # for a 10-minute Claude token (workload identity federation).
       - name: Run the bot (one step)
+        env:
+          WATCH_REASON: ${{ inputs.reason }}
         run: python3 bot/team.py
 
       - name: Save state
@@ -66,18 +73,26 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v4
 
+  # Between two runs the watcher keeps reading prices and the big accounts.
+  # If something large happens it stops early and the next run starts at once.
   next:
     needs: bot
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Wait, then start the next run
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: watch
+        name: Watch the market until the next run
+        run: python3 bot/watch.py || sleep 600
+      - name: Start the next run
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          REASON: ${{ steps.watch.outputs.reason }}
         run: |
-          sleep 720
           # Only recent runs count: an old run stuck in "queued" must not block the chain.
           cutoff=$(date -u -d '-40 minutes' +%Y-%m-%dT%H:%M:%SZ)
           waiting=0
@@ -85,4 +100,4 @@ jobs:
             n=$(gh run list --workflow mizan.yml --status "$s" --json createdAt --jq "[.[] | select(.createdAt > \"$cutoff\")] | length")
             waiting=$((waiting + ${n:-0}))
           done
-          if [ "$waiting" = "0" ]; then gh workflow run mizan.yml --ref main; fi
+          if [ "$waiting" = "0" ]; then gh workflow run mizan.yml --ref main -f reason="$REASON"; fi

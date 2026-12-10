@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="6">
+<meta name="build" content="7">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -236,6 +236,15 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
         <div class="sub" data-i18n="st_sub"></div>
         <div class="whx"><table class="wh" id="stTable"></table></div>
         <div class="obt" id="stTiles"></div>
+      </div>
+    </div>
+    <div class="grid" id="btWrap" style="display:none">
+      <div class="card">
+        <h2><span data-i18n="bt_title"></span></h2>
+        <div class="sub" id="btSub"></div>
+        <div class="whx"><table class="wh" id="btTable"></table></div>
+        <div class="sub" style="margin-top:10px" data-i18n="bt_note"></div>
+        <div class="obt" id="mcTiles" style="margin-top:12px"></div>
       </div>
     </div>
     <div class="bookbar"><span class="sub" data-i18n="b_details"></span>
@@ -963,6 +972,10 @@ Object.assign(I18N.en, {
   ob_title:"Where other people's orders are waiting", ob_sub:"Limit orders resting in the order book right now: buy orders below the price, sell orders above it. Recorded for study only; the strategies do not use it.",
   ob_near:"Within 2% of the price (buy / sell)", ob_buyside:"on the buy side", ob_bwall:"Biggest buy wall", ob_swall:"Biggest sell wall", ob_oi:"Open leveraged positions", ob_perp2:"futures orders within 2%",
   ob_sell:"▲ sell orders above the price", ob_buy:"▼ buy orders below the price", ob_lines:"dotted lines = biggest buy / sell wall",
+  bt_title:"History test: the same rules on past years", bt_sub:a=>`Real daily prices from ${a.a} to ${a.b}, replayed through the bot's own engine with the same fees. $10,000 each, rules only (no AI desk).`,
+  bt_wait:"The history test has not run yet.", bt_total:"Whole period", bt_dd:"Worst drop", bt_sh:"Sharpe", bt_tr:"Trades",
+  bt_note:"Decisions use only finished candles and fill at the next day's open. Not included: the AI desk, real funding costs, and coins before they were listed. The settings come from published research and were not tuned on this data. The past is not a forecast.",
+  mc_ff:"Fed funds rate", mc_2y:"US 2-year yield", mc_10y:"US 10-year yield", mc_usd:"Dollar index", mc_vix:"VIX (stock fear)", mc_30:"in a month",
   st_title:"Real result or luck?", st_sub:"A short experiment can look good or bad by chance. The t-score measures how far the result stands out from the noise: below 2 (in either direction) it cannot be told apart from luck.",
   st_c0:"Portfolio", st_c1:"Return", st_c2:"Sharpe (yearly)", st_c3:"t-score", st_c4:"Verdict", st_c5:"More data needed", st_d:"days",
   st_wait:"collecting data", st_early:a=>`too early: ${a} more days`, st_luck:"could be luck", st_realp:"likely a real gain", st_reall:"likely a real loss",
@@ -997,6 +1010,10 @@ Object.assign(I18N.ar, {
   ob_title:"أين تنتظر أوامر الناس", ob_sub:"الأوامر المعلّقة في دفتر الأوامر الآن: أوامر الشراء تحت السعر وأوامر البيع فوقه. تُسجَّل للدراسة فقط، والاستراتيجيات لا تستخدمها.",
   ob_near:"ضمن 2% من السعر (شراء / بيع)", ob_buyside:"في جهة الشراء", ob_bwall:"أكبر جدار شراء", ob_swall:"أكبر جدار بيع", ob_oi:"المراكز المفتوحة بالرافعة", ob_perp2:"أوامر العقود ضمن 2%",
   ob_sell:"▲ أوامر البيع فوق السعر", ob_buy:"▼ أوامر الشراء تحت السعر", ob_lines:"الخطوط المنقّطة = أكبر جدار شراء / بيع",
+  bt_title:"اختبار تاريخي: نفس القواعد على السنين الماضية", bt_sub:a=>`أسعار يومية حقيقية من ${a.a} إلى ${a.b}، أُعيد تشغيلها على محرك البوت نفسه وبنفس الرسوم. 10,000$ لكل محفظة، قواعد فقط (بدون فريق الذكاء).`,
+  bt_wait:"الاختبار التاريخي لم يُشغَّل بعد.", bt_total:"الفترة كاملة", bt_dd:"أسوأ هبوط", bt_sh:"شارب", bt_tr:"الصفقات",
+  bt_note:"القرارات تستخدم الشموع المكتملة فقط وتُنفَّذ على افتتاح اليوم التالي. غير مشمول: فريق الذكاء، تكاليف التمويل الفعلية، والعملات قبل إدراجها. الإعدادات مأخوذة من أبحاث منشورة ولم تُضبط على هذه البيانات. الماضي ليس توقعاً.",
+  mc_ff:"فائدة الفيدرالي", mc_2y:"عائد السندات سنتين", mc_10y:"عائد السندات 10 سنين", mc_usd:"مؤشر الدولار", mc_vix:"VIX (خوف الأسهم)", mc_30:"خلال شهر",
   st_title:"نتيجة حقيقية أو حظ؟", st_sub:"التجربة القصيرة قد تبدو جيدة أو سيئة بالصدفة. درجة t تقيس كم تبرز النتيجة عن الضجيج: إذا كانت أقل من 2 (بأي اتجاه) فلا يمكن تمييزها عن الحظ.",
   st_c0:"المحفظة", st_c1:"العائد", st_c2:"شارب (سنوي)", st_c3:"درجة t", st_c4:"الحكم", st_c5:"بيانات إضافية مطلوبة", st_d:"يوم",
   st_wait:"نجمع البيانات", st_early:a=>`مبكر للحكم: باقي ${a} يوم`, st_luck:"قد يكون حظاً", st_realp:"ربح حقيقي على الأرجح", st_reall:"خسارة حقيقية على الأرجح",
@@ -1203,6 +1220,31 @@ function renderStats(){
     + `<div>${t("st_t3")}<b class="num">${PORT.map(p => `<span class="${cls(st.ai_effect[p])}">${signed(st.ai_effect[p])}</span>`).join(" · ")}</b>${PORT.map(p => t("p_"+p)).join(" · ")}</div>`
     + `<div>${t("st_t4")}<b style="font-size:13px">${kel.length ? kel.join("<br>") : t("st_k_wait", Math.max(0, Math.ceil(20-days)))}</b>${t("st_t4b")}</div>`;
 }
+let BT = null;
+async function loadBacktest(){
+  const paths = ["data/backtest.json"], h = location.hostname;
+  if (h.endsWith(".github.io")) paths.push(`https://raw.githubusercontent.com/${h.split(".")[0]}/${location.pathname.split("/")[1]}/main/data/backtest.json`);
+  for (const p of paths){ try { const r = await fetch(p+"?t="+Date.now(), {cache:"no-store"}); if (r.ok) { BT = await r.json(); break; } } catch(e) {} }
+  if (RAW) renderBacktest();
+}
+function spark(curve, col){
+  const v = curve.map(p => Math.log(p[1])), mn = Math.min(...v), mx = Math.max(...v), W = 120, H = 26;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="vertical-align:middle;direction:ltr"><polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" points="${v.map((y,i) => (i/(v.length-1)*W).toFixed(1)+","+(H-2-(y-mn)/((mx-mn)||1)*(H-4)).toFixed(1)).join(" ")}"/></svg>`;
+}
+function renderBacktest(){
+  const mac = RAW.shared.macro && RAW.shared.macro.s, show = BT && BT.books && Object.keys(BT.books).length;
+  $("btWrap").style.display = show || mac ? "" : "none";
+  $("btTable").style.display = show ? "" : "none";
+  if (show){
+    const yrs = Object.keys(BT.bench.years), d = ts => new Date(ts*1000).toLocaleDateString("en-GB",{month:"short",year:"numeric"}), pc = v => v == null ? "·" : `<span class="${cls(v)}">${(v>0?"+":"")+(v*100).toFixed(0)}%</span>`;
+    $("btSub").textContent = t("bt_sub", {a:d(BT.start), b:d(BT.end)});
+    const row = (name, m, col) => `<tr><td><i class="sw" style="background:${col}"></i>${name}</td><td>${spark(m.curve, col)}</td><td class="num">${pc(m.total)}</td>${yrs.map(y => `<td class="num">${pc(m.years[y])}</td>`).join("")}<td class="num down">-${(m.max_dd*100).toFixed(0)}%</td><td class="num">${m.sharpe!=null?m.sharpe.toFixed(2):"·"}</td><td class="num">${m.trades!=null?m.trades:"·"}</td></tr>`;
+    $("btTable").innerHTML = `<tr><th>${t("st_c0")}</th><th></th><th>${t("bt_total")}</th>${yrs.map(y => `<th>${y}</th>`).join("")}<th>${t("bt_dd")}</th><th>${t("bt_sh")}</th><th>${t("bt_tr")}</th></tr>`
+      + PORT.filter(p => BT.books[p]).map(p => row(t("p_"+p), BT.books[p], PCOL[p])).join("") + row(t("c_btc"), BT.bench, "#7d8898");
+  } else $("btSub").textContent = t("bt_wait");
+  const names = {DFF:"mc_ff", DGS2:"mc_2y", DGS10:"mc_10y", DTWEXBGS:"mc_usd", VIXCLS:"mc_vix"};
+  $("mcTiles").innerHTML = mac ? Object.keys(names).filter(k => mac[k]).map(k => `<div>${t(names[k])}<b class="num">${mac[k].v}${k.startsWith("D")&&k!=="DTWEXBGS"?"%":""}</b><span class="num">${(mac[k].chg>0?"+":"")+mac[k].chg} ${t("mc_30")}</span></div>`).join("") : "";
+}
 function renderWhales(){
   const f = RAW.shared.flow, ok = f && f.agg && Object.keys(f.agg).length; $("whWrap").style.display = ok ? "" : "none"; if (!ok) return;
   const ol = f.okx_liq || {};
@@ -1219,7 +1261,7 @@ function renderWhales(){
   $("whNote").textContent = t("wh_note", {n:f.n, ago:ago(f.t)});
 }
 $("obTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !RAW) return; obCoin = b.dataset.c; renderBook(); });
-function renderV2(){ if (!RAW) return; $("v2").style.display = ""; renderDesk(); renderBudget(); renderCards(); renderCmp(); renderBookBar(); renderBook(); renderWhales(); renderStats(); }
+function renderV2(){ if (!RAW) return; $("v2").style.display = ""; renderDesk(); renderBudget(); renderCards(); renderCmp(); renderBookBar(); renderBook(); renderWhales(); renderStats(); renderBacktest(); }
 $("pcards").addEventListener("click", e => { const c = e.target.closest("button.pcard"); if (!c || !RAW) return; BOOK = c.dataset.p; switchBook(); });
 $("bookSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; BOOK = b.dataset.p; switchBook(); });
 $("modeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; WITHAI = b.dataset.m === "1"; switchBook(); });
@@ -1250,6 +1292,7 @@ async function checkBuild(){
 }
 setInterval(checkBuild, 240000);
 bindChart();
+loadBacktest();
 loadState();
 setInterval(loadState, 60000);
 setInterval(() => { if (S) { renderLive(); drawDaily(); if (RAW) { renderCards(); drawCmp(); } } }, 5000);

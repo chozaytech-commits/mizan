@@ -382,6 +382,7 @@ def ai_cycle(ai, cfg, shared, ref, fresh, now, client, flow_brief=None, flow_ale
                     + " | would be wrong if: " + prev["decision"].get("invalid_en", ""))
         sc = ai["scores"]
         ctx += "\nTRACK RECORD so far (right/total): " + ", ".join(f"{a} {sc[a]['hit']}/{sc[a]['n']}" for a in AGENTS)
+        ctx += "\n" + scorecard(shared.get("stats"))
         if flow_alert:
             ctx += "\nTHIS MEETING WAS CALLED BY THE FLOW WATCHER: " + short(flow_alert, 400)
         talk = {}
@@ -422,6 +423,87 @@ def ai_cycle(ai, cfg, shared, ref, fresh, now, client, flow_brief=None, flow_ale
         ai["status"] = "error"
         ai["error"] = str(e)[:200]
         print("[team] AI cycle failed:", ai["error"])
+
+
+# --------------------------------------------------------------------------
+# Real or luck? Plain statistics on the experiment itself.
+#   t = mean / sd * sqrt(n) of 4-hour returns: below 2 the result is not distinguishable from zero.
+#   With several portfolios the best one is partly luck: the bar it must clear grows with their number.
+#   The brake is judged like any filter: precision (when it braked, was it right?) and recall.
+# --------------------------------------------------------------------------
+BUCKET = 4 * 3600
+PER_YEAR = 365 * 86400 / BUCKET
+
+
+def series_stats(points):
+    """points: [(t, value)]. Returns n, total return, annualised Sharpe, t-stat, buckets still needed for t = 2."""
+    last = {}
+    for t, v in points:
+        last[t // BUCKET] = v
+    keys = sorted(last)
+    rets = [last[b] / last[a] - 1 for a, b in zip(keys, keys[1:]) if last[a] > 0]
+    n = len(rets)
+    out = {"n": n, "days": round((points[-1][0] - points[0][0]) / 86400, 2) if points else 0,
+           "ret": points[-1][1] / points[0][1] - 1 if points and points[0][1] else 0}
+    if n >= 6:
+        m = sum(rets) / n
+        sd = (sum((r - m) ** 2 for r in rets) / (n - 1)) ** 0.5
+        if sd > 0:
+            out["sharpe"] = round(m / sd * PER_YEAR ** 0.5, 2)
+            out["t"] = round(m / sd * n ** 0.5, 2)
+            out["need_days"] = round((2 * sd / abs(m)) ** 2 * BUCKET / 86400) if m else None
+            out["vol"] = round(sd * PER_YEAR ** 0.5, 4)
+            out["kelly"] = round(m / sd ** 2, 2)           # growth-optimal exposure multiple; noisy on short samples
+    return out
+
+
+def desk_stats(st, ai, now):
+    from statistics import NormalDist
+    books = {}
+    for key, b in st["books"].items():
+        eq = b.get("equity") or []
+        books[key] = series_stats([(r[0], r[1]) for r in eq])
+        tot = sum(sl["equity"] for sl in b["sleeves"].values()) or 1
+        books[key]["invested"] = round(1 - sum(sl["cash"] for sl in b["sleeves"].values()) / tot, 3)
+        books[key]["max_dd"] = b.get("risk", {}).get("max_dd")
+    ref = st["books"].get("balanced_rules") or next(iter(st["books"].values()))
+    bench = series_stats([(r[0], r[2]) for r in ref.get("equity") or [] if len(r) > 2 and r[2]])
+    n_tests = len(books)
+    years = max((now - st["started_at"]) / (365 * 86400), 1e-6)
+    g, nd = 0.5772, NormalDist()
+    bar = (1 / years) ** 0.5 * ((1 - g) * nd.inv_cdf(1 - 1 / n_tests) + g * nd.inv_cdf(1 - 1 / (n_tests * 2.71828)))
+    tp = fp = fn = tn = 0
+    for m in ai["meetings"]:
+        if not m.get("scored"):
+            continue
+        braked, fell = m["decision"]["long"] >= 1, m["ret24"] < 0
+        tp += braked and fell
+        fp += braked and not fell
+        fn += (not braked) and fell
+        tn += (not braked) and not fell
+    eq = lambda k: st["books"][k]["equity"][-1][1] if st["books"][k].get("equity") else 0
+    return {"t": now, "books": books, "bench": bench, "tests": n_tests, "false_win": round(1 - 0.95 ** n_tests, 3),
+            "sharpe_bar": round(bar, 2),
+            "brake": {"tp": tp, "fp": fp, "fn": fn, "tn": tn,
+                      "precision": round(tp / (tp + fp), 3) if tp + fp else None,
+                      "recall": round(tp / (tp + fn), 3) if tp + fn else None},
+            "ai_effect": {k: round(eq(k) - eq(k + "_rules"), 2) for k in st["books"] if k + "_rules" in st["books"]}}
+
+
+def scorecard(stats):
+    """A few honest lines about the desk's own record, shown to the desk before it decides."""
+    if not stats:
+        return ""
+    b, n = stats["brake"], stats["brake"]["tp"] + stats["brake"]["fp"] + stats["brake"]["fn"] + stats["brake"]["tn"]
+    out = ["DESK SCORECARD (your own record; the sample is small, so learn from it without over-reacting):"]
+    if n:
+        out.append(f"Of {n} scored meetings the long brake was on in {b['tp'] + b['fp']}: BTC then fell within 24h in {b['tp']} and rose in "
+                   f"{b['fp']} (precision {b['precision'] if b['precision'] is not None else 'n/a'}). With the brake off, BTC fell {b['fn']} times "
+                   f"and rose {b['tn']} times.")
+    out.append("Result of the desk so far, AI copy minus rules-only copy: "
+               + ", ".join(f"{k} {v:+.2f} USD" for k, v in stats["ai_effect"].items())
+               + ". A brake that is on while prices rise costs money; a brake that is off while they fall costs money too.")
+    return "\n".join(out)
 
 
 # --------------------------------------------------------------------------
@@ -543,6 +625,10 @@ def run_once(client=None, now=None, market=None, books=None, flow=None):
                       [[mz.iso(now), ai["status"], (ai.get("scout") or {}).get("alert", "") if fresh else "",
                         d["long"], d["short"], ai["cost"]["today"], ai["cost"]["total"]]])
 
+    try:
+        shared["stats"] = desk_stats(st, ai, now)
+    except Exception as e:
+        print("  warn: stats:", str(e)[:160])
     out = {"version": 2, "name": cfg["name"], "started_at": st["started_at"], "updated_at": now,
            "runs": st.get("runs", 0) + 1, "start_capital": cfg["start_capital"], "ai_cap": cfg["ai"]["daily_cap_usd"],
            "ai_credit": cfg["ai"].get("credit"), "shared": shared, "ai": ai, "books": {}}

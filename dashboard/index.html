@@ -107,7 +107,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
 .room.meet{left:59%;top:5%;width:39.5%;height:90%;background:rgba(232,184,74,.04);border-color:#3a3220}
 .room .rl{position:absolute;top:5px;left:9px;font-size:10px;color:var(--dim);letter-spacing:.4px}
 .tablet{position:absolute;left:79%;top:53%;width:13%;height:30%;transform:translate(-50%,-50%);border-radius:999px;background:#1a222e;border:1px solid #2b3747}
-.desk{position:absolute;width:11%;height:15%;transform:translate(-50%,0);border-radius:6px;background:#161d28;border:1px solid #263244}
+.desk{position:absolute;width:7.5%;height:15%;transform:translate(-50%,0);border-radius:6px;background:#161d28;border:1px solid #263244}
 .desk i{position:absolute;left:50%;top:-9px;width:34%;height:10px;transform:translateX(-50%);border-radius:3px 3px 0 0;background:var(--c);opacity:.55;animation:mon 3.2s ease-in-out infinite}
 @keyframes mon{50%{opacity:.95}}
 .av{position:absolute;left:var(--dx);top:var(--dy);transform:translate(-50%,-50%);width:46px;padding:0;border:0;background:none;color:var(--text);cursor:pointer;transition:left 1s cubic-bezier(.5,.1,.2,1),top 1s cubic-bezier(.5,.1,.2,1);font:inherit;text-align:center}
@@ -120,9 +120,9 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
 .av.talk .nm{color:var(--text)}
 @keyframes talk{50%{transform:translateY(-4px) scale(1.06)}}
 .av:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
-.a-news{--c:#5aa9ff;--dx:12%;--dy:30%;--mx:68%;--my:30%} .a-market{--c:#3cc9c0;--dx:41%;--dy:30%;--mx:90%;--my:30%}
-.a-skeptic{--c:#b58cff;--dx:12%;--dy:74%;--mx:68%;--my:76%} .a-manager{--c:#e8b84a;--dx:41%;--dy:74%;--mx:90%;--my:76%}
-.d-news{left:21%;top:22%} .d-market{left:50%;top:22%} .d-skeptic{left:21%;top:66%} .d-manager{left:50%;top:66%}
+.a-news{--c:#5aa9ff;--dx:7%;--dy:30%;--mx:67%;--my:32%} .a-market{--c:#3cc9c0;--dx:25%;--dy:30%;--mx:79%;--my:22%} .a-flow{--c:#ff9f5a;--dx:43%;--dy:30%;--mx:91%;--my:32%}
+.a-skeptic{--c:#b58cff;--dx:16%;--dy:74%;--mx:70%;--my:80%} .a-manager{--c:#e8b84a;--dx:34%;--dy:74%;--mx:88%;--my:80%}
+.d-news{left:14.5%;top:22%} .d-market{left:32.5%;top:22%} .d-flow{left:50.5%;top:22%} .d-skeptic{left:23.5%;top:66%} .d-manager{left:41.5%;top:66%}
 .say{min-height:58px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);border-inline-start:3px solid var(--c,var(--line));font-size:13px}
 .say .who{font-size:11px;color:var(--muted);margin-bottom:2px}
 .mbar{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
@@ -146,9 +146,9 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
   .scene{height:310px}
   .room.floor{left:2%;top:3%;width:96%;height:40%} .room.meet{left:2%;top:46%;width:96%;height:51%}
   .tablet{left:50%;top:72%;width:30%;height:16%}
-  .a-news{--dx:14%;--dy:24%;--mx:22%;--my:64%} .a-market{--dx:38%;--dy:24%;--mx:78%;--my:64%}
-  .a-skeptic{--dx:62%;--dy:24%;--mx:22%;--my:86%} .a-manager{--dx:86%;--dy:24%;--mx:78%;--my:86%}
-  .desk{width:19%;height:7%} .d-news{left:14%;top:33%} .d-market{left:38%;top:33%} .d-skeptic{left:62%;top:33%} .d-manager{left:86%;top:33%}
+  .a-news{--dx:11%;--dy:24%;--mx:18%;--my:66%} .a-market{--dx:30.5%;--dy:24%;--mx:50%;--my:58%} .a-flow{--dx:50%;--dy:24%;--mx:82%;--my:66%}
+  .a-skeptic{--dx:69.5%;--dy:24%;--mx:27%;--my:89%} .a-manager{--dx:89%;--dy:24%;--mx:73%;--my:89%}
+  .desk{width:16%;height:7%} .d-news{left:11%;top:33%} .d-market{left:30.5%;top:33%} .d-flow{left:50%;top:33%} .d-skeptic{left:69.5%;top:33%} .d-manager{left:89%;top:33%}
   .desk i{display:none}
   .trow{flex-direction:column;gap:4px} .trow .who{flex:none}
   .brake .meta{margin-inline-start:0;width:100%}
@@ -169,6 +169,11 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
 .obt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
 .obt>div{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12px;color:var(--muted)}
 .obt b{display:block;color:var(--text);font-size:15px;margin-top:2px}
+.wh{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.wh th{color:var(--muted);font-weight:500;text-align:start;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.wh td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.whx{overflow-x:auto}
+.wmv{padding:7px 0;border-top:1px solid var(--line);font-size:12px;display:flex;gap:8px;justify-content:space-between}
 .split2{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:6px;gap:2px}
 .split2 i{display:block;height:100%}
 @media(max-width:560px){.ob .r{grid-template-columns:128px 1fr 50px;gap:6px}}
@@ -205,7 +210,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
           <div class="room floor"><span class="rl" data-i18n="o_floor"></span></div>
           <div class="room meet"><span class="rl" data-i18n="o_room"></span></div>
           <div class="tablet"></div>
-          <div class="desk d-news a-news"><i></i></div><div class="desk d-market a-market"><i></i></div>
+          <div class="desk d-news a-news"><i></i></div><div class="desk d-market a-market"><i></i></div><div class="desk d-flow a-flow"><i></i></div>
           <div class="desk d-skeptic a-skeptic"><i></i></div><div class="desk d-manager a-manager"><i></i></div>
           <span id="avs"></span>
         </div>
@@ -285,6 +290,18 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
     </div>
   </div>
 
+  <div class="grid" id="whWrap" style="display:none">
+    <div class="card">
+      <h2><span data-i18n="wh_title"></span></h2>
+      <div class="sub" data-i18n="wh_sub"></div>
+      <div class="obt" id="whTiles"></div>
+      <div class="whx"><table class="wh" id="whTop"></table></div>
+      <h2 style="margin-top:14px"><span data-i18n="wh_moves"></span></h2>
+      <div id="whMoves"></div>
+      <div class="sub" style="margin-top:10px" id="whNote"></div>
+    </div>
+  </div>
+
   <div class="grid" id="sleeves" style="grid-template-columns:repeat(auto-fit,minmax(215px,1fr))"></div>
 
   <div class="grid">
@@ -333,7 +350,7 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
   <footer>
     <span data-i18n="footer"></span>
     <div class="dl"><span data-i18n="downloads"></span>
-      <a href="data/history.csv">history.csv</a><a href="data/trades.csv">trades.csv</a><a href="data/market.csv">market.csv</a><a href="data/events.csv">events.csv</a><a href="data/news.csv">news.csv</a><a href="data/global.csv">global.csv</a><a href="data/ai_meetings.csv">ai_meetings.csv</a><a href="data/ai_log.csv">ai_log.csv</a><a href="data/orderbook.csv">orderbook.csv</a><a href="data/orderbook_bins.csv">orderbook_bins.csv</a></div>
+      <a href="data/history.csv">history.csv</a><a href="data/trades.csv">trades.csv</a><a href="data/market.csv">market.csv</a><a href="data/events.csv">events.csv</a><a href="data/news.csv">news.csv</a><a href="data/global.csv">global.csv</a><a href="data/ai_meetings.csv">ai_meetings.csv</a><a href="data/ai_log.csv">ai_log.csv</a><a href="data/orderbook.csv">orderbook.csv</a><a href="data/orderbook_bins.csv">orderbook_bins.csv</a><a href="data/whales.csv">whales.csv</a><a href="data/whale_events.csv">whale_events.csv</a><a href="data/ai_flow.csv">ai_flow.csv</a></div>
     <div id="errTxt"></div>
   </footer>
 </div>
@@ -639,6 +656,10 @@ function drawCandles(){
   src.forEach(([p, list], k) => { for (const tr of list){ if (tr.sym!==coin || tr.t<t0) continue; const i = Math.min(rows.length-1, Math.floor((tr.t-t0)/86400)), key = i+tr.side+k;
     (marks[key] = marks[key]||{i,side:tr.side,p,n:0,v:0}); marks[key].n++; marks[key].v += tr.value; (byDay[i] = byDay[i]||[]).push([p,tr]); } });
   const bk = RAW && RAW.shared.book && RAW.shared.book[coin];       // biggest waiting buy / sell orders
+  const fwl = RAW && RAW.shared.flow && RAW.shared.flow.liq;          // where big leveraged accounts get force-closed
+  if (fwl) for (const r of fwl.filter(r => r.coin===coin && r.px>mn && r.px<mx).slice(0,4)){
+    x.setLineDash([6,4]); x.strokeStyle = "#ff9f5a"; x.lineWidth = 1; x.beginPath(); x.moveTo(L,Y(r.px)); x.lineTo(L+pw,Y(r.px)); x.stroke(); x.setLineDash([]);
+    x.fillStyle = "#ff9f5a"; x.textAlign = "right"; x.fillText(t(r.side==="long"?"wh_liql":"wh_liqs")+" "+compact(r.usd), L+pw-4, Y(r.px)-7); }
   if (bk) for (const [wl, col, lab] of [[bk.wall_bid,"#2fd47e",t("ob_bwall")],[bk.wall_ask,"#ff5d6c",t("ob_swall")]]){
     if (!wl || wl[0]<mn || wl[0]>mx) continue; x.setLineDash([1,4]); x.strokeStyle = col; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L,Y(wl[0])); x.lineTo(L+pw,Y(wl[0])); x.stroke(); x.setLineDash([]);
     x.fillStyle = col; x.textAlign = "left"; x.fillText(lab+" "+compact(wl[1]), L+4, Y(wl[0])-7); }
@@ -916,12 +937,12 @@ Object.assign(I18N.en, {
   s_cash:"Cash reserve", d_cash:"Never invested. This is what keeps the safe portfolio calm.",
   o_title:"The risk desk", o_floor:"DESKS", o_room:"MEETING ROOM", o_replay:"▶ Replay meeting", o_none:"The team has not met yet. The first meeting happens on the bot's next run.",
   o_scout:a=>`Scout checked ${a.n} new headlines ${a.ago}: alert ${a.alert}/3`, o_meeting:"Meeting", o_of:"of",
-  a_news:"Noor", r_news:"News analyst", a_market:"Sami", r_market:"Market analyst", a_skeptic:"Layla", r_skeptic:"Skeptic", a_manager:"Faisal", r_manager:"Portfolio manager",
+  a_news:"Noor", r_news:"News analyst", a_market:"Sami", r_market:"Market analyst", a_flow:"Rakan", r_flow:"Flow & whales analyst", a_skeptic:"Layla", r_skeptic:"Skeptic", a_manager:"Faisal", r_manager:"Portfolio manager",
   v_m2:"▼ Very negative", v_m1:"▼ Negative", v_0:"● Neutral", v_1:"▲ Positive", v_2:"▲ Very positive",
   br_0:"Normal: strategies run freely", br_1:"No new buying", br_2:"Half size, no new buying", br_3:"Exit: out of the market",
   br_short:"Short side:", br_until:"until", br_exp:"The last brake expired by itself.", o_cost:a=>`AI cost today $${a.today} of $${a.cap} · total $${a.total}`,
   st_ok:"AI team connected", st_no_key:"AI team not connected yet: the AI copies follow the rules only", st_auth_failed:"AI sign-in failed on the last run", st_budget:"Daily AI budget reached: the team rests until tomorrow", st_error:"The last AI call failed; the brake stays as it was", st_starting:"Starting",
-  why_first:"first meeting", why_alert:"called by the scout", why_shock:"called after an abnormal move", why_routine:"routine check",
+  why_first:"first meeting", why_alert:"called by the scout", why_shock:"called after an abnormal move", why_routine:"routine check", why_flow:"called by the flow watcher",
   rec:a=>`right ${a.hit} of ${a.n}`, rec0:"no scored calls yet", wrong_if:"Wrong if:", valid:a=>`valid ${a}h`, after24:"24h later BTC moved",
   p_safe:"Safe", p_balanced:"Balanced", p_aggressive:"High risk", p_all:"All three together", p_ai:"With AI desk", p_rules:"Rules only", p_fx:"AI effect", p_dd:"Max drawdown",
   t_safe:"60% cash · slow trend · weekly buys", t_balanced:"Trend · weekly buys · hold · sentiment", t_aggressive:"Fast trend · 2x long/short · hold", t_all:"$30,000 split equally",
@@ -933,17 +954,23 @@ Object.assign(I18N.en, {
   ob_title:"Where other people's orders are waiting", ob_sub:"Limit orders resting in the order book right now: buy orders below the price, sell orders above it. Recorded for study only; the strategies do not use it.",
   ob_near:"Within 2% of the price (buy / sell)", ob_buyside:"on the buy side", ob_bwall:"Biggest buy wall", ob_swall:"Biggest sell wall", ob_oi:"Open leveraged positions", ob_perp2:"futures orders within 2%",
   ob_sell:"▲ sell orders above the price", ob_buy:"▼ buy orders below the price", ob_lines:"dotted lines = biggest buy / sell wall",
+  wh_title:"What the big leveraged players are doing", wh_sub:"The largest accounts on Hyperliquid, an exchange where every account's positions are public. Rakan reads them every run and a watcher re-checks every minute in between.",
+  wh_long:"long", wh_short:"short", wh_long1:"long", wh_short1:"short", wh_longside:"betting on a rise", wh_okx:"Force-closed in the last hour (longs / shorts):",
+  wh_acc:"Account", wh_pos:"Position", wh_size:"Size", wh_lev:"Leverage", wh_entry:"Entry", wh_liq:"Forced exit at", wh_pnl:"Profit / loss",
+  wh_moves:"Latest big moves", wh_none:"No position change above $2M yet.", wk_open:"opened", wk_close:"closed", wk_flip:"flipped to", wk_add:"added to", wk_cut:"reduced",
+  wh_liql:"longs forced out", wh_liqs:"shorts forced out",
+  wh_note:a=>`${a.n} accounts followed, read ${a.ago}. "Forced exit" is the price where the exchange closes the position automatically: the closest thing to a visible stop-loss. Big accounts are often hedged elsewhere and are often wrong; a crowded side can be squeezed.`,
   ob_note:a=>`Source: ${a.src} spot order book, read ${a.ago}. Stop-loss orders are hidden on every exchange until they trigger, and big orders can be cancelled at any moment, so treat walls as a hint, not a promise.`});
 Object.assign(I18N.ar, {
   s_cash:"احتياطي نقدي", d_cash:"لا يُستثمر أبداً. هذا ما يجعل المحفظة الآمنة هادئة.",
   o_title:"مكتب المخاطر", o_floor:"المكاتب", o_room:"غرفة الاجتماعات", o_replay:"▶ إعادة الاجتماع", o_none:"الفريق لم يجتمع بعد. أول اجتماع يكون في التشغيل القادم للبوت.",
   o_scout:a=>`الكشّاف فحص ${a.n} عنوان جديد ${a.ago}: مستوى التنبيه ${a.alert}/3`, o_meeting:"اجتماع", o_of:"من",
-  a_news:"نور", r_news:"محللة الأخبار", a_market:"سامي", r_market:"محلل السوق", a_skeptic:"ليلى", r_skeptic:"المشكّكة", a_manager:"فيصل", r_manager:"مدير المحافظ",
+  a_news:"نور", r_news:"محللة الأخبار", a_market:"سامي", r_market:"محلل السوق", a_flow:"راكان", r_flow:"محلل السيولة والحيتان", a_skeptic:"ليلى", r_skeptic:"المشكّكة", a_manager:"فيصل", r_manager:"مدير المحافظ",
   v_m2:"▼ سلبي جداً", v_m1:"▼ سلبي", v_0:"● محايد", v_1:"▲ إيجابي", v_2:"▲ إيجابي جداً",
   br_0:"طبيعي: الاستراتيجيات تعمل بحرية", br_1:"إيقاف الشراء الجديد", br_2:"نصف الحجم وبدون شراء جديد", br_3:"خروج من السوق",
   br_short:"جهة البيع على المكشوف:", br_until:"حتى", br_exp:"آخر فرملة انتهت تلقائياً.", o_cost:a=>`تكلفة الذكاء الاصطناعي اليوم $${a.today} من $${a.cap} · الإجمالي $${a.total}`,
   st_ok:"فريق الذكاء الاصطناعي متصل", st_no_key:"الفريق غير متصل بعد: نسخ الذكاء الاصطناعي تتبع القواعد فقط", st_auth_failed:"فشل دخول الفريق في آخر تشغيل", st_budget:"انتهت ميزانية اليوم: الفريق يرتاح حتى الغد", st_error:"فشل آخر اتصال بالفريق؛ الفرملة باقية كما هي", st_starting:"بدء التشغيل",
-  why_first:"أول اجتماع", why_alert:"بطلب من الكشّاف", why_shock:"بعد حركة غير طبيعية", why_routine:"مراجعة دورية",
+  why_first:"أول اجتماع", why_alert:"بطلب من الكشّاف", why_shock:"بعد حركة غير طبيعية", why_routine:"مراجعة دورية", why_flow:"بطلب من مراقب السيولة",
   rec:a=>`أصاب ${a.hit} من ${a.n}`, rec0:"لا توجد توقعات مقيّمة بعد", wrong_if:"يكون القرار خاطئاً إذا:", valid:a=>`صالح ${a} ساعة`, after24:"بعد 24 ساعة تحرك البيتكوين",
   p_safe:"الآمنة", p_balanced:"المتوسطة", p_aggressive:"عالية المخاطر", p_all:"الثلاث معاً", p_ai:"مع فريق الذكاء", p_rules:"قواعد فقط", p_fx:"أثر الذكاء", p_dd:"أقصى تراجع",
   t_safe:"60% نقد · ترند هادئ · شراء أسبوعي", t_balanced:"ترند · شراء أسبوعي · احتفاظ · مشاعر", t_aggressive:"ترند سريع · رافعة 2x شراء/بيع · احتفاظ", t_all:"30,000$ مقسمة بالتساوي",
@@ -955,11 +982,17 @@ Object.assign(I18N.ar, {
   ob_title:"أين تنتظر أوامر الناس", ob_sub:"الأوامر المعلّقة في دفتر الأوامر الآن: أوامر الشراء تحت السعر وأوامر البيع فوقه. تُسجَّل للدراسة فقط، والاستراتيجيات لا تستخدمها.",
   ob_near:"ضمن 2% من السعر (شراء / بيع)", ob_buyside:"في جهة الشراء", ob_bwall:"أكبر جدار شراء", ob_swall:"أكبر جدار بيع", ob_oi:"المراكز المفتوحة بالرافعة", ob_perp2:"أوامر العقود ضمن 2%",
   ob_sell:"▲ أوامر البيع فوق السعر", ob_buy:"▼ أوامر الشراء تحت السعر", ob_lines:"الخطوط المنقّطة = أكبر جدار شراء / بيع",
+  wh_title:"ماذا يفعل اللاعبون الكبار بالرافعة", wh_sub:"أكبر الحسابات في Hyperliquid، وهي منصة مراكز كل حساب فيها مكشوفة للجميع. راكان يقرأها كل تشغيل، ومراقب يعيد الفحص كل دقيقة بين التشغيلات.",
+  wh_long:"شراء", wh_short:"بيع", wh_long1:"شراء", wh_short1:"بيع على المكشوف", wh_longside:"يراهنون على الصعود", wh_okx:"صُفّي إجبارياً آخر ساعة (شراء / بيع):",
+  wh_acc:"الحساب", wh_pos:"المركز", wh_size:"الحجم", wh_lev:"الرافعة", wh_entry:"الدخول", wh_liq:"الخروج الإجباري عند", wh_pnl:"الربح / الخسارة",
+  wh_moves:"آخر التحركات الكبيرة", wh_none:"لا يوجد تغيير فوق 2 مليون دولار حتى الآن.", wk_open:"فتح", wk_close:"أغلق", wk_flip:"قلب إلى", wk_add:"زاد", wk_cut:"خفّض",
+  wh_liql:"تصفية مراكز شراء", wh_liqs:"تصفية مراكز بيع",
+  wh_note:a=>`نتابع ${a.n} حساب، قُرئت ${a.ago}. "الخروج الإجباري" هو السعر الذي تغلق عنده المنصة المركز تلقائياً، وهو أقرب شيء لوقف خسارة ظاهر. الحسابات الكبيرة كثيراً ما تكون متحوّطة في مكان آخر وكثيراً ما تخطئ، والجهة المزدحمة قد تُعصر.`,
   ob_note:a=>`المصدر: دفتر أوامر ${a.src} الفوري، قُرئ ${a.ago}. أوامر وقف الخسارة مخفية في كل المنصات حتى تتفعّل، والأوامر الكبيرة قد تُلغى في أي لحظة، فاعتبر الجدران مؤشراً لا وعداً.`});
 COLORS.cash = "#7d8898";
 let RAW = null, BOOK = "balanced", WITHAI = true, cmpMode = "ai", cmpHover = null, cmpGeom = null, meetIdx = -1, playTok = 0;
 const PORT = ["safe","balanced","aggressive"], PCOL = {safe:"#3cc9c0", balanced:"#5aa9ff", aggressive:"#e06c9f", all:"#e8b84a"};
-const AG = ["news","market","skeptic","manager"], ACOL = {news:"#5aa9ff", market:"#3cc9c0", skeptic:"#b58cff", manager:"#e8b84a"};
+const AG = ["news","market","flow","skeptic","manager"], ACOL = {news:"#5aa9ff", market:"#3cc9c0", flow:"#ff9f5a", skeptic:"#b58cff", manager:"#e8b84a"};
 try { const b = localStorage.getItem("mizan_book"); if (PORT.includes(b)) BOOK = b; } catch(e) {}
 const bookKey = () => BOOK + (WITHAI ? "" : "_rules");
 function selectBook(){
@@ -972,7 +1005,7 @@ const tx = o => (o && (o[lang] || o.en)) || "";
 function avatar(a){
   return `<button type="button" class="av a-${a}" data-a="${a}" aria-label="${t("a_"+a)}, ${t("r_"+a)}"><svg viewBox="0 0 40 40" aria-hidden="true">
     <path d="M7 40c0-9 5-14 13-14s13 5 13 14z" fill="${ACOL[a]}"/><circle cx="20" cy="15" r="9" fill="#e9c9a8"/>
-    <path d="${{news:"M9.500 25c-3-19 24-19 21 0c-1-3-1-7-2-10c-5-4-12-4-17 0c-1 3-1 7-2 10z", market:"M11 14c1-9 17-9 18 0c-3-4-15-4-18 0z", skeptic:"M10 24c-3-18 23-18 20 0c0-8-1-11-3-12c-4 2-10 2-14 0c-2 1-3 4-3 12z", manager:"M11 12c2-7 16-7 18 0c-5-3-13-3-18 0z"}[a]}" fill="#2a2f3a"/>
+    <path d="${{flow:"M10.5 15c-1-11 20-11 19 0c-2-5-5-6-9-4c-4-2-8-1-10 4z", news:"M9.500 25c-3-19 24-19 21 0c-1-3-1-7-2-10c-5-4-12-4-17 0c-1 3-1 7-2 10z", market:"M11 14c1-9 17-9 18 0c-3-4-15-4-18 0z", skeptic:"M10 24c-3-18 23-18 20 0c0-8-1-11-3-12c-4 2-10 2-14 0c-2 1-3 4-3 12z", manager:"M11 12c2-7 16-7 18 0c-5-3-13-3-18 0z"}[a]}" fill="#2a2f3a"/>
     <circle cx="16.5" cy="16" r="1.2" fill="#2a2f3a"/><circle cx="23.5" cy="16" r="1.2" fill="#2a2f3a"/>
     ${a==="skeptic" ? '<path d="M14 13.200l4 1M26 13.200l-4 1" stroke="#2a2f3a" stroke-width="1.2" stroke-linecap="round"/>' : ""}
     ${a==="market" ? '<rect x="13.5" y="13.8" width="5.5" height="4.5" rx="1.5" fill="none" stroke="#2a2f3a"/><rect x="21" y="13.8" width="5.5" height="4.5" rx="1.5" fill="none" stroke="#2a2f3a"/>' : ""}
@@ -995,7 +1028,7 @@ function renderDesk(){
   if (!m) { $("oWhen").textContent = ""; $("oTalk").innerHTML = ""; if (!playTok) $("oSay").innerHTML = `<span class="sub">${t("o_none")}</span>`; return; }
   $("oWhen").innerHTML = `${t("o_meeting")} ${meetIdx+1} ${t("o_of")} ${ms.length} · <span class="num">${stamp(m.t)}</span> · ${t("why_"+m.why)}`;
   const chip = v => `<span class="vchip ${v<0?"down":v>0?"up":"flat"}">${t("v_"+(v<0?"m"+(-v):v))}</span>`;
-  $("oTalk").innerHTML = AG.map(a => { const s = ai.scores[a], k = m.talk[a] || {}, dc = m.decision;
+  $("oTalk").innerHTML = (m.note ? `<div class="sub" style="padding:8px 0;border-top:1px solid var(--line)">⚡ ${t("why_flow")}: <span dir="ltr">${esc(m.note)}</span></div>` : "") + AG.filter(a => a === "manager" || m.talk[a]).map(a => { const s = ai.scores[a] || {n:0,hit:0}, k = m.talk[a] || {}, dc = m.decision;
     const body = a !== "manager" ? chip(k.view||0) + esc(tx(k))
       : `<span class="vchip" style="color:${brakeColor(dc.long)}">${t("br_"+dc.long)}</span>` + (dc.long||dc.short ? `<span class="vchip flat">${t("valid", dc.ttl)}</span>` : "") + esc(tx(dc))
         + `<div class="sub" style="margin-top:4px">${t("wrong_if")} ${esc(lang==="ar" ? dc.invalid_ar||dc.invalid_en : dc.invalid_en)}</div>`
@@ -1012,6 +1045,7 @@ async function playMeeting(){
   scene.classList.add("meet"); await sleep(calm ? 50 : 1100);
   for (const a of AG){
     if (tok !== playTok) return;
+    if (a !== "manager" && !m.talk[a]) continue;
     mark(a); const full = a === "manager" ? tx(m.decision) : tx(m.talk[a]);
     if (calm) showSay(a, full); else for (let i = 4; i <= full.length+3; i += 4){ if (tok !== playTok) return; showSay(a, full.slice(0, i)); await sleep(28); }
     await sleep(calm ? 1500 : 1700);
@@ -1134,8 +1168,23 @@ function renderBook(){
     + `<div class="mid num">${esc(obCoin)} ${pxFmt(b.mid)}</div>` + B.map(r => line(r,false)).join("") + `<div class="sub" style="margin-top:4px">${t("ob_buy")}</div>`;
   $("obNote").textContent = t("ob_note", {src:b.src, ago:ago(b.t)});
 }
+function renderWhales(){
+  const f = RAW.shared.flow, ok = f && f.agg && Object.keys(f.agg).length; $("whWrap").style.display = ok ? "" : "none"; if (!ok) return;
+  const ol = f.okx_liq || {};
+  $("whTiles").innerHTML = ["BTC","ETH","SOL"].filter(c => f.agg[c]).map(c => { const g = f.agg[c], tot = g.long+g.short || 1, sh = g.long/tot;
+    return `<div>${c} · ${g.n_long} ${t("wh_long")} / ${g.n_short} ${t("wh_short")}<b class="num"><span class="up">${compact(g.long)}</span> / <span class="down">${compact(g.short)}</span></b>
+      <div class="split2"><i style="width:${sh*100}%;background:var(--up)"></i><i style="flex:1;background:var(--down)"></i></div>${Math.round(sh*100)}% ${t("wh_longside")}
+      ${ol[c] ? `<div style="margin-top:4px">${t("wh_okx")} <span class="num"><span class="down">${compact(ol[c][0])}</span> / <span class="up">${compact(ol[c][1])}</span></span></div>` : ""}</div>`; }).join("");
+  const px = c => RAW.shared.prices[c];
+  $("whTop").innerHTML = `<tr><th>${t("wh_acc")}</th><th>${t("wh_pos")}</th><th>${t("wh_size")}</th><th>${t("wh_lev")}</th><th>${t("wh_entry")}</th><th>${t("wh_liq")}</th><th>${t("wh_pnl")}</th></tr>`
+    + (f.top||[]).slice(0,10).map(r => { const d = r.liq && px(r.coin) ? (r.liq/px(r.coin)-1)*100 : null;
+      return `<tr><td class="num">${esc(r.a)}</td><td><b class="${r.usd>0?"up":"down"}">${r.usd>0?"▲":"▼"} ${t(r.usd>0?"wh_long1":"wh_short1")}</b> ${esc(r.coin)}</td><td class="num">${compact(Math.abs(r.usd))}</td><td class="num">${r.lev?r.lev+"x":"·"}</td><td class="num">${r.entry?pxFmt(r.entry):"·"}</td><td class="num">${r.liq?pxFmt(r.liq)+` <span class="sub">${d!=null?(d>0?"+":"")+d.toFixed(1)+"%":""}</span>`:"·"}</td><td class="num ${cls(r.upnl||0)}">${r.upnl!=null?signed(r.upnl):"·"}</td></tr>`; }).join("");
+  const verb = e => t("wk_"+e.kind) + " " + e.coin + " " + t((e.usd||e.prev)>0?"wh_long1":"wh_short1");
+  $("whMoves").innerHTML = (f.events||[]).slice(0,8).map(e => `<div class="wmv"><span><b class="${(e.usd||e.prev)>0?"up":"down"}">${(e.usd||e.prev)>0?"▲":"▼"}</b> <span class="num">${esc(e.a)}</span> ${verb(e)} <span class="num">${e.kind==="open"||e.kind==="close"?compact(Math.abs(e.usd||e.prev)):compact(Math.abs(e.prev))+" → "+compact(Math.abs(e.usd))}</span>${e.lev?` <span class="sub">${e.lev}x</span>`:""}</span><span class="sub">${ago(e.t)}</span></div>`).join("") || `<div class="sub" style="padding:8px 0">${t("wh_none")}</div>`;
+  $("whNote").textContent = t("wh_note", {n:f.n, ago:ago(f.t)});
+}
 $("obTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !RAW) return; obCoin = b.dataset.c; renderBook(); });
-function renderV2(){ if (!RAW) return; $("v2").style.display = ""; renderDesk(); renderBudget(); renderCards(); renderCmp(); renderBookBar(); renderBook(); }
+function renderV2(){ if (!RAW) return; $("v2").style.display = ""; renderDesk(); renderBudget(); renderCards(); renderCmp(); renderBookBar(); renderBook(); renderWhales(); }
 $("pcards").addEventListener("click", e => { const c = e.target.closest("button.pcard"); if (!c || !RAW) return; BOOK = c.dataset.p; switchBook(); });
 $("bookSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; BOOK = b.dataset.p; switchBook(); });
 $("modeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; WITHAI = b.dataset.m === "1"; switchBook(); });

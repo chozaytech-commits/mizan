@@ -1,0 +1,2 @@
+time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price,what
+2026-12-10 08:42:46,0xf517…c032,BTC,add,39939646,3271268,40,48078.8,35841.7017755569,0xf517…c032 raised BTC long from $3.3M to $39.9M at 40x

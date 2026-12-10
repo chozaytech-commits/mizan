@@ -1,0 +1,39 @@
+name: Mizan history test
+
+# Replays past years through the bot's engine and saves data/backtest.json.
+# Separate from the live bot: it never touches the running experiment.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["bot/backtest.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mizan-backtest
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay history
+        run: python3 bot/backtest.py
+      - name: Save the result
+        run: |
+          git config user.name "mizan-bot"
+          git config user.email "mizan-bot@users.noreply.github.com"
+          cp data/backtest.json /tmp/backtest.json
+          for i in 1 2 3 4 5; do
+            git fetch origin main && git reset --hard origin/main
+            cp /tmp/backtest.json data/backtest.json
+            git add data/backtest.json
+            git diff --cached --quiet && break
+            git commit -m "history test: $(date -u +%Y-%m-%d)"
+            git push && break
+            sleep 7
+          done

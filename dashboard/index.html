@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="7">
+<meta name="build" content="8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -244,6 +244,12 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
         <div class="sub" id="btSub"></div>
         <div class="whx"><table class="wh" id="btTable"></table></div>
         <div class="sub" style="margin-top:10px" data-i18n="bt_note"></div>
+        <div id="pbWrap" style="display:none">
+          <h2 style="margin-top:16px"><span data-i18n="pb_title"></span></h2>
+          <div class="sub" data-i18n="pb_sub"></div>
+          <div class="whx"><table class="wh" id="pbTable"></table></div>
+          <div class="sub" style="margin-top:8px" id="pbNote"></div>
+        </div>
         <div class="obt" id="mcTiles" style="margin-top:12px"></div>
       </div>
     </div>
@@ -975,6 +981,10 @@ Object.assign(I18N.en, {
   bt_title:"History test: the same rules on past years", bt_sub:a=>`Real daily prices from ${a.a} to ${a.b}, replayed through the bot's own engine with the same fees. $10,000 each, rules only (no AI desk).`,
   bt_wait:"The history test has not run yet.", bt_total:"Whole period", bt_dd:"Worst drop", bt_sh:"Sharpe", bt_tr:"Trades",
   bt_note:"Decisions use only finished candles and fill at the next day's open. Not included: the AI desk, real funding costs, and coins before they were listed. The settings come from published research and were not tuned on this data. The past is not a forecast.",
+  pb_title:"Pass or block: each part on trial", pb_sub:"Every part of every portfolio went through the same checks, and the pass rule was fixed before looking at the results.",
+  pb_c0:"Part (share of portfolio)", pb_c1:"Result", pb_c2:"With double slippage", pb_c3:"Timing beats this share of random", pb_c4:"Without its best month", pb_c5:"Rising market / yr", pb_c6:"Falling market / yr", pb_c7:"Sideways / yr", pb_c8:"Verdict",
+  pb_PASS:"PASS", pb_WATCH:"WATCH", pb_BLOCK:"BLOCK", pb_HOLD:"just holds", pw_stress:"fails under stress", pw_random:"timing no better than chance", pw_month:"depends on one month",
+  pb_note:a=>`Pass = still positive with double slippage, timing better than 80% of ${a.n} random placements of the same positions, and positive without the best month. Block = negative under stress and worse than half of random. Market type is judged from Bitcoin's last 60 days only. Real funding rates are used from ${a.f}; an estimate before that. "Just holds" parts make no timing claim.`,
   mc_ff:"Fed funds rate", mc_2y:"US 2-year yield", mc_10y:"US 10-year yield", mc_usd:"Dollar index", mc_vix:"VIX (stock fear)", mc_30:"in a month",
   st_title:"Real result or luck?", st_sub:"A short experiment can look good or bad by chance. The t-score measures how far the result stands out from the noise: below 2 (in either direction) it cannot be told apart from luck.",
   st_c0:"Portfolio", st_c1:"Return", st_c2:"Sharpe (yearly)", st_c3:"t-score", st_c4:"Verdict", st_c5:"More data needed", st_d:"days",
@@ -1013,6 +1023,10 @@ Object.assign(I18N.ar, {
   bt_title:"اختبار تاريخي: نفس القواعد على السنين الماضية", bt_sub:a=>`أسعار يومية حقيقية من ${a.a} إلى ${a.b}، أُعيد تشغيلها على محرك البوت نفسه وبنفس الرسوم. 10,000$ لكل محفظة، قواعد فقط (بدون فريق الذكاء).`,
   bt_wait:"الاختبار التاريخي لم يُشغَّل بعد.", bt_total:"الفترة كاملة", bt_dd:"أسوأ هبوط", bt_sh:"شارب", bt_tr:"الصفقات",
   bt_note:"القرارات تستخدم الشموع المكتملة فقط وتُنفَّذ على افتتاح اليوم التالي. غير مشمول: فريق الذكاء، تكاليف التمويل الفعلية، والعملات قبل إدراجها. الإعدادات مأخوذة من أبحاث منشورة ولم تُضبط على هذه البيانات. الماضي ليس توقعاً.",
+  pb_title:"تمر أو تنحظر: كل جزء تحت الاختبار", pb_sub:"كل جزء من كل محفظة مرّ بنفس الفحوص، وقاعدة النجاح حُدّدت قبل النظر في النتائج.",
+  pb_c0:"الجزء (حصته من المحفظة)", pb_c1:"النتيجة", pb_c2:"بضعف الانزلاق", pb_c3:"التوقيت أفضل من هذه النسبة من العشوائي", pb_c4:"بدون أفضل شهر", pb_c5:"سوق صاعد / سنة", pb_c6:"سوق هابط / سنة", pb_c7:"سوق عرضي / سنة", pb_c8:"الحكم",
+  pb_PASS:"يمر", pb_WATCH:"تحت المراقبة", pb_BLOCK:"ينحظر", pb_HOLD:"احتفاظ فقط", pw_stress:"يفشل تحت الضغط", pw_random:"التوقيت ليس أفضل من الصدفة", pw_month:"يعتمد على شهر واحد",
+  pb_note:a=>`يمر = يبقى موجباً بضعف الانزلاق، وتوقيته أفضل من 80% من ${a.n} توزيع عشوائي لنفس المراكز، وموجب بدون أفضل شهر. ينحظر = سالب تحت الضغط وأسوأ من نصف العشوائي. نوع السوق يُحدَّد من آخر 60 يوماً للبيتكوين فقط. التمويل الفعلي مستخدم من ${a.f}؛ وقبلها تقدير. أجزاء "الاحتفاظ فقط" لا تدّعي توقيتاً.`,
   mc_ff:"فائدة الفيدرالي", mc_2y:"عائد السندات سنتين", mc_10y:"عائد السندات 10 سنين", mc_usd:"مؤشر الدولار", mc_vix:"VIX (خوف الأسهم)", mc_30:"خلال شهر",
   st_title:"نتيجة حقيقية أو حظ؟", st_sub:"التجربة القصيرة قد تبدو جيدة أو سيئة بالصدفة. درجة t تقيس كم تبرز النتيجة عن الضجيج: إذا كانت أقل من 2 (بأي اتجاه) فلا يمكن تمييزها عن الحظ.",
   st_c0:"المحفظة", st_c1:"العائد", st_c2:"شارب (سنوي)", st_c3:"درجة t", st_c4:"الحكم", st_c5:"بيانات إضافية مطلوبة", st_d:"يوم",
@@ -1241,6 +1255,14 @@ function renderBacktest(){
     const row = (name, m, col) => `<tr><td><i class="sw" style="background:${col}"></i>${name}</td><td>${spark(m.curve, col)}</td><td class="num">${pc(m.total)}</td>${yrs.map(y => `<td class="num">${pc(m.years[y])}</td>`).join("")}<td class="num down">-${(m.max_dd*100).toFixed(0)}%</td><td class="num">${m.sharpe!=null?m.sharpe.toFixed(2):"·"}</td><td class="num">${m.trades!=null?m.trades:"·"}</td></tr>`;
     $("btTable").innerHTML = `<tr><th>${t("st_c0")}</th><th></th><th>${t("bt_total")}</th>${yrs.map(y => `<th>${y}</th>`).join("")}<th>${t("bt_dd")}</th><th>${t("bt_sh")}</th><th>${t("bt_tr")}</th></tr>`
       + PORT.filter(p => BT.books[p]).map(p => row(t("p_"+p), BT.books[p], PCOL[p])).join("") + row(t("c_btc"), BT.bench, "#7d8898");
+    const parts = BT.parts; $("pbWrap").style.display = parts ? "" : "none";
+    if (parts){
+      const chip = r => `<span class="vchip ${r.verdict==="PASS"?"up":r.verdict==="BLOCK"?"down":"flat"}"${r.verdict==="WATCH"?' style="color:var(--gold)"':""}>${t("pb_"+r.verdict)}</span>`, ann = x => x ? pc(x.ann) : "·";
+      $("pbTable").innerHTML = `<tr><th>${t("pb_c0")}</th><th>${t("pb_c1")}</th><th>${t("pb_c2")}</th><th>${t("pb_c3")}</th><th>${t("pb_c4")}</th><th>${t("pb_c5")}</th><th>${t("pb_c6")}</th><th>${t("pb_c7")}</th><th>${t("pb_c8")}</th></tr>`
+        + PORT.filter(p => parts[p]).map(p => Object.entries(parts[p]).filter(([k]) => k !== "cash").map(([k, r]) =>
+          `<tr><td><i class="sw" style="background:${PCOL[p]}"></i>${t("p_"+p)} · ${SLEEVES[k] ? SLEEVES[k].name : esc(k)} <span class="sub">${Math.round(r.alloc*100)}%</span></td><td class="num">${pc(r.total)}</td><td class="num">${pc(r.stress)}</td><td class="num">${r.rand_pct!=null ? r.rand_pct+"%" : "·"}</td><td class="num">${pc(r.ex_best_month)}</td><td class="num">${ann(r.regimes.up)}</td><td class="num">${ann(r.regimes.down)}</td><td class="num">${ann(r.regimes.range)}</td><td>${chip(r)}${(r.why||[]).length ? ` <span class="sub">${r.why.map(w => t("pw_"+w)).join(" · ")}</span>` : ""}</td></tr>`).join("")).join("");
+      $("pbNote").textContent = t("pb_note", {n:BT.random_runs||300, f:BT.funding_from ? new Date(BT.funding_from*1000).toLocaleDateString("en-GB",{month:"short",year:"numeric"}) : "·"});
+    }
   } else $("btSub").textContent = t("bt_wait");
   const names = {DFF:"mc_ff", DGS2:"mc_2y", DGS10:"mc_10y", DTWEXBGS:"mc_usd", VIXCLS:"mc_vix"};
   $("mcTiles").innerHTML = mac ? Object.keys(names).filter(k => mac[k]).map(k => `<div>${t(names[k])}<b class="num">${mac[k].v}${k.startsWith("D")&&k!=="DTWEXBGS"?"%":""}</b><span class="num">${(mac[k].chg>0?"+":"")+mac[k].chg} ${t("mc_30")}</span></div>`).join("") : "";

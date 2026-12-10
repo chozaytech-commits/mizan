@@ -16,11 +16,13 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mizan as mz  # noqa: E402
+import flow as fl  # noqa: E402
 
 API = "https://api.anthropic.com"
 SHARED_KEYS = ("prices", "prev_close", "spark", "ohlc", "market", "global", "fng_hist", "news", "events",
                "traded", "costs", "errors", "caution")
-AGENTS = ("news", "market", "skeptic", "manager")
+AGENTS = ("news", "market", "flow", "skeptic", "manager")
+ANALYSTS = ("news", "market", "flow")
 MAX_MEETINGS = 40
 
 
@@ -117,10 +119,16 @@ ROLE = {
     "market": "You are the MARKET ANALYST. Judge only the numbers: trend, volatility, momentum, fear & greed, "
               "funding, abnormal moves. "
               'JSON: {"view": -2..2 (negative = bearish), "en": "...", "ar": "..."}',
-    "skeptic": "You are the SKEPTIC. Read both analysts and attack the weakest point: is it already priced in, is it "
+    "flow": "You are the FLOW ANALYST. You watch what big players actually do, not what anyone says: positions of the "
+            "largest leveraged accounts (public on Hyperliquid), where they would be forcibly liquidated, liquidations "
+            "that just happened, and where limit orders rest in the order book. Judge what this positioning implies for "
+            "the next 1-3 days. Remember: a crowded side is fuel for a squeeze the other way, big accounts are often "
+            "hedged and often wrong, and order walls can be pulled. Say plainly when the picture is balanced. "
+            'JSON: {"view": -2..2 (negative = bearish), "en": "...", "ar": "..."}',
+    "skeptic": "You are the SKEPTIC. Read the analysts and attack the weakest point: is it already priced in, is it "
                "one unverified source, is it noise, are they over-reacting or too relaxed? Then give your own view. "
                'JSON: {"view": -2..2 (negative = bearish), "en": "...", "ar": "..."}',
-    "manager": "You are the PORTFOLIO MANAGER. Decide the brake after reading the three colleagues. "
+    "manager": "You are the PORTFOLIO MANAGER. Decide the brake after reading your colleagues. "
                "long_risk controls positions that profit when prices rise, short_risk positions that profit when "
                "prices fall: 0 = normal (rules run freely), 1 = no new entries, 2 = also halve, 3 = exit. "
                "Use 0 unless there is a concrete reason. State what would prove you wrong. "
@@ -306,13 +314,17 @@ def log_books(books, now):
 def score_meetings(ai, shared, now):
     """24 hours later: was each voice right about BTC's direction?"""
     px = shared["prices"].get("BTC")
+    for a in AGENTS:
+        ai["scores"].setdefault(a, {"n": 0, "hit": 0})
     for m in ai["meetings"]:
         if m.get("scored") or not px or not m.get("btc") or now - m["t"] < 86400:
             continue
         ret = px / m["btc"] - 1
         m["ret24"], m["scored"] = ret, True
-        for a in ("news", "market", "skeptic"):
-            v = m["talk"].get(a, {}).get("view", 0)
+        for a in ANALYSTS + ("skeptic",):
+            if a not in m["talk"]:
+                continue
+            v = m["talk"][a].get("view", 0)
             hit = (v < 0 and ret < -0.005) or (v > 0 and ret > 0.005) or (v == 0 and abs(ret) < 0.015)
             ai["scores"][a]["n"] += 1
             ai["scores"][a]["hit"] += int(hit)
@@ -321,7 +333,7 @@ def score_meetings(ai, shared, now):
         ai["scores"]["manager"]["hit"] += int((braked and ret < 0) or (not braked and ret > -0.01))
 
 
-def ai_cycle(ai, cfg, shared, ref, fresh, now, client):
+def ai_cycle(ai, cfg, shared, ref, fresh, now, client, flow_brief=None, flow_alert=None):
     ac = cfg["ai"]
     day = time.strftime("%Y-%m-%d", time.gmtime(now))
     if ai["cost"]["day"] != day:
@@ -356,8 +368,9 @@ def ai_cycle(ai, cfg, shared, ref, fresh, now, client):
         new_shock = bool(events) and events[-1]["id"] > ai.get("last_event", 0)
         last_t = ai["meetings"][-1]["t"] if ai["meetings"] else 0
         why = ("first" if not ai["meetings"] else "alert" if alert >= 2 else "shock" if new_shock
-               else "routine" if now - last_t >= ac["meeting_every_hours"] * 3600 else None)
-        if not why or (ai["meetings"] and now - last_t < ac["min_minutes_between_meetings"] * 60 and alert < 3):
+               else "flow" if flow_alert else "routine" if now - last_t >= ac["meeting_every_hours"] * 3600 else None)
+        gap = ac.get("min_minutes_after_flow_alert", 15) if why == "flow" else ac["min_minutes_between_meetings"]
+        if not why or (ai["meetings"] and now - last_t < gap * 60 and alert < 3):
             return
         if events:
             ai["last_event"] = events[-1]["id"]
@@ -369,11 +382,18 @@ def ai_cycle(ai, cfg, shared, ref, fresh, now, client):
                     + " | would be wrong if: " + prev["decision"].get("invalid_en", ""))
         sc = ai["scores"]
         ctx += "\nTRACK RECORD so far (right/total): " + ", ".join(f"{a} {sc[a]['hit']}/{sc[a]['n']}" for a in AGENTS)
+        if flow_alert:
+            ctx += "\nTHIS MEETING WAS CALLED BY THE FLOW WATCHER: " + short(flow_alert, 400)
         talk = {}
-        for a in ("news", "market", "skeptic"):
+        for a in ANALYSTS + ("skeptic",):
+            if a == "flow" and not flow_brief:
+                continue                                    # no flow data this run: the seat stays empty
             extra = "" if a != "skeptic" else "".join(
-                f"\n{x.upper()} ANALYST said (view {talk[x]['view']}): {talk[x]['en']}" for x in ("news", "market"))
-            text, usd = client.ask(ac["team_model"], RULES + " " + ROLE[a], ctx + extra, 3000)
+                f"\n{x.upper()} ANALYST said (view {talk[x]['view']}): {talk[x]['en']}" for x in talk)
+            body = (flow_brief + "\n\nPRICES AND TREND:\n" + brief + "\n\nCURRENT BRAKE: long " + str(ai["directive"]["long"])
+                    + ", short " + str(ai["directive"]["short"]) + ("\nWATCHER ALERT: " + short(flow_alert, 400) if flow_alert else "")
+                    ) if a == "flow" else ctx + extra
+            text, usd = client.ask(ac["team_model"], RULES + " " + ROLE[a], body, 3000)
             spend(ai, usd, now)
             j = parse_json(text)
             talk[a] = {"view": clamp_int(j.get("view"), -2, 2), "en": short(j.get("en")), "ar": short(j.get("ar"))}
@@ -389,6 +409,8 @@ def ai_cycle(ai, cfg, shared, ref, fresh, now, client):
         ai["seq"] += 1
         ai["meetings"].append({"id": ai["seq"], "t": now, "why": why, "btc": shared["prices"].get("BTC"),
                                "alert": alert, "talk": talk, "decision": dec})
+        if why == "flow":
+            ai["meetings"][-1]["note"] = short(flow_alert, 300)
         del ai["meetings"][:-MAX_MEETINGS]
         old = ai["directive"]
         changed = (old["long"], old["short"]) != (dec["long"], dec["short"])
@@ -431,15 +453,16 @@ def load(now):
             "ai": new_ai()}
 
 
-def run_once(client=None, now=None, market=None, books=None):
+def run_once(client=None, now=None, market=None, books=None, flow=None):
     with open(mz.CONFIG_PATH, encoding="utf-8") as f:
         cfg = json.load(f)
     now = now or int(time.time())
     st = load(now)
     shared, ai = st["shared"], st["ai"]
     cfgs = book_cfgs(cfg)
+    live = market is None
     if books is None:
-        books = fetch_books(list(KRAKEN_PAIR), now) if market is None else {}
+        books = fetch_books(list(KRAKEN_PAIR), now) if live else {}
     market = market or mz.fetch_market(cfg)
     e0 = shared.get("event_seq", 0)
     fresh, seq0 = [], {}
@@ -467,7 +490,17 @@ def run_once(client=None, now=None, market=None, books=None):
         step_book(key)
     if shared.get("prices"):
         ai["last_news_t"] = now
-        ai_cycle(ai, cfg, shared, st["books"][rules[1]], fresh, now, client or Claude(cfg["ai"]))
+        fbrief = falert = None
+        fevents = []
+        try:                                                # the flow desk: read only, never an input to the rules
+            if live or flow is not None:
+                shared["flow"], fevents = fl.snapshot(shared.get("flow"), shared["prices"], now, **(flow or {}))
+            if shared.get("flow", {}).get("agg") and not shared["flow"].get("stale"):
+                fbrief = fl.brief(shared["flow"], books or shared.get("book"), shared["prices"], now)
+                falert = os.environ.get("WATCH_REASON") or fl.alert(fevents, shared["flow"])
+        except Exception as e:
+            print("  warn: flow desk:", str(e)[:160])
+        ai_cycle(ai, cfg, shared, st["books"][rules[1]], fresh, now, client or Claude(cfg["ai"]), fbrief, falert)
     for key in cfgs:
         if key not in rules:
             step_book(key)
@@ -485,6 +518,20 @@ def run_once(client=None, now=None, market=None, books=None):
                        + [x for a in ("news", "market", "skeptic") for x in (m["talk"][a]["view"], m["talk"][a]["en"])]
                        + [m["decision"]["long"], m["decision"]["short"], m["decision"]["ttl"], m["decision"]["en"],
                           m["decision"]["invalid_en"]] for m in new_m])
+        fw = shared.get("flow") or {}
+        if fw.get("t") == now:
+            ol = fw.get("okx_liq") or {}
+            mz.append_csv("whales.csv", ["time_utc", "symbol", "accounts", "long_usd", "short_usd", "n_long", "n_short",
+                                         "net_usd", "okx_long_liquidated_1h", "okx_short_liquidated_1h"],
+                          [[mz.iso(now), c, fw.get("n"), g["long"], g["short"], g["n_long"], g["n_short"], g["long"] - g["short"]]
+                           + (ol.get(c) or ["", ""]) for c, g in fw.get("agg", {}).items()])
+            mz.append_csv("whale_events.csv", ["time_utc", "account", "symbol", "kind", "usd_now", "usd_before", "leverage",
+                                               "entry", "liquidation_price", "what"],
+                          [[mz.iso(now), e["a"], e["coin"], e["kind"], e["usd"], e["prev"], e.get("lev") or "", e.get("entry") or "",
+                            e.get("liq") or "", fl.describe(e)] for e in fevents])
+        mz.append_csv("ai_flow.csv", ["meeting_id", "time_utc", "trigger", "flow_view", "flow_said", "watcher_note"],
+                      [[m["id"], mz.iso(m["t"]), m["why"], m["talk"]["flow"]["view"], m["talk"]["flow"]["en"], m.get("note", "")]
+                       for m in new_m if "flow" in m["talk"]])
         if books:
             shared["book"] = books
             try:

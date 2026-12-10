@@ -137,6 +137,31 @@ ROLE = {
 }
 
 
+# US macro backdrop from FRED (St. Louis Fed), free and key-less. Context for the analysts only.
+FRED = {"DFF": "Fed funds rate %", "DGS2": "US 2-year yield %", "DGS10": "US 10-year yield %",
+        "DTWEXBGS": "US dollar index (broad)", "VIXCLS": "VIX stock-market fear index"}
+
+
+def fetch_macro(prev, now):
+    if prev and now - prev.get("t", 0) < 6 * 3600:
+        return prev
+    out = {"t": now, "s": {}}
+    since = time.strftime("%Y-%m-%d", time.gmtime(now - 80 * 86400))
+    for sid in FRED:
+        try:
+            req = urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={since}",
+                                         headers={"User-Agent": "mizan-paper-bot/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                rows = [ln.split(",") for ln in r.read().decode("utf-8").strip().splitlines()[1:]]
+            rows = [(d, float(v)) for d, v in (x[:2] for x in rows if len(x) >= 2) if v not in (".", "")]
+            if rows:
+                old = rows[max(0, len(rows) - 22)]
+                out["s"][sid] = {"v": rows[-1][1], "d": rows[-1][0], "chg": round(rows[-1][1] - old[1], 3)}
+        except Exception:
+            pass
+    return out if out["s"] else (prev or None)
+
+
 def new_ai():
     return {"status": "starting", "meetings": [], "seq": 0, "scout": None,
             "directive": {"id": 0, "long": 0, "short": 0, "t": 0, "until": 0},
@@ -161,6 +186,10 @@ def market_brief(shared, ref):
     g = shared.get("global") or {}
     if g.get("mcap_chg_24h") is not None:
         lines.append(f"Total crypto market cap 24h: {g['mcap_chg_24h']:+.1f}%, BTC dominance {g.get('btc_dom', 0):.1f}%")
+    mac = (shared.get("macro") or {}).get("s") or {}
+    if mac:
+        lines.append("US macro (FRED, latest daily value and change over about a month): "
+                     + "; ".join(f"{FRED[k]} {v['v']:g} ({v['chg']:+g})" for k, v in mac.items() if k in FRED))
     c = shared.get("caution") or {}
     for sym, mv in (c.get("moves") or {}).items():
         if mv["mult"] >= 1.5:
@@ -572,6 +601,11 @@ def run_once(client=None, now=None, market=None, books=None, flow=None):
         step_book(key)
     if shared.get("prices"):
         ai["last_news_t"] = now
+        if live:
+            try:
+                shared["macro"] = fetch_macro(shared.get("macro"), now)
+            except Exception as e:
+                print("  warn: macro:", str(e)[:120])
         fbrief = falert = None
         fevents = []
         try:                                                # the flow desk: read only, never an input to the rules

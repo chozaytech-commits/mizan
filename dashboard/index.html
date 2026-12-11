@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="9">
+<meta name="build" content="10">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -980,7 +980,7 @@ Object.assign(I18N.en, {
   ob_near:"Within 2% of the price (buy / sell)", ob_buyside:"on the buy side", ob_bwall:"Biggest buy wall", ob_swall:"Biggest sell wall", ob_oi:"Open leveraged positions", ob_perp2:"futures orders within 2%",
   ob_live:"Live, refreshes every 30 seconds while you look at it.",
   wo_title:"Their waiting orders", wo_sub:a=>`Orders these accounts have placed but not yet filled, within 10% of the price. ${a.n} accounts read ${a.ago}; ${a.mm} market makers (hundreds of orders on both sides) are left out.`,
-  wo_buy:"buy orders", wo_sell:"sell orders", wo_buy1:"buy", wo_sell1:"sell", wo_at:"at", wo_stop:"stop-loss", wo_tp:"take-profit", wo_close:"closes a position", wo_nostop:"None of these accounts has a visible stop-loss right now.",
+  wo_buy:"buy orders", wo_sell:"sell orders", wo_buy1:"buy", wo_sell1:"sell", wo_at:"at", wo_all:"whole position", wo_stop:"stop-loss", wo_tp:"take-profit", wo_close:"closes a position", wo_nostop:"None of these accounts has a visible stop-loss right now.",
   ob_sell:"▲ sell orders above the price", ob_buy:"▼ buy orders below the price", ob_lines:"dotted lines = biggest buy / sell wall",
   bt_title:"History test: the same rules on past years", bt_sub:a=>`Real daily prices from ${a.a} to ${a.b}, replayed through the bot's own engine with the same fees. $10,000 each, rules only (no AI desk).`,
   bt_wait:"The history test has not run yet.", bt_total:"Whole period", bt_dd:"Worst drop", bt_sh:"Sharpe", bt_tr:"Trades",
@@ -1025,7 +1025,7 @@ Object.assign(I18N.ar, {
   ob_near:"ضمن 2% من السعر (شراء / بيع)", ob_buyside:"في جهة الشراء", ob_bwall:"أكبر جدار شراء", ob_swall:"أكبر جدار بيع", ob_oi:"المراكز المفتوحة بالرافعة", ob_perp2:"أوامر العقود ضمن 2%",
   ob_live:"مباشر، يتحدّث كل 30 ثانية ما دمت تشاهده.",
   wo_title:"أوامرهم المعلّقة", wo_sub:a=>`أوامر وضعتها هذه الحسابات ولم تُنفَّذ بعد، ضمن 10% من السعر. قُرئ ${a.n} حساب ${a.ago}، واستُبعد ${a.mm} صانع سوق (مئات الأوامر في الجهتين).`,
-  wo_buy:"أمر شراء", wo_sell:"أمر بيع", wo_buy1:"شراء", wo_sell1:"بيع", wo_at:"عند", wo_stop:"وقف خسارة", wo_tp:"جني ربح", wo_close:"يغلق مركزاً", wo_nostop:"لا يوجد وقف خسارة ظاهر لهذه الحسابات حالياً.",
+  wo_buy:"أمر شراء", wo_sell:"أمر بيع", wo_buy1:"شراء", wo_sell1:"بيع", wo_at:"عند", wo_all:"كامل المركز", wo_stop:"وقف خسارة", wo_tp:"جني ربح", wo_close:"يغلق مركزاً", wo_nostop:"لا يوجد وقف خسارة ظاهر لهذه الحسابات حالياً.",
   ob_sell:"▲ أوامر البيع فوق السعر", ob_buy:"▼ أوامر الشراء تحت السعر", ob_lines:"الخطوط المنقّطة = أكبر جدار شراء / بيع",
   bt_title:"اختبار تاريخي: نفس القواعد على السنين الماضية", bt_sub:a=>`أسعار يومية حقيقية من ${a.a} إلى ${a.b}، أُعيد تشغيلها على محرك البوت نفسه وبنفس الرسوم. 10,000$ لكل محفظة، قواعد فقط (بدون فريق الذكاء).`,
   bt_wait:"الاختبار التاريخي لم يُشغَّل بعد.", bt_total:"الفترة كاملة", bt_dd:"أسوأ هبوط", bt_sh:"شارب", bt_tr:"الصفقات",
@@ -1307,8 +1307,8 @@ function renderWhales(){
     + (oc.length ? `<div class="obt">` + oc.map(c => { const g = od.coins[c], sh = g.buy/(g.buy+g.sell || 1);
         return `<div>${c} · ${g.n_buy} ${t("wo_buy")} / ${g.n_sell} ${t("wo_sell")}<b class="num"><span class="up">${compact(g.buy)}</span> / <span class="down">${compact(g.sell)}</span></b>
           <div class="split2"><i style="width:${sh*100}%;background:var(--up)"></i><i style="flex:1;background:var(--down)"></i></div>${Math.round(sh*100)}% ${t("ob_buyside")}</div>`; }).join("") + `</div>` : "")
-    + [...od.trig.map(r => [r, t(r.kind==="stop"?"wo_stop":"wo_tp")]), ...od.big.slice(0,6).map(r => [r, r.reduce ? t("wo_close") : ""])].map(([r, tag]) => { const d = px(r.coin) ? (r.px/px(r.coin)-1)*100 : null;
-        return `<div class="wmv"><span><b class="${r.buy?"up":"down"}">${r.buy?"▲":"▼"}</b> <span class="num">${esc(r.a)}</span> ${t(r.buy?"wo_buy1":"wo_sell1")} ${esc(r.coin)} <span class="num">${compact(r.usd)}</span> ${t("wo_at")} <span class="num">${pxFmt(r.px)}</span>${tag?` <span class="vchip flat">${tag}</span>`:""}</span><span class="sub num">${d!=null?(d>0?"+":"")+d.toFixed(1)+"%":""}</span></div>`; }).join("")
+    + [...od.trig.map(r => [r, t(r.kind==="stop"?"wo_stop":"wo_tp")]), ...od.big.filter(r => r.usd >= 1e6).slice(0,6).map(r => [r, r.reduce ? t("wo_close") : ""])].map(([r, tag]) => { const d = px(r.coin) ? (r.px/px(r.coin)-1)*100 : null;
+        return `<div class="wmv"><span><b class="${r.buy?"up":"down"}">${r.buy?"▲":"▼"}</b> <span class="num">${esc(r.a)}</span> ${t(r.buy?"wo_buy1":"wo_sell1")} ${esc(r.coin)} <span class="num">${r.usd ? compact(r.usd) : t("wo_all")}</span> ${t("wo_at")} <span class="num">${pxFmt(r.px)}</span>${tag?` <span class="vchip flat">${tag}</span>`:""}</span><span class="sub num">${d!=null?(d>0?"+":"")+d.toFixed(1)+"%":""}</span></div>`; }).join("")
     + (od.trig.length ? "" : `<div class="sub" style="padding:6px 0">${t("wo_nostop")}</div>`);
   $("whTop").innerHTML = `<tr><th>${t("wh_acc")}</th><th>${t("wh_pos")}</th><th>${t("wh_size")}</th><th>${t("wh_lev")}</th><th>${t("wh_entry")}</th><th>${t("wh_liq")}</th><th>${t("wh_pnl")}</th></tr>`
     + (f.top||[]).slice(0,10).map(r => { const d = r.liq && px(r.coin) ? (r.liq/px(r.coin)-1)*100 : null;

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="12">
+<meta name="build" content="13">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -230,6 +230,20 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
         <div class="chartbox"><canvas id="cmp" height="280"></canvas><div id="ctip2"></div></div>
       </div>
     </div>
+  <div class="grid" id="snWrap" style="display:none">
+    <div class="card">
+      <h2><span data-i18n="sn_title"></span> <span class="tag" data-i18n="sn_tag"></span></h2>
+      <div class="sub" data-i18n="sn_sub"></div>
+      <div class="obt" id="snTiles"></div>
+      <h2 style="margin-top:16px"><span data-i18n="sn_radar"></span></h2>
+      <div class="sub" data-i18n="sn_radar_sub"></div>
+      <div class="obt" id="snRadar"></div>
+      <h2 style="margin-top:16px"><span data-i18n="sn_trades"></span></h2>
+      <div id="snTrades"></div>
+      <h2 style="margin-top:16px"><span data-i18n="sn_why"></span></h2>
+      <div class="sub" id="snWhy" style="line-height:1.7"></div>
+    </div>
+  </div>
     <div class="grid" id="stWrap" style="display:none">
       <div class="card">
         <h2><span data-i18n="st_title"></span></h2>
@@ -324,21 +338,6 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
       <h2 style="margin-top:14px"><span data-i18n="wh_moves"></span></h2>
       <div id="whMoves"></div>
       <div class="sub" style="margin-top:10px" id="whNote"></div>
-    </div>
-  </div>
-
-  <div class="grid" id="snWrap" style="display:none">
-    <div class="card">
-      <h2><span data-i18n="sn_title"></span> <span class="tag" data-i18n="sn_tag"></span></h2>
-      <div class="sub" data-i18n="sn_sub"></div>
-      <div class="obt" id="snTiles"></div>
-      <h2 style="margin-top:16px"><span data-i18n="sn_radar"></span></h2>
-      <div class="sub" data-i18n="sn_radar_sub"></div>
-      <div class="obt" id="snRadar"></div>
-      <h2 style="margin-top:16px"><span data-i18n="sn_trades"></span></h2>
-      <div id="snTrades"></div>
-      <h2 style="margin-top:16px"><span data-i18n="sn_why"></span></h2>
-      <div class="sub" id="snWhy" style="line-height:1.7"></div>
     </div>
   </div>
 

@@ -236,7 +236,9 @@ def publish(msg):
         run_git = lambda *a: subprocess.run(["git", *a], cwd=mz.ROOT, capture_output=True, text=True, timeout=60)
         run_git("config", "user.name", "mizan-bot")
         run_git("config", "user.email", "mizan-bot@users.noreply.github.com")
-        run_git("add", "data/sniper.json", "data/sniper_trades.csv")
+        for f in ("data/sniper.json", "data/sniper_trades.csv"):     # one missing file must not block the other
+            if os.path.exists(os.path.join(mz.ROOT, f)):
+                run_git("add", f)
         if run_git("diff", "--cached", "--quiet").returncode == 0:
             return
         run_git("commit", "-m", msg)

@@ -18,6 +18,8 @@ LEADERBOARD = "https://stats-data.hyperliquid.xyz/Mainnet/leaderboard"
 COINS = ("BTC", "ETH", "SOL")
 SURVEY, WATCH = 400, 40            # accounts surveyed daily / accounts followed
 MIN_EVENT_USD = 2_000_000          # smaller position changes are not reported
+ORDER_ACCOUNTS = 25                # accounts (largest positions first) whose waiting orders are read
+MAKER_ORDERS = 60                  # an account with more waiting orders than this is quoting both sides, not betting
 OKX_CT = {"BTC": 0.01, "ETH": 0.1, "SOL": 1.0}     # contract sizes on OKX swaps
 UA = {"User-Agent": "mizan-paper-bot/1.0", "Content-Type": "application/json"}
 
@@ -58,6 +60,65 @@ def positions(addr):
                           "entry": num("entryPx"), "liq": num("liquidationPx"),
                           "upnl": round(num("unrealizedPnl") or 0)}
     return out
+
+
+def open_orders(addr):
+    """Waiting BTC/ETH/SOL orders of one account, stops and take-profits included (they are public on Hyperliquid)."""
+    out = []
+    for o in hl({"type": "frontendOpenOrders", "user": addr}, timeout=8, tries=2):
+        if o.get("coin") not in COINS:
+            continue
+        trig = bool(o.get("isTrigger"))
+        px = float((o.get("triggerPx") if trig else o.get("limitPx")) or 0)
+        sz = float(o.get("sz") or 0) or float(o.get("origSz") or 0)
+        if px <= 0:
+            continue
+        kind = ("stop" if "Stop" in str(o.get("orderType")) else "tp") if trig else "limit"
+        out.append({"coin": o["coin"], "buy": o.get("side") == "B", "px": px, "usd": px * sz,
+                    "kind": kind, "reduce": bool(o.get("reduceOnly"))})
+    return out
+
+
+def many_orders(addrs, workers=5, budget=40):
+    deadline = time.time() + budget
+
+    def one(a):
+        try:
+            return a, open_orders(a) if time.time() < deadline else None
+        except Exception:
+            return a, None
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        return dict(ex.map(one, addrs))
+
+
+def order_summary(got, prices, now):
+    """Fold the accounts' waiting orders into: buy vs sell money within 10% of the price, the biggest single
+    orders, and visible stops. Market makers (hundreds of orders on both sides) are counted apart."""
+    ok = {a: o for a, o in got.items() if o is not None}
+    if not ok:
+        return None
+    res = {"t": now, "n": len(ok), "mm": 0, "coins": {}, "big": [], "trig": []}
+    for a, orders in ok.items():
+        maker = len(orders) > MAKER_ORDERS
+        res["mm"] += maker
+        tag = a[:6] + "…" + a[-4:]
+        for o in orders:
+            px = prices.get(o["coin"])
+            if not px or abs(o["px"] / px - 1) > 0.10:
+                continue
+            if o["kind"] != "limit":
+                res["trig"].append({"a": tag, "coin": o["coin"], "buy": o["buy"], "px": o["px"], "usd": round(o["usd"]), "kind": o["kind"]})
+                continue
+            if maker:
+                continue
+            g = res["coins"].setdefault(o["coin"], {"buy": 0, "sell": 0, "n_buy": 0, "n_sell": 0})
+            side = "buy" if o["buy"] else "sell"
+            g[side] += round(o["usd"])
+            g["n_" + side] += 1
+            res["big"].append({"a": tag, "coin": o["coin"], "buy": o["buy"], "px": o["px"], "usd": round(o["usd"]), "reduce": o["reduce"]})
+    res["big"] = sorted(res["big"], key=lambda r: -r["usd"])[:10]
+    res["trig"] = sorted(res["trig"], key=lambda r: -r["usd"])[:10]
+    return res
 
 
 def many(addrs, workers=6, budget=75):
@@ -122,7 +183,7 @@ def okx_liquidations(now):
     return out
 
 
-def snapshot(flow, prices, now, got=None, liq=None):
+def snapshot(flow, prices, now, got=None, liq=None, orders=None):
     """Refresh flow (kept in the bot's state) and return the new events. `got`/`liq` are for tests."""
     flow = flow if isinstance(flow, dict) else {}
     if got is None:
@@ -170,6 +231,17 @@ def snapshot(flow, prices, now, got=None, liq=None):
     flow["hist"] = (flow.get("hist", []) + [[now] + [agg.get(c, {}).get("long", 0) - agg.get(c, {}).get("short", 0) for c in COINS]])[-300:]
     flow["okx_liq"] = okx_liquidations(now) if liq is None else liq
     flow["t"], flow["n"] = now, len(ok)
+    try:                                          # waiting orders of the accounts carrying the largest positions
+        if orders is None and liq is None:
+            size = {}
+            for k, d in cur.items():
+                size[k.split("|")[0]] = size.get(k.split("|")[0], 0) + abs(d["usd"])
+            orders = many_orders([a for a in sorted(ok, key=lambda a: -size.get(a, 0))][:ORDER_ACCOUNTS])
+        summ = order_summary(orders or {}, prices, now)
+        if summ:
+            flow["ord"] = summ
+    except Exception as e:
+        print("  warn: whale orders:", str(e)[:120])
     return flow, events
 
 
@@ -225,6 +297,23 @@ def brief(flow, books, prices, now):
     ol = flow.get("okx_liq") or {}
     if ol:
         out.append("Liquidated on OKX in the last hour: " + ", ".join(f"{c} longs {m(v[0])} / shorts {m(v[1])}" for c, v in ol.items()))
+    od = flow.get("ord")
+    if od and now - od.get("t", 0) <= 3 * 3600:
+        out.append(f"\nWAITING ORDERS OF THESE ACCOUNTS (within 10% of the price, {od['n']} accounts read, "
+                   f"{od['mm']} market makers left out, {int((now - od['t']) / 60)} min ago):")
+        for c in COINS:
+            g = od["coins"].get(c)
+            if g:
+                tot = g["buy"] + g["sell"] or 1
+                out.append(f"{c}: buy orders {m(g['buy'])} ({g['n_buy']}) vs sell orders {m(g['sell'])} ({g['n_sell']}) = {g['buy'] / tot * 100:.0f}% buy")
+        if od["big"]:
+            out.append("Biggest waiting orders: " + "; ".join(
+                f"{r['a']} {'buy' if r['buy'] else 'sell'} {r['coin']} {m(r['usd'])} at {r['px']:g}" + (" (closes a position)" if r.get("reduce") else "")
+                for r in od["big"][:6]))
+        out.append("Visible stops / take-profits: " + ("; ".join(
+            f"{r['a']} {'stop' if r['kind'] == 'stop' else 'take-profit'} {'buy' if r['buy'] else 'sell'} {r['coin']} {m(r['usd'])} at {r['px']:g}"
+            for r in od["trig"][:6]) or "none placed by these accounts"))
+        out.append("These are a few dozen accounts on one exchange and orders can be cancelled in a second: a hint, not a forecast.")
     out.append("\nRESTING LIMIT ORDERS (spot order book; stop orders are never visible):")
     for c, b in (books or {}).items():
         n = int(round(0.02 / b["step"]))

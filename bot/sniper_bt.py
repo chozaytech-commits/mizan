@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""History test of the sniper's rule on real hourly prices (BTC, ETH, SOL from January 2023).
+
+Two views of the same rule are saved to data/sniper_bt.json:
+  each     every signal on every coin taken on its own, no leverage: is there an edge at all?
+  account  one $10,000 account exactly like the live sniper: one trade at a time (the strongest
+           signal wins), 5x leverage, profits and losses compound
+
+Fills are at the next hour's opening price, costs are 0.065% each side plus real funding,
+and inside a candle the stop is assumed to be hit first. The settings were chosen on data
+up to June 2025; everything after that is data the rule had never seen. Runs on GitHub
+only when asked; the live sniper never reads this file.
+"""
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mizan as mz  # noqa: E402
+import sniper as sn  # noqa: E402
+
+T0 = 1672531200                      # 2023-01-01
+SPLIT = 1751328000                   # 2025-07-01: settings were chosen before this date
+WARM = 800                           # hours used only to measure "normal"
+
+
+def history(sym, t0, t1):
+    rows, s = {}, t0
+    while s < t1:
+        e = min(t1, s + 299 * 3600)
+        iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+        for k in range(4):
+            try:
+                d = mz.fetch_json(f"https://api.exchange.coinbase.com/products/{sym}-USD/candles?granularity=3600&start={iso(s)}&end={iso(e)}", tries=2)
+                for r in d:
+                    rows[int(r[0])] = [int(r[0]), float(r[3]), float(r[2]), float(r[1]), float(r[4]), float(r[5])]
+                break
+            except Exception as ex:
+                print(f"  {sym} {iso(s)[:10]}: retry ({str(ex)[:50]})")
+                time.sleep(2)
+        s += 300 * 3600
+        time.sleep(0.12)
+    return [rows[k] for k in sorted(rows)]
+
+
+def funding(sym, t0):
+    out, t = {}, max(t0, 1683849600) * 1000
+    import flow as fl
+    for _ in range(200):
+        try:
+            r = fl.hl({"type": "fundingHistory", "coin": sym, "startTime": t})
+        except Exception:
+            break
+        if not r:
+            break
+        for x in r:
+            out[int(x["time"]) // 3600000 * 3600] = float(x["fundingRate"])
+        if len(r) < 500:
+            break
+        t = int(r[-1]["time"]) + 1
+        time.sleep(0.5)
+    return out
+
+
+def signals(rows, fund):
+    """Every trade the rule would take on one coin, ignoring the others."""
+    n, atr, a, out, busy = len(rows), [0.0] * len(rows), 0.0, [], -1
+    for i in range(1, n):
+        tr = max(rows[i][2] - rows[i][3], abs(rows[i][2] - rows[i - 1][4]), abs(rows[i][3] - rows[i - 1][4])) / rows[i - 1][4]
+        a = (a * (i - 1) + tr) / i if i < 25 else a + (tr - a) / 24
+        atr[i] = a
+    vsum = sum(r[5] for r in rows[WARM - 48:WARM])
+    for i in range(WARM, n - sn.HOLD_H - 2):
+        va = vsum / 48
+        vsum += rows[i][5] - rows[i - 48][5]
+        if i <= busy:
+            continue
+        move = (rows[i][4] / rows[i - 1][4] - 1) / atr[i - 1] if atr[i - 1] else 0
+        vol = rows[i][5] / va if va else 0
+        if not (move > sn.MOVE_ATR and vol > sn.VOL_X):
+            continue
+        e = rows[i + 1][1]
+        stop, x, why, f, j = e * (1 - sn.STOP_ATR * atr[i]), None, "time", 0.0, i + 1
+        while j <= i + sn.HOLD_H:
+            f += fund.get(rows[j][0], 0.0)
+            if rows[j][3] <= stop:
+                x, why = min(stop, rows[j][1]), "stop"
+                break
+            j += 1
+        if x is None:
+            j = i + sn.HOLD_H
+            x = rows[j][4]
+        busy = j
+        out.append({"t": rows[i + 1][0], "t_out": rows[j][0] + 3600, "entry": e, "exit": x, "why": why,
+                    "ret": x / e - 1 - 2 * sn.COST - f, "move": round(move, 2), "vol": round(vol, 2)})
+    return out
+
+
+def stats(tr):
+    n = len(tr)
+    if n < 2:
+        return {"n": n}
+    m = sum(x["ret"] for x in tr) / n
+    sd = (sum((x["ret"] - m) ** 2 for x in tr) / (n - 1)) ** 0.5
+    return {"n": n, "avg": round(m, 5), "t": round(m / sd * n ** 0.5, 2) if sd else None,
+            "win": round(sum(1 for x in tr if x["ret"] > 0) / n, 3), "worst": round(min(x["ret"] for x in tr), 4),
+            "best": round(max(x["ret"] for x in tr), 4)}
+
+
+def run(data=None, fund=None, out_path=None):
+    now = int(time.time()) // 3600 * 3600
+    if data is None:
+        data = {c: history(c, T0, now) for c in sn.COINS}
+        fund = {c: funding(c, T0) for c in sn.COINS}
+    each = []
+    for c in sn.COINS:
+        print(f"  {c}: {len(data[c])} hours, {len(fund.get(c, {}))} funding hours")
+        for x in signals(data[c], fund.get(c, {})):
+            each.append(dict(x, coin=c))
+    each.sort(key=lambda x: (x["t"], -x["move"]))
+    yr = lambda x: time.gmtime(x["t"]).tm_year
+    res = {"generated": int(time.time()), "from": data["BTC"][WARM][0], "to": data["BTC"][-1][0], "split": SPLIT,
+           "rule": {"move": sn.MOVE_ATR, "vol": sn.VOL_X, "hold_h": sn.HOLD_H, "stop": sn.STOP_ATR, "lev": sn.LEV, "cost_side": sn.COST},
+           "each": dict(stats(each), train=stats([x for x in each if x["t"] < SPLIT]), test=stats([x for x in each if x["t"] >= SPLIT]),
+                        years={str(y): stats([x for x in each if yr(x) == y]) for y in sorted({yr(x) for x in each})},
+                        coins={c: stats([x for x in each if x["coin"] == c]) for c in sn.COINS})}
+    eq, peak, dd, free, taken, curve = sn.START, sn.START, 0.0, 0, [], [[res["from"], sn.START]]
+    for x in each:                                      # the live account: one trade at a time, strongest first
+        if x["t"] < free:
+            continue
+        free = x["t_out"]
+        pnl = eq * sn.LEV * x["ret"]
+        eq = max(0.0, eq + pnl)
+        peak = max(peak, eq)
+        dd = max(dd, 1 - eq / peak)
+        taken.append(dict(x, pnl=round(pnl, 2), equity=round(eq, 2)))
+        curve.append([x["t_out"], round(eq, 2)])
+    years = {}
+    for x in taken:
+        y = years.setdefault(str(yr(x)), {"n": 0, "pnl": 0.0, "end": 0})
+        y["n"] += 1
+        y["pnl"] = round(y["pnl"] + x["pnl"], 2)
+        y["end"] = x["equity"]
+    res["account"] = dict(stats(taken), start=sn.START, final=round(eq, 2), max_dd=round(dd, 4), years=years, curve=curve,
+                          worst_usd=min((x["pnl"] for x in taken), default=0), stops=sum(1 for x in taken if x["why"] == "stop"))
+    res["trades"] = [[x["t"], x["coin"], round(x["entry"], 4), round(x["exit"], 4), round(x["ret"], 5), x["why"], x["move"], x["vol"],
+                      x["pnl"], x["equity"]] for x in taken]
+    out_path = out_path or os.path.join(mz.DATA_DIR, "sniper_bt.json")
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(res, f, separators=(",", ":"))
+    print(f"each: {res['each']['n']} trades avg {res['each'].get('avg')} t {res['each'].get('t')} | "
+          f"account: {len(taken)} trades ${sn.START:,.0f} -> ${eq:,.0f} max drawdown {dd * 100:.0f}%")
+    return res
+
+
+if __name__ == "__main__":
+    run()

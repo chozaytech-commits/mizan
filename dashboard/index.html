@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="10">
+<meta name="build" content="11">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -324,6 +324,21 @@ footer{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
       <h2 style="margin-top:14px"><span data-i18n="wh_moves"></span></h2>
       <div id="whMoves"></div>
       <div class="sub" style="margin-top:10px" id="whNote"></div>
+    </div>
+  </div>
+
+  <div class="grid" id="snWrap" style="display:none">
+    <div class="card">
+      <h2><span data-i18n="sn_title"></span> <span class="tag" data-i18n="sn_tag"></span></h2>
+      <div class="sub" data-i18n="sn_sub"></div>
+      <div class="obt" id="snTiles"></div>
+      <h2 style="margin-top:16px"><span data-i18n="sn_radar"></span></h2>
+      <div class="sub" data-i18n="sn_radar_sub"></div>
+      <div class="obt" id="snRadar"></div>
+      <h2 style="margin-top:16px"><span data-i18n="sn_trades"></span></h2>
+      <div id="snTrades"></div>
+      <h2 style="margin-top:16px"><span data-i18n="sn_why"></span></h2>
+      <div class="sub" id="snWhy" style="line-height:1.7"></div>
     </div>
   </div>
 
@@ -978,6 +993,14 @@ Object.assign(I18N.en, {
   bg_out:a=>`At this pace the credit runs out around ${a}, before it renews.`, bg_note:"Counted by the bot from every AI call.",
   ob_title:"Where other people's orders are waiting", ob_sub:"Limit orders resting in the order book right now: buy orders below the price, sell orders above it. Recorded for study only; the strategies do not use it.",
   ob_near:"Within 2% of the price (buy / sell)", ob_buyside:"on the buy side", ob_bwall:"Biggest buy wall", ob_swall:"Biggest sell wall", ob_oi:"Open leveraged positions", ob_perp2:"futures orders within 2%",
+  sn_title:"The sniper", sn_tag:"separate $10,000 · 5x leverage", sn_sub:"A fourth paper account that waits, hits once and leaves. It trades only the one short-term setup that survived a test on four years of real hourly prices.",
+  sn_eq:"Account", sn_pos:"Position now", sn_wait:"Waiting", sn_wait2:"No shot until the trigger below fires.", sn_in:"in", sn_stop:"stop", sn_left:m=>`${m} min left`, sn_done:"Trades so far", sn_won:"won", sn_lost:"lost", sn_expect:n=>`About ${n} a year expected: weeks can pass without one.`,
+  sn_radar:"How close is the trigger?", sn_radar_sub:"Last hourly candle of each coin. Both bars must fill, and the move must be upward.", sn_move:"Move vs normal", sn_vol:"Volume vs normal",
+  sn_trades:"Its trades", sn_none:"No trade yet.", sn_x_stop:"stopped out", sn_x_time:"sold after 4h", sn_why:"The rule and the evidence",
+  sn_rule:a=>`<b>Rule:</b> when an hourly candle closes up by at least ${a.move} times the normal hourly move on at least ${a.vol} times normal volume, buy with ${a.lev}x leverage, sell after ${a.hold_h} hours, stop ${a.stop} normal moves below the entry.`,
+  sn_res:a=>`<b>Test (BTC, ETH, SOL, hourly, Jan 2023 to Dec 2026):</b> ${a.n} trades, average ${a.avg} per trade after costs and before leverage (t = ${a.t}, ${a.win}% winners). On the data used to choose the settings ${a.tr}; on later data it had never seen ${a.te}. By year: ${a.y}. Worst trade ${a.worst}; with 5x the account fell ${a.dd}% from its peak at one point.`,
+  sn_fail:"<b>Tested and rejected:</b> five or six trend signals agreeing at once (no edge at 1 to 8 hours), 48-hour breakouts, buying dips in an uptrend, betting against extreme funding, and selling after a crash (the mirror trade lost).",
+  sn_warn:"<b>Be careful:</b> the edge is small, 2026 was the weakest year, and in recent data entering an hour late turned the profit into a loss. Whales, order book and the AI desk are written next to each trade but do not decide anything yet, because they have no history to test.",
   ob_live:"Live, refreshes every 30 seconds while you look at it.",
   wo_title:"Their waiting orders", wo_sub:a=>`Orders these accounts have placed but not yet filled, within 10% of the price. ${a.n} accounts read ${a.ago}; ${a.mm} market makers (hundreds of orders on both sides) are left out.`,
   wo_buy:"buy orders", wo_sell:"sell orders", wo_buy1:"buy", wo_sell1:"sell", wo_at:"at", wo_all:"whole position", wo_stop:"stop-loss", wo_tp:"take-profit", wo_close:"closes a position", wo_nostop:"None of these accounts has a visible stop-loss right now.",
@@ -1023,6 +1046,14 @@ Object.assign(I18N.ar, {
   bg_out:a=>`بهذا المعدل ينتهي الرصيد حوالي ${a} قبل التجديد.`, bg_note:"يحسبه البوت من كل اتصال بالذكاء الاصطناعي.",
   ob_title:"أين تنتظر أوامر الناس", ob_sub:"الأوامر المعلّقة في دفتر الأوامر الآن: أوامر الشراء تحت السعر وأوامر البيع فوقه. تُسجَّل للدراسة فقط، والاستراتيجيات لا تستخدمها.",
   ob_near:"ضمن 2% من السعر (شراء / بيع)", ob_buyside:"في جهة الشراء", ob_bwall:"أكبر جدار شراء", ob_swall:"أكبر جدار بيع", ob_oi:"المراكز المفتوحة بالرافعة", ob_perp2:"أوامر العقود ضمن 2%",
+  sn_title:"القنّاص", sn_tag:"10,000$ مستقلة · رافعة 5x", sn_sub:"حساب وهمي رابع ينتظر، يضرب مرة ويطلع. يتداول فقط النمط القصير الوحيد الذي صمد في اختبار على أربع سنوات من الأسعار الحقيقية بالساعة.",
+  sn_eq:"الحساب", sn_pos:"المركز الآن", sn_wait:"ينتظر", sn_wait2:"لا ضربة حتى يكتمل الشرط بالأسفل.", sn_in:"دخول", sn_stop:"وقف", sn_left:m=>`باقي ${m} دقيقة`, sn_done:"الصفقات حتى الآن", sn_won:"ربح", sn_lost:"خسارة", sn_expect:n=>`المتوقع نحو ${n} صفقة في السنة: قد تمر أسابيع بدون صفقة.`,
+  sn_radar:"كم باقي على الضربة؟", sn_radar_sub:"آخر شمعة ساعة لكل عملة. لازم يمتلئ الشريطان معاً، والحركة تكون صعوداً.", sn_move:"الحركة مقابل المعتاد", sn_vol:"الحجم مقابل المعتاد",
+  sn_trades:"صفقاته", sn_none:"لا توجد صفقات بعد.", sn_x_stop:"وقف خسارة", sn_x_time:"بيع بعد 4 ساعات", sn_why:"القاعدة والدليل",
+  sn_rule:a=>`<b>القاعدة:</b> إذا أغلقت شمعة الساعة صاعدة بما لا يقل عن ${a.move} أضعاف الحركة المعتادة للساعة وبحجم تداول لا يقل عن ${a.vol} أضعاف المعتاد، يشتري برافعة ${a.lev}x، يبيع بعد ${a.hold_h} ساعات، والوقف ${a.stop} حركات معتادة تحت سعر الدخول.`,
+  sn_res:a=>`<b>الاختبار (BTC و ETH و SOL بالساعة، يناير 2023 إلى ديسمبر 2026):</b> ${a.n} صفقة، بمتوسط ${a.avg} للصفقة بعد التكاليف وقبل الرافعة (t = ${a.t}، ${a.win}% رابحة). على البيانات التي اختيرت منها الإعدادات ${a.tr}؛ وعلى بيانات لاحقة لم يرها ${a.te}. حسب السنة: ${a.y}. أسوأ صفقة ${a.worst}؛ ومع رافعة 5x نزل الحساب ${a.dd}% من قمته في إحدى الفترات.`,
+  sn_fail:"<b>اختُبر ورُفض:</b> اتفاق خمس أو ست إشارات ترند في نفس الوقت (لا أفضلية على مدى 1 إلى 8 ساعات)، اختراق قمة 48 ساعة، شراء الهبوط في ترند صاعد، المراهنة عكس التمويل المتطرف، والبيع بعد الانهيار (الصفقة المعاكسة خسرت).",
+  sn_warn:"<b>انتبه:</b> الأفضلية صغيرة، و2026 كانت أضعف سنة، وفي البيانات الأخيرة الدخول المتأخر ساعة قلب الربح إلى خسارة. الحيتان ودفتر الأوامر وفريق الذكاء تُسجَّل بجانب كل صفقة لكنها لا تقرر شيئاً بعد، لأنه لا يوجد لها تاريخ يُختبر.",
   ob_live:"مباشر، يتحدّث كل 30 ثانية ما دمت تشاهده.",
   wo_title:"أوامرهم المعلّقة", wo_sub:a=>`أوامر وضعتها هذه الحسابات ولم تُنفَّذ بعد، ضمن 10% من السعر. قُرئ ${a.n} حساب ${a.ago}، واستُبعد ${a.mm} صانع سوق (مئات الأوامر في الجهتين).`,
   wo_buy:"أمر شراء", wo_sell:"أمر بيع", wo_buy1:"شراء", wo_sell1:"بيع", wo_at:"عند", wo_all:"كامل المركز", wo_stop:"وقف خسارة", wo_tp:"جني ربح", wo_close:"يغلق مركزاً", wo_nostop:"لا يوجد وقف خسارة ظاهر لهذه الحسابات حالياً.",
@@ -1261,6 +1292,31 @@ function renderStats(){
     + `<div>${t("st_t3")}<b class="num">${PORT.map(p => `<span class="${cls(st.ai_effect[p])}">${signed(st.ai_effect[p])}</span>`).join(" · ")}</b>${PORT.map(p => t("p_"+p)).join(" · ")}</div>`
     + `<div>${t("st_t4")}<b style="font-size:13px">${kel.length ? kel.join("<br>") : t("st_k_wait", Math.max(0, Math.ceil(20-days)))}</b>${t("st_t4b")}</div>`;
 }
+let SN = null;
+async function loadSniper(){
+  const paths = ["data/sniper.json"], h = location.hostname;
+  if (h.endsWith(".github.io")) paths.push(`https://raw.githubusercontent.com/${h.split(".")[0]}/${location.pathname.split("/")[1]}/main/data/sniper.json`);
+  for (const p of paths){ try { const r = await fetch(p+"?t="+Date.now(), {cache:"no-store"}); if (r.ok) { SN = await r.json(); break; } } catch(e) {} }
+  renderSniper();
+}
+function renderSniper(){
+  $("snWrap").style.display = SN ? "" : "none"; if (!SN) return;
+  const ru = SN.rule, re = SN.research, pos = SN.pos, pnl = SN.equity - SN.start, now = Date.now()/1000;
+  const live = pos && S && S.prices && S.prices[pos.coin] ? pos.size*(S.prices[pos.coin]/pos.entry-1) : null;
+  const tile = (k, v, extra) => `<div>${k}<b class="num">${v}</b>${extra||""}</div>`;
+  const wins = SN.trades.filter(x => x.pnl > 0).length;
+  $("snTiles").innerHTML = tile(t("sn_eq"), "$"+Math.round(SN.equity).toLocaleString("en-US"), `<span class="num ${cls(pnl)}">${signed(pnl)} · ${pct(pnl/SN.start)}</span>`)
+    + tile(t("sn_pos"), pos ? `${esc(pos.coin)} · ${compact(pos.size)}` : t("sn_wait"), pos ? `<span class="num">${t("sn_in")} ${pxFmt(pos.entry)} · ${t("sn_stop")} ${pxFmt(pos.stop)}</span><div class="num ${live==null?"":cls(live)}">${live==null?"":signed(live)+" · "}${t("sn_left", Math.max(0, Math.round((pos.exit_t-now)/60)))}</div>` : `<span>${t("sn_wait2")}</span>`)
+    + tile(t("sn_done"), SN.trades.length, SN.trades.length ? `<span class="num">${wins} ${t("sn_won")} · ${SN.trades.length-wins} ${t("sn_lost")}</span>` : `<span>${t("sn_expect", re.per_year)}</span>`);
+  const bar = (v, need) => `<div class="split2"><i style="width:${Math.max(2, Math.min(100, v/need*100))}%;background:${v>=need?"var(--up)":"var(--gold)"}"></i><i style="flex:1;background:#0c1118"></i></div>`;
+  $("snRadar").innerHTML = Object.entries(SN.radar||{}).map(([c, r]) => `<div>${esc(c)} · ${ago(r.t+3600)}
+      <div style="margin-top:6px">${t("sn_move")} <b class="num" style="display:inline;font-size:13px">${r.move.toFixed(1)}x</b> / ${ru.move}x</div>${bar(Math.max(0, r.move), ru.move)}
+      <div style="margin-top:6px">${t("sn_vol")} <b class="num" style="display:inline;font-size:13px">${r.vol.toFixed(1)}x</b> / ${ru.vol}x</div>${bar(r.vol, ru.vol)}</div>`).join("");
+  $("snTrades").innerHTML = SN.trades.slice().reverse().slice(0,12).map(x => `<div class="wmv"><span><b class="${cls(x.pnl)}">${x.pnl>0?"▲":"▼"}</b> ${esc(x.coin)} <span class="num">${pxFmt(x.entry)} → ${pxFmt(x.exit)}</span> <span class="vchip flat">${t(x.why==="stop"?"sn_x_stop":"sn_x_time")}</span><span class="num ${cls(x.pnl)}">${signed(x.pnl)}</span></span><span class="sub">${ago(x.t_out)}</span></div>`).join("") || `<div class="sub" style="padding:8px 0">${t("sn_none")}</div>`;
+  const p1 = v => (v>=0?"+":"")+(v*100).toFixed(2)+"%";
+  $("snWhy").innerHTML = t("sn_rule", ru) + "<br>" + t("sn_res", {n:re.trades, avg:p1(re.avg), t:re.t, win:Math.round(re.win*100), tr:p1(re.train.avg), te:p1(re.test.avg), worst:p1(re.worst), dd:Math.round(re.lev5_maxdd*100), y:Object.entries(re.years).map(([y,v]) => y+" "+p1(v)).join(" · ")})
+    + "<br>" + t("sn_fail") + "<br>" + t("sn_warn");
+}
 let BT = null;
 async function loadBacktest(){
   const paths = ["data/backtest.json"], h = location.hostname;
@@ -1352,6 +1408,7 @@ async function checkBuild(){
 setInterval(checkBuild, 240000);
 bindChart();
 loadBacktest();
+loadSniper(); setInterval(loadSniper, 120000);
 loadState();
 setInterval(loadState, 60000);
 setInterval(() => { if (S) { renderLive(); drawDaily(); if (RAW) { renderCards(); drawCmp(); } } }, 5000);

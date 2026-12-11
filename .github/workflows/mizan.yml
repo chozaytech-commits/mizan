@@ -31,7 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Always start from the newest saved data, even when this run was queued by an older push.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       # No API key is stored anywhere: the bot swaps this run's GitHub identity
       # for a 10-minute Claude token (workload identity federation).
@@ -50,7 +53,7 @@ jobs:
           git config user.email "mizan-bot@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "state: $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push || (git pull --rebase && git push)
+          git push || (git pull --rebase && git push) || (git rebase --abort; git pull --no-rebase -X ours --no-edit && git push)
 
       - name: Build dashboard site
         run: |

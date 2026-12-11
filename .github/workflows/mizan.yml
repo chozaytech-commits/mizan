@@ -40,6 +40,10 @@ jobs:
           WATCH_REASON: ${{ inputs.reason }}
         run: python3 bot/team.py
 
+      # The sniper is a separate paper account with its own file; if it fails the main bot is unaffected.
+      - name: Run the sniper
+        run: python3 bot/sniper.py || echo "sniper failed"
+
       - name: Save state
         run: |
           git config user.name "mizan-bot"

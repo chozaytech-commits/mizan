@@ -4,7 +4,7 @@
 Instead of sleeping, it re-reads prices every 20 seconds and the biggest watched
 accounts every 60 seconds. If something large happens it stops early and gives a
 one-line reason, so the next run (and a desk meeting) starts right away.
-It only reads public data and never writes to the repository.
+Every 10 seconds it also runs the sniper (its own account and its own file).
 """
 import json
 import os
@@ -38,7 +38,7 @@ def check_whales(prev, got, now):
     return "; ".join(fl.describe(e) for e in ev[:3]) if ev else None
 
 
-def main(state_path="data/state.json", sleep=time.sleep, clock=time.time):
+def main(state_path="data/state.json", sleep=time.sleep, clock=time.time, sniper=True):
     t0 = clock()
     try:
         with open(state_path, encoding="utf-8") as f:
@@ -54,9 +54,20 @@ def main(state_path="data/state.json", sleep=time.sleep, clock=time.time):
     except Exception as e:
         print("watcher: no state to compare with:", str(e)[:120])
         base, prev, watch = {}, {}, []
-    reason, n = None, 0
+    reason, n, k, loop = None, 0, 0, None
+    if sniper:
+        try:
+            import sniper as sn
+            loop = sn.Loop(int(clock()))
+        except Exception as e:
+            print("watcher: sniper not started:", str(e)[:120])
     while clock() - t0 < MAX_SECONDS:
-        sleep(20)
+        sleep(10)
+        k += 1
+        if loop:
+            loop.tick(int(clock()))
+        if k % 2:
+            continue
         n += 1
         quiet = clock() - t0 < QUIET_SECONDS
         try:
@@ -68,6 +79,11 @@ def main(state_path="data/state.json", sleep=time.sleep, clock=time.time):
                 break
         except Exception as e:
             print("watcher: skipped a check:", str(e)[:100])
+    if loop:
+        try:
+            loop.close(int(clock()))
+        except Exception as e:
+            print("watcher: sniper close:", str(e)[:120])
     print(f"watcher: {n} checks in {int(clock() - t0)}s ->", reason or "nothing unusual")
     out = os.environ.get("GITHUB_OUTPUT")
     if out and reason:

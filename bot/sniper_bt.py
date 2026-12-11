@@ -144,6 +144,16 @@ def run(data=None, fund=None, out_path=None):
         y["end"] = x["equity"]
     res["account"] = dict(stats(taken), start=sn.START, final=round(eq, 2), max_dd=round(dd, 4), years=years, curve=curve,
                           worst_usd=min((x["pnl"] for x in taken), default=0), stops=sum(1 for x in taken if x["why"] == "stop"))
+    res["levs"] = {}                                    # the same trades at other leverage, to show what more risk buys
+    for lev in (1, 3, 5, 10, 20):
+        e2, pk, d2, worst = sn.START, sn.START, 0.0, 0.0
+        for x in taken:
+            r = max(-1.0, lev * x["ret"])
+            worst = min(worst, r)
+            e2 *= 1 + r
+            pk = max(pk, e2)
+            d2 = max(d2, 1 - e2 / pk)
+        res["levs"][str(lev)] = {"final": round(e2, 2), "max_dd": round(d2, 4), "worst": round(worst, 4)}
     res["trades"] = [[x["t"], x["coin"], round(x["entry"], 4), round(x["exit"], 4), round(x["ret"], 5), x["why"], x["move"], x["vol"],
                       x["pnl"], x["equity"]] for x in taken]
     out_path = out_path or os.path.join(mz.DATA_DIR, "sniper_bt.json")

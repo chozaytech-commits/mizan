@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="14">
+<meta name="build" content="15">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -221,6 +221,12 @@ body:not(.sn) #snPage{display:none}
       <div class="obt" id="sbTiles"></div>
       <div id="sbCurve" style="margin-top:10px"></div>
       <div class="whx"><table class="wh" id="sbYears"></table></div>
+      <h2 style="margin-top:16px"><span data-i18n="sl_title"></span></h2>
+      <div class="sub" data-i18n="sl_sub"></div>
+      <div class="whx"><table class="wh" id="sbLevs"></table></div>
+      <h2 style="margin-top:16px"><span data-i18n="ss_title"></span></h2>
+      <div class="sub" data-i18n="ss_sub"></div>
+      <div class="whx"><table class="wh" id="sbShorts"></table></div>
       <h2 style="margin-top:16px"><span data-i18n="sb_list"></span></h2>
       <div class="whx" style="max-height:420px;overflow:auto"><table class="wh" id="sbTrades"></table></div>
       <div class="sub" style="margin-top:8px" id="sbNote"></div>
@@ -1013,6 +1019,9 @@ Object.assign(I18N.en, {
   sb_edge:"Average per trade, no leverage", sb_tr:"trades", sb_win:"winners", sb_split:"On data it had never seen", sb_split2:a=>`vs ${a.tr} on the data used to choose the settings (${a.n1} / ${a.n2} trades)`,
   sb_log:"account value (log scale) · dashed = starting $10,000", sb_y:"Year / coin", sb_ypnl:"Profit / loss", sb_yend:"Account at year end", sb_yavg:"Avg per trade", sb_d:"Date", sb_c:"Coin", sb_px:"In → out", sb_r:"Result", sb_pnl:"Profit / loss", sb_eq:"Account",
   sb_note:"Fills at the next hour's opening price, 0.065% cost each side plus real funding; inside a candle the stop is assumed hit first. The account view takes one trade at a time, so it has fewer trades than the per-trade average, which counts every signal on every coin. A test is not a promise: the live account above is the real exam.",
+  sl_title:"What if the leverage were different?", sl_sub:"The same test trades at other leverage. More leverage made more money up to a point, then the falls took it back: 20x ended below 10x after falling 87% on the way. These figures assume every stop fills at its price; at 20x a real exchange would often liquidate the position before the stop.", sl_lev:"Leverage", sl_final:"$10,000 became", sl_worst:"Worst single trade",
+  ss_title:"Betting on a fall (short): tested and rejected", ss_sub:"Each idea was run on the same four years with the same costs, 4-hour hold. A short had to make money on both the data used for choosing and the later unseen data. None did, so the sniper only buys. Research run on 11 Dec 2026.", ss_idea:"Short idea", ss_tr:"Avg per trade, 2023 to mid-2025", ss_te:"Avg per trade, after", ss_no:"rejected", ss_v:"Verdict",
+  ss_1:"Sell after a crash candle (4x move, 3x volume) in a downtrend", ss_2:"Sell when a bounce fails in a downtrend", ss_3:"Sell a break below the 48-hour low on 2x volume in a downtrend", ss_4:"Sell after a crash candle when the trend is not down", ss_5:"The opposite: buy the crash for a 4-hour bounce (also fails)",
   sn_title:"The sniper", sn_tag:"separate $10,000 · 5x leverage · checks every 10s", sn_sub:"A fourth paper account that waits, hits once and leaves. It trades only the one short-term setup that survived a test on four years of real hourly prices.",
   sn_eq:"Account", sn_pos:"Position now", sn_wait:"Waiting", sn_wait2:"No shot until the trigger below fires.", sn_in:"in", sn_stop:"stop", sn_left:m=>`${m} min left`, sn_done:"Trades so far", sn_won:"won", sn_lost:"lost", sn_expect:n=>`About ${n} a year expected: weeks can pass without one.`,
   sn_radar:"How close is the trigger?", sn_radar_sub:"Last hourly candle of each coin. Both bars must fill, and the move must be upward.", sn_move:"Move vs normal", sn_vol:"Volume vs normal",
@@ -1073,6 +1082,9 @@ Object.assign(I18N.ar, {
   sb_edge:"متوسط الصفقة بدون رافعة", sb_tr:"صفقة", sb_win:"رابحة", sb_split:"على بيانات لم يرها", sb_split2:a=>`مقابل ${a.tr} على البيانات التي اختيرت منها الإعدادات (${a.n1} / ${a.n2} صفقة)`,
   sb_log:"قيمة الحساب (مقياس لوغاريتمي) · المنقّط = البداية 10,000$", sb_y:"السنة / العملة", sb_ypnl:"الربح / الخسارة", sb_yend:"الحساب آخر السنة", sb_yavg:"متوسط الصفقة", sb_d:"التاريخ", sb_c:"العملة", sb_px:"دخول → خروج", sb_r:"النتيجة", sb_pnl:"الربح / الخسارة", sb_eq:"الحساب",
   sb_note:"التنفيذ بسعر افتتاح الساعة التالية، بتكلفة 0.065% لكل جهة مع التمويل الحقيقي؛ وداخل الشمعة نفترض أن الوقف يُضرب أولاً. عرض الحساب يأخذ صفقة واحدة في كل مرة، فعدد صفقاته أقل من «متوسط الصفقة» الذي يحسب كل إشارة على كل عملة. الاختبار ليس وعداً: الحساب الحي بالأعلى هو الامتحان الحقيقي.",
+  sl_title:"ماذا لو كانت الرافعة مختلفة؟", sl_sub:"نفس صفقات الاختبار برافعات أخرى. الرافعة الأعلى زادت الربح إلى حد معيّن ثم أكلته الهبوطات: 20x انتهت أقل من 10x بعد أن نزلت 87% في الطريق. هذه الأرقام تفترض أن كل وقف خسارة يُنفَّذ بسعره؛ ومع 20x المنصة الحقيقية غالباً تصفّي المركز قبل الوقف.", sl_lev:"الرافعة", sl_final:"الـ10,000$ صارت", sl_worst:"أسوأ صفقة واحدة",
+  ss_title:"المراهنة على النزول (شورت): اختُبرت ورُفضت", ss_sub:"كل فكرة شُغّلت على نفس الأربع سنوات وبنفس التكاليف، مدة 4 ساعات. الشرط أن تربح في بيانات الاختيار وفي البيانات اللاحقة معاً. لم تنجح أي واحدة، لذلك القنّاص يشتري فقط. أُجري البحث في 11 ديسمبر 2026.", ss_idea:"فكرة الشورت", ss_tr:"متوسط الصفقة، 2023 إلى منتصف 2025", ss_te:"متوسط الصفقة، بعدها", ss_no:"مرفوضة", ss_v:"الحكم",
+  ss_1:"بيع بعد شمعة انهيار (حركة 4x وحجم 3x) في ترند نازل", ss_2:"بيع عند فشل الارتداد في ترند نازل", ss_3:"بيع كسر قاع 48 ساعة بحجم 2x في ترند نازل", ss_4:"بيع بعد شمعة انهيار والترند ليس نازلاً", ss_5:"العكس: شراء الانهيار لارتداد 4 ساعات (فشل أيضاً)",
   sn_title:"القنّاص", sn_tag:"10,000$ مستقلة · رافعة 5x · يفحص كل 10 ثوانٍ", sn_sub:"حساب وهمي رابع ينتظر، يضرب مرة ويطلع. يتداول فقط النمط القصير الوحيد الذي صمد في اختبار على أربع سنوات من الأسعار الحقيقية بالساعة.",
   sn_eq:"الحساب", sn_pos:"المركز الآن", sn_wait:"ينتظر", sn_wait2:"لا ضربة حتى يكتمل الشرط بالأسفل.", sn_in:"دخول", sn_stop:"وقف", sn_left:m=>`باقي ${m} دقيقة`, sn_done:"الصفقات حتى الآن", sn_won:"ربح", sn_lost:"خسارة", sn_expect:n=>`المتوقع نحو ${n} صفقة في السنة: قد تمر أسابيع بدون صفقة.`,
   sn_radar:"كم باقي على الضربة؟", sn_radar_sub:"آخر شمعة ساعة لكل عملة. لازم يمتلئ الشريطان معاً، والحركة تكون صعوداً.", sn_move:"الحركة مقابل المعتاد", sn_vol:"الحجم مقابل المعتاد",
@@ -1373,6 +1385,11 @@ function renderSniperBt(){
   $("sbTrades").innerHTML = `<tr><th>${t("sb_d")}</th><th>${t("sb_c")}</th><th>${t("sb_px")}</th><th>${t("sb_r")}</th><th>${t("sb_pnl")}</th><th>${t("sb_eq")}</th></tr>`
     + SB.trades.slice().reverse().map(x => `<tr><td class="num">${new Date(x[0]*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"})}</td><td>${esc(x[1])}${x[5]==="stop"?` <span class="vchip flat">${t("sn_x_stop")}</span>`:""}</td><td class="num">${pxFmt(x[2])} → ${pxFmt(x[3])}</td><td class="num ${cls(x[4])}">${p2(x[4])}</td><td class="num ${cls(x[8])}">${signed(x[8])}</td><td class="num">${usd(x[9])}</td></tr>`).join("");
   $("sbNote").textContent = t("sb_note");
+  $("sbLevs").innerHTML = !SB.levs ? "" : `<tr><th>${t("sl_lev")}</th><th>${t("sl_final")}</th><th>${t("sb_dd")}</th><th>${t("sl_worst")}</th></tr>`
+    + Object.entries(SB.levs).map(([l, r]) => `<tr><td class="num">${l}x${+l===SB.rule.lev?" ◀":""}</td><td class="num ${cls(r.final-a.start)}">${usd(r.final)}</td><td class="num down">−${Math.round(r.max_dd*100)}%</td><td class="num down">${Math.round(r.worst*100)}%</td></tr>`).join("");
+  const SH = [["ss_1",-0.0057,-0.0005,46,35],["ss_2",-0.0037,-0.0015,258,209],["ss_3",-0.0014,-0.0006,436,323],["ss_4",-0.0069,0.0048,25,12],["ss_5",-0.0022,0.0002,46,35]];
+  $("sbShorts").innerHTML = `<tr><th>${t("ss_idea")}</th><th>${t("ss_tr")}</th><th>${t("ss_te")}</th><th>${t("sb_tr")}</th><th>${t("ss_v")}</th></tr>`
+    + SH.map(r => `<tr><td>${t(r[0])}</td><td class="num ${cls(r[1])}">${p2(r[1])}</td><td class="num ${cls(r[2])}">${p2(r[2])}</td><td class="num">${r[3]} / ${r[4]}</td><td><span class="vchip down">${t("ss_no")}</span></td></tr>`).join("");
 }
 let BT = null;
 async function loadBacktest(){

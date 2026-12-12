@@ -9,7 +9,7 @@ Two views of the same rule are saved to data/sniper_bt.json:
 Fills are at the next hour's opening price, costs are 0.065% each side plus funding (real
 rates from May 2023, the usual 0.01% per 8 hours before that), and inside a candle the stop
 is assumed to be hit first. The rule was chosen on 2020-2023; 2024 onward is data it had
-never seen. Runs on GitHub only when asked; the live sniper never reads this file.
+never seen. Runs on GitHub when this file changes; the live sniper never reads this file.
 """
 import json
 import os

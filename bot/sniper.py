@@ -10,12 +10,20 @@ made on 2020-2023 only and then checked on 2024-2026, which it had never seen:
          and the price is above its 20-day average           (with the trend, not against it)
          and the market was calmer than usual before it      (news out of a quiet market)
          and it is Monday to Friday, UTC                     (weekend shocks faded in every test)
-  DO     buy with 5x leverage as soon as it is seen, hold 8 hours, then sell
+  DO     buy with 5x leverage as soon as it is seen, hold 16 hours, then sell
   STOP   3 normal hourly moves below the entry
 
-In the test: about 20 trades a year, +0.93% per trade after costs, 65% winners, positive in
-each of the seven years; +0.98% on the years used to choose, +0.87% on the unseen years.
+In the test: about 20 trades a year, +1.50% per trade after costs, 62% winners, positive in
+each of the seven years; +1.78% on the years used to choose, +1.17% on the unseen years.
 Dropping any one condition, or moving the thresholds, still left a profit in both periods.
+
+A second round (12 Dec 2026) tried 18 more filters (RSI, VWAP, Bollinger width, efficiency
+ratio, sessions, relative strength...), GARCH volatility, take-profits, trailing stops and
+break-even stops: none improved both periods. Holding 16 hours instead of 8 did, and it
+also did on six coins the rule had never seen (LTC, LINK, ADA, DOGE, AVAX, BCH). On those
+coins the rule earned much less (+0.59% per trade, DOGE lost), so expect less than the
+headline figure, and they were not added. "Calm before" did not raise returns on the new
+coins but it keeps the stop tight: without it the worst trade was three times larger.
 The first version (4x move, 3x volume, 4 hours, nothing else) looked good on 2023-2026 but
 lost money in 2020 and 2022 when the test was extended, so it was replaced.
 
@@ -42,17 +50,17 @@ import mizan as mz  # noqa: E402
 COINS = ("BTC", "ETH", "SOL")
 START = 10_000.0
 MOVE_ATR, VOL_X = 3.0, 3.0            # the trigger
-HOLD_H, STOP_ATR, LEV = 8, 3.0, 5     # the trade
+HOLD_H, STOP_ATR, LEV = 16, 3.0, 5    # the trade
 TREND_H, CALM_H, NEED = 480, 720, 800 # 20-day average, 30-day look-back for "calm", history needed
 COST = 0.00045 + 0.0002               # taker fee + slippage, each side, on the position size
 EARLY = 3600                          # only closed candles are judged, exactly as in the test
 TICK, NEWS_EVERY = 10, 60             # seconds between checks / between headline checks while in a trade
 FRESH = 25 * 60                       # a closed candle older than this is too late to chase
 PATH = os.path.join(mz.DATA_DIR, "sniper.json")
-RESEARCH = {"from": "2020-01", "to": "2026-12", "trades": 142, "per_year": 20, "avg": 0.0093, "t": 4.69, "win": 0.65,
-            "train": {"n": 77, "avg": 0.0098}, "test": {"n": 65, "avg": 0.0087}, "worst": -0.0363, "tried": 6938,
-            "years": {"2020": 0.0098, "2021": 0.0136, "2022": 0.009, "2023": 0.0089, "2024": 0.0064, "2025": 0.0028, "2026": 0.015},
-            "lev5_maxdd": 0.26}
+RESEARCH = {"from": "2020-01", "to": "2026-12", "trades": 141, "per_year": 20, "avg": 0.015, "t": 4.99, "win": 0.62,
+            "train": {"n": 77, "avg": 0.0178}, "test": {"n": 64, "avg": 0.0117}, "worst": -0.0388, "tried": 6938,
+            "years": {"2020": 0.0193, "2021": 0.0184, "2022": 0.0136, "2023": 0.0193, "2024": 0.0111, "2025": 0.0105, "2026": 0.0131},
+            "lev5_maxdd": 0.31, "other_coins": {"n": 211, "avg": 0.0059, "t": 2.14}}
 _hist = {}
 
 

@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """The sniper: a separate $10,000 paper account that trades rarely, with leverage, and gets out fast.
 
-The rule was not invented, it was the only short-term setup that survived a test on real
-hourly prices of BTC, ETH and SOL from January 2023 to December 2026 (settings chosen on
-data up to June 2025, then checked on the later data they had never seen):
+The rule was not invented. 6,938 combinations of 14 conditions were tried on real hourly
+prices of BTC and ETH from January 2020 (SOL from mid-2021) to December 2026. The choice was
+made on 2020-2023 only and then checked on 2024-2026, which it had never seen:
 
-  WHEN   an hourly candle closes UP by at least 4 times the normal hourly move, on at
-         least 3 times the normal volume: a real shock with real money behind it
-  DO     buy with 5x leverage as soon as it is seen, hold 4 hours, then sell
-  STOP   3 normal hourly moves below the entry (about 3% on the coin, 15% of the account)
+  WHEN   an hourly candle closes UP by more than 3 times the normal hourly move
+         on more than 3 times the normal volume              (a shock with money behind it)
+         and the price is above its 20-day average           (with the trend, not against it)
+         and the market was calmer than usual before it      (news out of a quiet market)
+         and it is Monday to Friday, UTC                     (weekend shocks faded in every test)
+  DO     buy with 5x leverage as soon as it is seen, hold 8 hours, then sell
+  STOP   3 normal hourly moves below the entry
 
-In the test this happened about 22 times a year and made +0.61% per trade after costs
-(t = 2.7, 55% winners, positive in each year and each coin; +0.76% on the data used to
-choose the settings, +0.38% on the unseen data). What did NOT survive the same test:
-several trend signals agreeing at once, breakouts, buying dips, fading the funding rate,
-and the mirror trade (selling after a crash). The edge is small, recent results are
-weaker, and it shrinks if the entry is late. Treat it as an experiment.
+In the test: about 20 trades a year, +0.93% per trade after costs, 65% winners, positive in
+each of the seven years; +0.98% on the years used to choose, +0.87% on the unseen years.
+Dropping any one condition, or moving the thresholds, still left a profit in both periods.
+The first version (4x move, 3x volume, 4 hours, nothing else) looked good on 2023-2026 but
+lost money in 2020 and 2022 when the test was extended, so it was replaced.
 
 Whales, order book and the AI desk have no history to test against, so they do not
 decide anything here: they are written down next to each trade to be studied later.
@@ -39,49 +41,69 @@ import mizan as mz  # noqa: E402
 
 COINS = ("BTC", "ETH", "SOL")
 START = 10_000.0
-MOVE_ATR, VOL_X = 4.0, 3.0            # the trigger
-HOLD_H, STOP_ATR, LEV = 4, 3.0, 5     # the trade
+MOVE_ATR, VOL_X = 3.0, 3.0            # the trigger
+HOLD_H, STOP_ATR, LEV = 8, 3.0, 5     # the trade
+TREND_H, CALM_H, NEED = 480, 720, 800 # 20-day average, 30-day look-back for "calm", history needed
 COST = 0.00045 + 0.0002               # taker fee + slippage, each side, on the position size
 EARLY = 3600                          # only closed candles are judged, exactly as in the test
 TICK, NEWS_EVERY = 10, 60             # seconds between checks / between headline checks while in a trade
 FRESH = 25 * 60                       # a closed candle older than this is too late to chase
 PATH = os.path.join(mz.DATA_DIR, "sniper.json")
-RESEARCH = {"from": "2023-01", "to": "2026-12", "trades": 89, "per_year": 22, "avg": 0.0061, "t": 2.71, "win": 0.55,
-            "train": {"n": 55, "avg": 0.0076}, "test": {"n": 34, "avg": 0.0038}, "worst": -0.0355,
-            "years": {"2023": 0.0052, "2024": 0.0049, "2025": 0.0126, "2026": 0.0014},
-            "lev5_maxdd": 0.44, "late_1h_test": -0.0029,
-            "failed": ["confluence", "breakout", "dip", "funding", "short"]}
+RESEARCH = {"from": "2020-01", "to": "2026-12", "trades": 142, "per_year": 20, "avg": 0.0093, "t": 4.69, "win": 0.65,
+            "train": {"n": 77, "avg": 0.0098}, "test": {"n": 65, "avg": 0.0087}, "worst": -0.0363, "tried": 6938,
+            "years": {"2020": 0.0098, "2021": 0.0136, "2022": 0.009, "2023": 0.0089, "2024": 0.0064, "2025": 0.0028, "2026": 0.015},
+            "lev5_maxdd": 0.26}
+_hist = {}
+
+
+def _get(sym, t0=None, t1=None):
+    iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    q = f"&start={iso(t0)}&end={iso(t1)}" if t0 else ""
+    d = mz.fetch_json(f"https://api.exchange.coinbase.com/products/{sym}-USD/candles?granularity=3600{q}", tries=2)
+    return {int(r[0]): [int(r[0]), float(r[3]), float(r[2]), float(r[1]), float(r[4]), float(r[5])] for r in d}
 
 
 def candles(sym):
-    """Hourly candles, oldest first: [t, open, high, low, close, volume]. The last one is still forming."""
-    d = mz.fetch_json(f"https://api.exchange.coinbase.com/products/{sym}-USD/candles?granularity=3600", tries=2)
-    return sorted([[int(r[0]), float(r[3]), float(r[2]), float(r[1]), float(r[4]), float(r[5])] for r in d])
-
-
-def measure(rows, i):
-    """Normal hourly move (smoothed true range, as a fraction) and normal volume, known BEFORE candle i."""
-    a = 0.0
-    for j in range(1, i):
-        tr = max(rows[j][2] - rows[j][3], abs(rows[j][2] - rows[j - 1][4]), abs(rows[j][3] - rows[j - 1][4])) / rows[j - 1][4]
-        a = (a * (j - 1) + tr) / j if j < 25 else a + (tr - a) / 24
-    vol = sum(r[5] for r in rows[i - 48:i]) / 48
-    return a, vol
+    """Hourly candles, oldest first: [t, open, high, low, close, volume]. The last one is still forming.
+    The newest 300 are read every time; the older ones (for the 20-day average) once per session."""
+    new = _get(sym)
+    have = _hist.setdefault(sym, {})
+    if len(have) < NEED + 300:
+        end = min(new) if new else int(time.time())
+        for _ in range(4):
+            try:
+                have.update(_get(sym, end - 299 * 3600, end))
+            except Exception:
+                break
+            end -= 300 * 3600
+    have.update(new)
+    for k in sorted(have)[:-1600]:
+        del have[k]
+    return [have[k] for k in sorted(have)]
 
 
 def reading(rows, now):
-    """How strong is the newest usable candle? Returns None when there is not enough history."""
-    if len(rows) < 120:
+    """How strong is the newest closed candle, and are the other conditions met? None when history is too short."""
+    n = len(rows)
+    if n < NEED:
         return None
-    i = len(rows) - 1                                   # the forming candle
+    i = n - 1                                           # the forming candle
     if now - rows[i][0] < EARLY:                        # too young: look at the last closed one
         i -= 1
-    atr, vol = measure(rows, i)
-    if atr <= 0 or vol <= 0:
+    atr, a, ema, k = [0.0] * n, 0.0, rows[0][4], 2 / (TREND_H + 1)
+    for j in range(1, i + 1):
+        tr = max(rows[j][2] - rows[j][3], abs(rows[j][2] - rows[j - 1][4]), abs(rows[j][3] - rows[j - 1][4])) / rows[j - 1][4]
+        a = (a * (j - 1) + tr) / j if j < 25 else a + (tr - a) / 24
+        atr[j] = a
+        ema = rows[j][4] * k + ema * (1 - k)
+    vol = sum(r[5] for r in rows[i - 48:i]) / 48
+    if atr[i - 1] <= 0 or vol <= 0:
         return None
+    past = sorted(atr[j] for j in range(i - CALM_H, i, 12))
     c = rows[i]
-    return {"t": c[0], "move": (c[4] / rows[i - 1][4] - 1) / atr, "vol": c[5] / vol, "atr": atr, "px": rows[-1][4],
-            "age": now - (c[0] + 3600)}
+    return {"t": c[0], "move": (c[4] / rows[i - 1][4] - 1) / atr[i - 1], "vol": c[5] / vol, "atr": atr[i], "px": rows[-1][4],
+            "age": now - (c[0] + 3600), "up": c[4] > ema, "calm": atr[i - 1] < past[len(past) // 2],
+            "wd": time.gmtime(c[0]).tm_wday < 5}
 
 
 def funding_paid(coin, t0, t1):
@@ -177,8 +199,11 @@ def step(st, data, now, ctx=None, leave=None):
         r = reading(data[c], now)
         if not r:
             continue
-        radar[c] = {"move": round(r["move"], 2), "vol": round(r["vol"], 2), "t": r["t"], "px": r["px"]}
-        hit = r["move"] >= MOVE_ATR and r["vol"] >= VOL_X and r["age"] <= FRESH
+        radar[c] = {"move": round(r["move"], 2), "vol": round(r["vol"], 2), "t": r["t"], "px": r["px"],
+                    "up": r["up"], "calm": r["calm"], "wd": r["wd"]}
+        sig = r["move"] > MOVE_ATR and r["vol"] > VOL_X and r["up"] and r["calm"] and r["wd"]
+        radar[c]["sig"] = sig
+        hit = sig and r["age"] <= FRESH
         if hit and st.get("last", {}).get(c) != r["t"] and (best is None or r["move"] > best[1]["move"]):
             best = (c, r)
     st["radar"], st["t"] = radar, now
@@ -190,7 +215,7 @@ def step(st, data, now, ctx=None, leave=None):
                      "late_min": round(max(0, r["age"]) / 60), "ctx": context() if ctx is None else ctx}
         did.append(("enter", st["pos"]))
     for c, r in radar.items():                           # a signal is used or skipped once, never chased later
-        if r["move"] >= MOVE_ATR and r["vol"] >= VOL_X:
+        if r["sig"]:
             st.setdefault("last", {})[c] = r["t"]
     return did
 

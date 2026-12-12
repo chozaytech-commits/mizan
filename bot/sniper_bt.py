@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""History test of the sniper's rule on real hourly prices (BTC, ETH, SOL from January 2023).
+"""History test of the sniper's rule on real hourly prices (BTC and ETH from January 2020, SOL from mid-2021).
 
 Two views of the same rule are saved to data/sniper_bt.json:
   each     every signal on every coin taken on its own, no leverage: is there an edge at all?
   account  one $10,000 account exactly like the live sniper: one trade at a time (the strongest
            signal wins), 5x leverage, profits and losses compound
 
-Fills are at the next hour's opening price, costs are 0.065% each side plus real funding,
-and inside a candle the stop is assumed to be hit first. The settings were chosen on data
-up to June 2025; everything after that is data the rule had never seen. Runs on GitHub
-only when asked; the live sniper never reads this file.
+Fills are at the next hour's opening price, costs are 0.065% each side plus funding (real
+rates from May 2023, the usual 0.01% per 8 hours before that), and inside a candle the stop
+is assumed to be hit first. The rule was chosen on 2020-2023; 2024 onward is data it had
+never seen. Runs on GitHub only when asked; the live sniper never reads this file.
 """
 import json
 import os
@@ -20,9 +20,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mizan as mz  # noqa: E402
 import sniper as sn  # noqa: E402
 
-T0 = 1672531200                      # 2023-01-01
-SPLIT = 1751328000                   # 2025-07-01: settings were chosen before this date
+T0 = 1572566400                      # 2019-11-01: two months of warm-up before the first trade
+FIRST = 1577836800                   # 2020-01-01
+SPLIT = 1704067200                   # 2024-01-01: the rule was chosen on data before this date
 WARM = 800                           # hours used only to measure "normal"
+FLAT_FUNDING = 0.0001 / 8            # per hour, where no real funding history exists
 
 
 def history(sym, t0, t1):
@@ -64,26 +66,31 @@ def funding(sym, t0):
 
 
 def signals(rows, fund):
-    """Every trade the rule would take on one coin, ignoring the others."""
-    n, atr, a, out, busy = len(rows), [0.0] * len(rows), 0.0, [], -1
+    """Every trade the rule would take on one coin, ignoring the others. Same definitions as bot/sniper.py."""
+    n, atr, ema, a, out, busy = len(rows), [0.0] * len(rows), [0.0] * len(rows), 0.0, [], -1
+    k, ema[0] = 2 / (sn.TREND_H + 1), rows[0][4]
     for i in range(1, n):
         tr = max(rows[i][2] - rows[i][3], abs(rows[i][2] - rows[i - 1][4]), abs(rows[i][3] - rows[i - 1][4])) / rows[i - 1][4]
         a = (a * (i - 1) + tr) / i if i < 25 else a + (tr - a) / 24
         atr[i] = a
+        ema[i] = rows[i][4] * k + ema[i - 1] * (1 - k)
     vsum = sum(r[5] for r in rows[WARM - 48:WARM])
     for i in range(WARM, n - sn.HOLD_H - 2):
         va = vsum / 48
         vsum += rows[i][5] - rows[i - 48][5]
-        if i <= busy:
+        if rows[i][0] < FIRST or (busy >= 0 and rows[i + 1][0] - busy <= sn.HOLD_H * 3600):
             continue
         move = (rows[i][4] / rows[i - 1][4] - 1) / atr[i - 1] if atr[i - 1] else 0
         vol = rows[i][5] / va if va else 0
-        if not (move > sn.MOVE_ATR and vol > sn.VOL_X):
+        if not (move > sn.MOVE_ATR and vol > sn.VOL_X and rows[i][4] > ema[i] and time.gmtime(rows[i][0]).tm_wday < 5):
+            continue
+        past = sorted(atr[j] for j in range(i - sn.CALM_H, i, 12))
+        if not atr[i - 1] < past[len(past) // 2]:
             continue
         e = rows[i + 1][1]
         stop, x, why, f, j = e * (1 - sn.STOP_ATR * atr[i]), None, "time", 0.0, i + 1
         while j <= i + sn.HOLD_H:
-            f += fund.get(rows[j][0], 0.0)
+            f += fund.get(rows[j][0], FLAT_FUNDING)
             if rows[j][3] <= stop:
                 x, why = min(stop, rows[j][1]), "stop"
                 break
@@ -91,7 +98,7 @@ def signals(rows, fund):
         if x is None:
             j = i + sn.HOLD_H
             x = rows[j][4]
-        busy = j
+        busy = rows[i + 1][0]
         out.append({"t": rows[i + 1][0], "t_out": rows[j][0] + 3600, "entry": e, "exit": x, "why": why,
                     "ret": x / e - 1 - 2 * sn.COST - f, "move": round(move, 2), "vol": round(vol, 2)})
     return out
@@ -120,7 +127,7 @@ def run(data=None, fund=None, out_path=None):
             each.append(dict(x, coin=c))
     each.sort(key=lambda x: (x["t"], -x["move"]))
     yr = lambda x: time.gmtime(x["t"]).tm_year
-    res = {"generated": int(time.time()), "from": data["BTC"][WARM][0], "to": data["BTC"][-1][0], "split": SPLIT,
+    res = {"generated": int(time.time()), "from": FIRST, "to": data["BTC"][-1][0], "split": SPLIT,
            "rule": {"move": sn.MOVE_ATR, "vol": sn.VOL_X, "hold_h": sn.HOLD_H, "stop": sn.STOP_ATR, "lev": sn.LEV, "cost_side": sn.COST},
            "each": dict(stats(each), train=stats([x for x in each if x["t"] < SPLIT]), test=stats([x for x in each if x["t"] >= SPLIT]),
                         years={str(y): stats([x for x in each if yr(x) == y]) for y in sorted({yr(x) for x in each})},

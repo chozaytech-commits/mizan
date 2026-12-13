@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20">
+<meta name="build" content="21">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -1022,12 +1022,15 @@ Object.assign(I18N.en, {
   sl_title:"What if the leverage were different?", sl_sub:"The same test trades with $10,000 in each at other leverage. More leverage means more profit and much deeper falls; a single trade can never lose more than the $10,000 put into it. These figures assume every stop fills at its price; at 20x a real exchange would often liquidate the position before the stop.", sl_lev:"Leverage", sl_final:"Total profit", sl_worst:"Worst single trade",
   ss_title:"Betting on a fall (short): tested and rejected", ss_sub:"Each idea was run on 2023 to 2026 with the same costs, 4-hour hold. A short had to make money on both the data used for choosing and the later unseen data. None did, so the sniper only buys. Research run on 11 Dec 2026.", ss_idea:"Short idea", ss_tr:"Avg per trade, 2023 to mid-2025", ss_te:"Avg per trade, after", ss_no:"rejected", ss_v:"Verdict",
   ss_1:"Sell after a crash candle (4x move, 3x volume) in a downtrend", ss_2:"Sell when a bounce fails in a downtrend", ss_3:"Sell a break below the 48-hour low on 2x volume in a downtrend", ss_4:"Sell after a crash candle when the trend is not down", ss_5:"The opposite: buy the crash for a 4-hour bounce (also fails)",
+  sn_px:"Price", sn_avg:"20-day average", sn_above:p=>`${p}% above it`, sn_below:p=>`${p}% below it, must climb above first`, sn_near:p=>`only ${p}% below it: close`, sn_leg:"solid = price · dashed = 20-day average · last 7 days",
+  sn_s_go:"All 5 met: entering", sn_s_wait:"Ready: waiting for the shock candle", sn_s_no:n=>`Not ready: ${n} missing`, sn_candle:a=>`last closed hourly candle: ${a} · green = met, grey = not yet`,
+  sn_r_move:"Strong up-move in one hour", sn_r_vol:"Heavy volume in that hour", sn_r_up:"Price above its 20-day average", sn_r_calm:"Market calm before it", sn_r_wd:"Weekday (Mon to Fri, UTC)", sn_yes:"yes", sn_no:"no", sn_calm_no:"no, too choppy", sn_wd_next:d=>`no, from ${d}`,
   sn_c_up:"above 20-day average", sn_c_calm:"calm before", sn_c_wd:"weekday",
   sb_re:"If profits are reinvested (what the live sniper does)", sb_re2:d=>`Each trade uses the whole balance at that moment, so wins and losses grow with the account. Deepest fall ${d}%. This is the theoretical ceiling, not a forecast.`, sb_yre:"Reinvested account",
   sb_ap:"Effect on the account",
   sn_title:"The sniper", sn_tag:"separate $10,000 · 5x leverage · checks every 10s", sn_sub:"A fourth paper account that waits, hits once and leaves. It trades only the best combination of conditions found in a test on real hourly prices since 2020.",
   sn_eq:"Account", sn_pos:"Position now", sn_wait:"Waiting", sn_wait2:"No shot until the trigger below fires.", sn_in:"in", sn_stop:"stop", sn_left:m=>`${m} min left`, sn_done:"Trades so far", sn_won:"won", sn_lost:"lost", sn_expect:n=>`About ${n} a year expected: weeks can pass without one.`,
-  sn_radar:"How close is the trigger?", sn_radar_sub:"Last hourly candle of each coin. Both bars must fill with an upward move, and the three checks under them must be green.", sn_move:"Move vs normal", sn_vol:"Volume vs normal",
+  sn_radar:"The 5 entry rules, live for each coin", sn_radar_sub:"It enters within seconds when all five turn green on one coin at the close of an hourly candle. Rules 3 to 5 are the setting and can stay green for days; rules 1 and 2 are the trigger and appear together in a single hour.", sn_move:"Move vs normal", sn_vol:"Volume vs normal",
   sn_trades:"Its trades", sn_none:"No trade yet.", sn_x_stop:"stopped out", sn_x_time:"sold at the time limit", sn_x_news:"sold on bad news", sn_why:"The rule and the evidence",
   sn_rule:a=>`<b>Rule (5 conditions together):</b> an hourly candle closes up by more than ${a.move} times the normal hourly move, on more than ${a.vol} times normal volume, with the price above its 20-day average, after a calmer-than-usual market, on a weekday (Monday to Friday, UTC). Then: buy with ${a.lev}x leverage, sell after ${a.hold_h} hours, stop ${a.stop} normal moves below the entry.`,
   sn_res:a=>`<b>How it was chosen:</b> 6,938 combinations of 14 conditions were tried on BTC, ETH and SOL hourly prices since January 2020. The choice was made on 2020 to 2023 only (${a.tr} per trade), then checked on 2024 to 2026, which it had never seen (${a.te}). Overall ${a.n} trades, average ${a.avg} per trade after costs and before leverage (t = ${a.t}, ${a.win}% winners). By year: ${a.y}. Worst trade ${a.worst}.`,
@@ -1088,12 +1091,15 @@ Object.assign(I18N.ar, {
   sl_title:"ماذا لو كانت الرافعة مختلفة؟", sl_sub:"نفس صفقات الاختبار بـ10,000$ في كل صفقة وبرافعات أخرى. الرافعة الأعلى تعني ربحاً أكثر وهبوطات أعمق بكثير؛ والصفقة الواحدة لا تخسر أكثر من الـ10,000$ الموضوعة فيها. هذه الأرقام تفترض أن كل وقف خسارة يُنفَّذ بسعره؛ ومع 20x المنصة الحقيقية غالباً تصفّي المركز قبل الوقف.", sl_lev:"الرافعة", sl_final:"إجمالي الربح", sl_worst:"أسوأ صفقة واحدة",
   ss_title:"المراهنة على النزول (شورت): اختُبرت ورُفضت", ss_sub:"كل فكرة شُغّلت على 2023 إلى 2026 بنفس التكاليف، مدة 4 ساعات. الشرط أن تربح في بيانات الاختيار وفي البيانات اللاحقة معاً. لم تنجح أي واحدة، لذلك القنّاص يشتري فقط. أُجري البحث في 11 ديسمبر 2026.", ss_idea:"فكرة الشورت", ss_tr:"متوسط الصفقة، 2023 إلى منتصف 2025", ss_te:"متوسط الصفقة، بعدها", ss_no:"مرفوضة", ss_v:"الحكم",
   ss_1:"بيع بعد شمعة انهيار (حركة 4x وحجم 3x) في ترند نازل", ss_2:"بيع عند فشل الارتداد في ترند نازل", ss_3:"بيع كسر قاع 48 ساعة بحجم 2x في ترند نازل", ss_4:"بيع بعد شمعة انهيار والترند ليس نازلاً", ss_5:"العكس: شراء الانهيار لارتداد 4 ساعات (فشل أيضاً)",
+  sn_px:"السعر", sn_avg:"متوسط 20 يوماً", sn_above:p=>`فوقه بـ${p}%`, sn_below:p=>`تحته بـ${p}%، لازم يطلع فوقه أولاً`, sn_near:p=>`تحته بـ${p}% فقط: قريب`, sn_leg:"الخط المتصل = السعر · المنقّط = متوسط 20 يوماً · آخر 7 أيام",
+  sn_s_go:"الخمسة مكتملة: يدخل الآن", sn_s_wait:"جاهز: ينتظر شمعة الصدمة", sn_s_no:n=>`غير جاهز: ناقص ${n}`, sn_candle:a=>`آخر شمعة ساعة مغلقة: ${a} · الأخضر = متحقق، الرصاصي = لم يتحقق بعد`,
+  sn_r_move:"حركة صاعدة قوية في ساعة", sn_r_vol:"حجم تداول كبير في نفس الساعة", sn_r_up:"السعر فوق متوسط 20 يوماً", sn_r_calm:"السوق هادئ قبلها", sn_r_wd:"يوم عمل (الاثنين إلى الجمعة UTC)", sn_yes:"نعم", sn_no:"لا", sn_calm_no:"لا، متذبذب", sn_wd_next:d=>`لا، يبدأ ${d}`,
   sn_c_up:"فوق متوسط 20 يوماً", sn_c_calm:"هدوء قبلها", sn_c_wd:"يوم عمل",
   sb_re:"لو أُعيد استثمار الأرباح (ما يفعله القنّاص الحي)", sb_re2:d=>`كل صفقة تستخدم كامل الرصيد في لحظتها، فالأرباح والخسائر تكبر مع الحساب. أعمق نزول ${d}%. هذا السقف النظري وليس توقعاً.`, sb_yre:"الحساب مع إعادة الاستثمار",
   sb_ap:"أثرها على الحساب",
   sn_title:"القنّاص", sn_tag:"10,000$ مستقلة · رافعة 5x · يفحص كل 10 ثوانٍ", sn_sub:"حساب وهمي رابع ينتظر، يضرب مرة ويطلع. يتداول فقط أفضل تركيبة شروط ظهرت في اختبار على الأسعار الحقيقية بالساعة منذ 2020.",
   sn_eq:"الحساب", sn_pos:"المركز الآن", sn_wait:"ينتظر", sn_wait2:"لا ضربة حتى يكتمل الشرط بالأسفل.", sn_in:"دخول", sn_stop:"وقف", sn_left:m=>`باقي ${m} دقيقة`, sn_done:"الصفقات حتى الآن", sn_won:"ربح", sn_lost:"خسارة", sn_expect:n=>`المتوقع نحو ${n} صفقة في السنة: قد تمر أسابيع بدون صفقة.`,
-  sn_radar:"كم باقي على الضربة؟", sn_radar_sub:"آخر شمعة ساعة لكل عملة. لازم يمتلئ الشريطان بحركة صاعدة، وتكون العلامات الثلاث تحتها خضراء.", sn_move:"الحركة مقابل المعتاد", sn_vol:"الحجم مقابل المعتاد",
+  sn_radar:"قواعد الدخول الخمس، حيّة لكل عملة", sn_radar_sub:"يدخل خلال ثوانٍ لما تصير الخمسة خضراء على عملة واحدة عند إغلاق شمعة الساعة. القواعد 3 إلى 5 هي التهيئة وقد تبقى خضراء أياماً؛ والقاعدتان 1 و2 هما الزناد ويظهران معاً في ساعة واحدة.", sn_move:"الحركة مقابل المعتاد", sn_vol:"الحجم مقابل المعتاد",
   sn_trades:"صفقاته", sn_none:"لا توجد صفقات بعد.", sn_x_stop:"وقف خسارة", sn_x_time:"بيع بانتهاء المدة", sn_x_news:"بيع بسبب خبر سيئ", sn_why:"القاعدة والدليل",
   sn_rule:a=>`<b>القاعدة (5 شروط معاً):</b> شمعة ساعة تغلق صاعدة بأكثر من ${a.move} أضعاف الحركة المعتادة، بحجم تداول أكثر من ${a.vol} أضعاف المعتاد، والسعر فوق متوسط 20 يوماً، بعد سوق أهدأ من المعتاد، وفي يوم عمل (الاثنين إلى الجمعة بتوقيت UTC). عندها: يشتري برافعة ${a.lev}x، يبيع بعد ${a.hold_h} ساعات، والوقف ${a.stop} حركات معتادة تحت سعر الدخول.`,
   sn_res:a=>`<b>كيف اختيرت:</b> جُرّبت 6,938 تركيبة من 14 شرطاً على أسعار BTC و ETH و SOL بالساعة منذ يناير 2020. الاختيار تم على 2020 إلى 2023 فقط (${a.tr} للصفقة)، ثم فُحص على 2024 إلى 2026 التي لم يرها (${a.te}). الإجمالي ${a.n} صفقة، بمتوسط ${a.avg} للصفقة بعد التكاليف وقبل الرافعة (t = ${a.t}، ${a.win}% رابحة). حسب السنة: ${a.y}. أسوأ صفقة ${a.worst}.`,
@@ -1345,6 +1351,25 @@ async function loadSniper(){
   try { const r = await fetch("data/sniper.json?t="+Date.now(), {cache:"no-store"}); if (r.ok) SN = await r.json(); } catch(e) {}
   renderSniper();
 }
+function snCoin(c, r, ru){
+  const G = "#3ecf8e", X = "#8a97a8", ok = [r.move > ru.move, r.vol > ru.vol, !!r.up, !!r.calm, !!r.wd], fixed = ok[2] && ok[3] && ok[4], all = ok.every(Boolean), miss = ok.filter(v => !v).length;
+  const pill = all ? `<span class="vchip up">${t("sn_s_go")}</span>` : fixed ? `<span class="vchip" style="border-color:var(--gold);color:var(--gold)">${t("sn_s_wait")}</span>` : `<span class="vchip flat">${t("sn_s_no", miss)}</span>`;
+  const row = (on, name, val, extra) => `<div style="margin-top:9px;display:flex;gap:8px;align-items:baseline"><b style="color:${on?G:X};min-width:16px">${on?"✓":"○"}</b><span style="flex:1;color:${on?G:X}">${name}</span><span class="num" style="color:${on?G:X}">${val}</span></div>${extra||""}`;
+  const bar = (v, need, on) => `<div class="split2"><i style="width:${Math.max(2, Math.min(100, v/need*100))}%;background:${on?G:X}"></i><i style="flex:1;background:#0c1118"></i></div>`;
+  let trend = "", tv = r.up ? t("sn_yes") : t("sn_no");
+  if (r.ema != null){ const g = r.gap, near = g < 0 && g > -0.01, ch = SN.chart && SN.chart[c]; tv = (g>=0?"▲ +":"▼ −")+Math.abs(g*100).toFixed(1)+"%";
+    if (ch && ch.px.length > 5){ const allv = ch.px.concat(ch.ema), mn = Math.min(...allv), mx = Math.max(...allv), W = 300, H = 70, n = ch.px.length, pts = q => q.map((v, i) => (i/(n-1)*W).toFixed(1)+","+(H-3-(v-mn)/((mx-mn)||1)*(H-6)).toFixed(1)).join(" ");
+      trend = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr;margin-top:4px" role="img" aria-label="${t("sn_leg")}"><polyline fill="none" stroke="${X}" stroke-width="1.5" stroke-dasharray="4 3" points="${pts(ch.ema)}"/><polyline fill="none" stroke="${g>=0?G:"#e8b84a"}" stroke-width="2" stroke-linejoin="round" points="${pts(ch.px)}"/></svg><div class="sub" style="font-size:11px">${t("sn_leg")}</div>`; }
+    trend += `<div class="sub num" style="font-size:12px">${t("sn_px")} ${pxFmt(r.px)} · ${t("sn_avg")} ${pxFmt(r.ema)} · ${t(g>=0?"sn_above":near?"sn_near":"sn_below", Math.abs(g*100).toFixed(1))}</div>`; }
+  const mon = new Date(); mon.setUTCHours(0,0,0,0); mon.setUTCDate(mon.getUTCDate() + ((8-mon.getUTCDay())%7 || 7));
+  const wdv = r.wd ? t("sn_yes") : t("sn_wd_next", mon.toLocaleString(lang==="ar"?"ar":"en-GB", {weekday:"long", hour:"2-digit", minute:"2-digit"}));
+  return `<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(c)}</b>${pill}</div><div class="sub" style="font-size:11px">${t("sn_candle", ago(r.t+3600))}</div>
+    ${row(ok[0], "1. "+t("sn_r_move"), `${r.move.toFixed(1)}x / ${ru.move}x`, bar(Math.max(0, r.move), ru.move, ok[0]))}
+    ${row(ok[1], "2. "+t("sn_r_vol"), `${r.vol.toFixed(1)}x / ${ru.vol}x`, bar(r.vol, ru.vol, ok[1]))}
+    ${row(ok[2], "3. "+t("sn_r_up"), tv, trend)}
+    ${row(ok[3], "4. "+t("sn_r_calm"), r.calm ? t("sn_yes") : t("sn_calm_no"))}
+    ${row(ok[4], "5. "+t("sn_r_wd"), wdv)}</div>`;
+}
 function renderSniper(){
   $("snWrap").style.display = SN ? "" : "none"; if (!SN) return;
   const ru = SN.rule, re = SN.research, pos = SN.pos, pnl = SN.equity - SN.start, now = Date.now()/1000;
@@ -1355,10 +1380,7 @@ function renderSniper(){
     + tile(t("sn_pos"), pos ? `${esc(pos.coin)} · ${compact(pos.size)}` : t("sn_wait"), pos ? `<span class="num">${t("sn_in")} ${pxFmt(pos.entry)} · ${t("sn_stop")} ${pxFmt(pos.stop)}</span><div class="num ${live==null?"":cls(live)}">${live==null?"":signed(live)+" · "}${t("sn_left", Math.max(0, Math.round((pos.exit_t-now)/60)))}</div>` : `<span>${t("sn_wait2")}</span>`)
     + tile(t("sn_done"), SN.trades.length, SN.trades.length ? `<span class="num">${wins} ${t("sn_won")} · ${SN.trades.length-wins} ${t("sn_lost")}</span>` : `<span>${t("sn_expect", re.per_year)}</span>`);
   const bar = (v, need) => `<div class="split2"><i style="width:${Math.max(2, Math.min(100, v/need*100))}%;background:${v>=need?"var(--up)":"var(--gold)"}"></i><i style="flex:1;background:#0c1118"></i></div>`;
-  $("snRadar").innerHTML = Object.entries(SN.radar||{}).map(([c, r]) => `<div>${esc(c)} · ${ago(r.t+3600)}
-      <div style="margin-top:6px">${t("sn_move")} <b class="num" style="display:inline;font-size:13px">${r.move.toFixed(1)}x</b> / ${ru.move}x</div>${bar(Math.max(0, r.move), ru.move)}
-      <div style="margin-top:6px">${t("sn_vol")} <b class="num" style="display:inline;font-size:13px">${r.vol.toFixed(1)}x</b> / ${ru.vol}x</div>${bar(r.vol, ru.vol)}
-      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${[["up","sn_c_up"],["calm","sn_c_calm"],["wd","sn_c_wd"]].map(([k, l]) => r[k] == null ? "" : `<span class="vchip ${r[k]?"up":"flat"}">${r[k]?"✓":"✗"} ${t(l)}</span>`).join("")}</div></div>`).join("");
+  $("snRadar").innerHTML = Object.entries(SN.radar||{}).map(([c, r]) => snCoin(c, r, ru)).join("");
   $("snTrades").innerHTML = SN.trades.slice().reverse().slice(0,12).map(x => `<div class="wmv"><span><b class="${cls(x.pnl)}">${x.pnl>0?"▲":"▼"}</b> ${esc(x.coin)} <span class="num">${pxFmt(x.entry)} → ${pxFmt(x.exit)}</span> <span class="vchip flat">${t("sn_x_"+x.why)}</span><span class="num ${cls(x.pnl)}">${signed(x.pnl)}</span></span><span class="sub">${ago(x.t_out)}</span></div>`).join("") || `<div class="sub" style="padding:8px 0">${t("sn_none")}</div>`;
   const p1 = v => (v>=0?"+":"")+(v*100).toFixed(2)+"%";
   $("snWhy").innerHTML = t("sn_rule", ru) + "<br>" + t("sn_res", {n:re.trades, avg:p1(re.avg), t:re.t, win:Math.round(re.win*100), tr:p1(re.train.avg), te:p1(re.test.avg), worst:p1(re.worst), dd:Math.round(re.lev5_maxdd*100), y:Object.entries(re.years).map(([y,v]) => y+" "+p1(v)).join(" · ")})

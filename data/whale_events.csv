@@ -45,3 +45,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-12 11:25:58,0x007d…67a0,ETH,close,0,-3743275,,,,0x007d…67a0 closed a $3.7M ETH short
 2026-12-12 14:41:17,0xf517…c032,BTC,add,-19325132,-13521638,40,47056.4,67330.8614545774,0xf517…c032 raised BTC short from $13.5M to $19.3M at 40x
 2026-12-12 16:55:12,0xf517…c032,SOL,cut,-931811,-3507489,20,57.8858,545.6554882327,0xf517…c032 cut SOL short from $3.5M to $0.9M
+2026-12-13 03:42:31,0xf517…c032,SOL,open,-3325693,0,20,57.77,194.7327677742,0xf517…c032 opened a $3.3M SOL short at 20x

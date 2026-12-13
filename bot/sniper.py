@@ -98,12 +98,14 @@ def reading(rows, now):
     i = n - 1                                           # the forming candle
     if now - rows[i][0] < EARLY:                        # too young: look at the last closed one
         i -= 1
-    atr, a, ema, k = [0.0] * n, 0.0, rows[0][4], 2 / (TREND_H + 1)
+    atr, a, ema, k, line = [0.0] * n, 0.0, rows[0][4], 2 / (TREND_H + 1), []
     for j in range(1, i + 1):
         tr = max(rows[j][2] - rows[j][3], abs(rows[j][2] - rows[j - 1][4]), abs(rows[j][3] - rows[j - 1][4])) / rows[j - 1][4]
         a = (a * (j - 1) + tr) / j if j < 25 else a + (tr - a) / 24
         atr[j] = a
         ema = rows[j][4] * k + ema * (1 - k)
+        if j > i - 168:                                 # the last 7 days, for the picture on the page
+            line.append((rows[j][4], ema))
     vol = sum(r[5] for r in rows[i - 48:i]) / 48
     if atr[i - 1] <= 0 or vol <= 0:
         return None
@@ -111,7 +113,7 @@ def reading(rows, now):
     c = rows[i]
     return {"t": c[0], "move": (c[4] / rows[i - 1][4] - 1) / atr[i - 1], "vol": c[5] / vol, "atr": atr[i], "px": rows[-1][4],
             "age": now - (c[0] + 3600), "up": c[4] > ema, "calm": atr[i - 1] < past[len(past) // 2],
-            "wd": time.gmtime(c[0]).tm_wday < 5}
+            "wd": time.gmtime(c[0]).tm_wday < 5, "ema": ema, "line": line}
 
 
 def funding_paid(coin, t0, t1):
@@ -208,7 +210,10 @@ def step(st, data, now, ctx=None, leave=None):
         if not r:
             continue
         radar[c] = {"move": round(r["move"], 2), "vol": round(r["vol"], 2), "t": r["t"], "px": r["px"],
-                    "up": r["up"], "calm": r["calm"], "wd": r["wd"]}
+                    "up": r["up"], "calm": r["calm"], "wd": r["wd"], "ema": float(f"{r['ema']:.6g}"),
+                    "gap": round(r["px"] / r["ema"] - 1, 4)}
+        st.setdefault("chart", {})[c] = {"t": r["t"], "px": [float(f"{x[0]:.5g}") for x in r["line"]],
+                                         "ema": [float(f"{x[1]:.5g}") for x in r["line"]]}
         sig = r["move"] > MOVE_ATR and r["vol"] > VOL_X and r["up"] and r["calm"] and r["wd"]
         radar[c]["sig"] = sig
         hit = sig and r["age"] <= FRESH

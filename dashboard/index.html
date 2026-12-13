@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="19">
+<meta name="build" content="20">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -1392,8 +1392,8 @@ function renderSniperBt(){
   $("sbYears").innerHTML = `<tr><th>${t("sb_y")}</th><th>${t("sb_tr")}</th><th>${t("sb_ypnl")}</th><th>${t("sb_yend")}</th><th>${t("sb_yre")}</th><th>${t("sb_yavg")}</th></tr>`
     + Object.entries(F1.years).map(([y, r]) => `<tr><td class="num">${y}</td><td class="num">${r.n}</td><td class="num ${cls(r.pnl)}">${signed(r.pnl)}</td><td class="num ${cls(r.end)}">${signed(r.end)}</td><td class="num">${a.years[y] ? usd(a.years[y].end) : "·"}</td><td class="num ${cls((e.years[y]||{}).avg||0)}">${p2((e.years[y]||{}).avg)}</td></tr>`).join("")
     + Object.entries(e.coins).map(([c, r]) => `<tr><td>${esc(c)}</td><td class="num">${r.n}</td><td></td><td></td><td></td><td class="num ${cls(r.avg||0)}">${p2(r.avg)}</td></tr>`).join("");
-  $("sbTrades").innerHTML = `<tr><th>${t("sb_d")}</th><th>${t("sb_c")}</th><th>${t("sb_px")}</th><th>${t("sb_r")}</th><th>${t("sb_ap")}</th><th>${t("sb_eq")}</th></tr>`
-    + SB.trades.map((x, i) => `<tr><td class="num">${new Date(x[0]*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"})}</td><td>${esc(x[1])}${x[5]==="stop"?` <span class="vchip flat">${t("sn_x_stop")}</span>`:""}</td><td class="num">${pxFmt(x[2])} → ${pxFmt(x[3])}</td><td class="num ${cls(x[4])}">${p2(x[4])}</td><td class="num ${cls(x[4])}">${p2(Math.max(-1, LV*x[4]))}</td><td class="num">${usd(x[9])}</td></tr>`).reverse().join("");
+  $("sbTrades").innerHTML = `<tr><th>${t("sb_d")}</th><th>${t("sb_c")}</th><th>${t("sb_px")}</th><th>${t("sb_r")}</th><th>${t("sb_ap")}</th><th>${t("sb_pnl")}</th><th>${t("sb_eq")}</th></tr>`
+    + SB.trades.map((x, i) => `<tr><td class="num">${new Date(x[0]*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"})}</td><td>${esc(x[1])}${x[5]==="stop"?` <span class="vchip flat">${t("sn_x_stop")}</span>`:""}</td><td class="num">${pxFmt(x[2])} → ${pxFmt(x[3])}</td><td class="num ${cls(x[4])}">${p2(x[4])}</td><td class="num ${cls(x[4])}">${p2(Math.max(-1, LV*x[4]))}</td><td class="num ${cls(x[8])}">${signed(x[8])}</td><td class="num">${usd(x[9])}</td></tr>`).reverse().join("");
   $("sbNote").textContent = t("sb_note");
   $("sbLevs").innerHTML = `<tr><th>${t("sl_lev")}</th><th>${t("sl_final")}</th><th>${t("sb_dd")}</th><th>${t("sl_worst")}</th></tr>`
     + [1,3,5,10,20].map(l => { const f = FX(l); return `<tr><td class="num">${l}x${l===LV?" ◀":""}</td><td class="num ${cls(f.tot)}">${signed(f.tot)}</td><td class="num down">−${usd(f.dd)}</td><td class="num down">−${usd(-f.worst)}</td></tr>`; }).join("");

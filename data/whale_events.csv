@@ -51,3 +51,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-13 09:00:18,0xf517…c032,SOL,cut,-3073025,-5418186,20,57.9224,202.4341171387,0xf517…c032 cut SOL short from $5.4M to $3.1M
 2026-12-13 10:37:56,0xecb6…2b00,BTC,cut,-11506650,-18362171,20,47829.8,158307.476716303,0xecb6…2b00 cut BTC short from $18.4M to $11.5M
 2026-12-13 10:37:56,0xf517…c032,SOL,close,0,-2303542,,,,0xf517…c032 closed a $2.3M SOL short
+2026-12-13 10:50:13,0xecb6…2b00,BTC,cut,-1010691,-11506650,20,47829.6,1316479.1620726062,0xecb6…2b00 cut BTC short from $11.5M to $1.0M

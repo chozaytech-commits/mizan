@@ -67,3 +67,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-13 22:56:29,0xf517…c032,BTC,add,6052139,1689972,40,47791.9,,0xf517…c032 raised BTC long from $1.7M to $6.1M at 40x
 2026-12-14 03:49:18,0xecb6…2b00,BTC,add,-7549623,-5270255,20,47692.5,215126.5382806752,0xecb6…2b00 raised BTC short from $5.3M to $7.5M at 20x
 2026-12-14 04:26:00,0xf517…c032,BTC,add,8104648,5984829,40,47661.2,,0xf517…c032 raised BTC long from $6.0M to $8.1M at 40x
+2026-12-14 08:55:28,0xecb6…2b00,BTC,add,-24015701,-17089066,20,47323.7,99767.091223067,0xecb6…2b00 raised BTC short from $17.1M to $24.0M at 20x

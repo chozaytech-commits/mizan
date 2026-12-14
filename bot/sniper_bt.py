@@ -3,8 +3,9 @@
 
 Two views of the same rule are saved to data/sniper_bt.json:
   each     every signal on every coin taken on its own, no leverage: is there an edge at all?
-  account  one $10,000 account exactly like the live sniper: one trade at a time (the strongest
-           signal wins), 5x leverage, profits and losses compound
+  account  one $10,000 account exactly like the live sniper: up to two trades at once (the
+           strongest signals win), each 3.5x the balance and shrunk when its stop would cost
+           more than 12%, profits and losses compound
 
 Fills are at the next hour's opening price, costs are 0.065% each side plus funding (real
 rates from May 2023, the usual 0.01% per 8 hours before that), and inside a candle the stop
@@ -100,8 +101,36 @@ def signals(rows, fund):
             x = rows[j][4]
         busy = rows[i + 1][0]
         out.append({"t": rows[i + 1][0], "t_out": rows[j][0] + 3600, "entry": e, "exit": x, "why": why,
-                    "ret": x / e - 1 - 2 * sn.COST - f, "move": round(move, 2), "vol": round(vol, 2)})
+                    "ret": x / e - 1 - 2 * sn.COST - f, "move": round(move, 2), "vol": round(vol, 2),
+                    "dist": sn.STOP_ATR * atr[i]})
     return out
+
+
+def account(each, lev, slots, cap):
+    """Replay the signals through one account in time order: at most `slots` trades open, one per coin, each sized
+    lev x the balance at entry and shrunk when its stop would cost more than `cap` of the balance."""
+    eq, peak, dd, taken, open_, curve = sn.START, sn.START, 0.0, [], [], []
+
+    def settle(until):
+        nonlocal eq, peak, dd
+        for x in sorted([o for o in open_ if o["t_out"] <= until], key=lambda o: o["t_out"]):
+            open_.remove(x)
+            eq = max(0.0, eq + x["pnl"])
+            peak = max(peak, eq)
+            dd = max(dd, 1 - eq / peak)
+            x["equity"] = round(eq, 2)
+            curve.append([x["t_out"], round(eq, 2)])
+    for s in each:
+        settle(s["t"])
+        if len(open_) >= slots or any(o["coin"] == s["coin"] for o in open_) or eq <= 100:
+            continue
+        use = min(lev, cap / s["dist"]) if cap and s["dist"] > 0 else lev
+        x = dict(s, lev=round(use, 2), pnl=round(eq * use * max(-1 / use, s["ret"]), 2))
+        open_.append(x)
+        taken.append(x)
+    settle(float("inf"))
+    return {"final": round(eq, 2), "max_dd": round(dd, 4), "taken": taken, "curve": curve,
+            "worst": round(min((x["pnl"] / (x["equity"] - x["pnl"]) for x in taken if x["equity"] != x["pnl"]), default=0), 4)}
 
 
 def stats(tr):
@@ -128,41 +157,29 @@ def run(data=None, fund=None, out_path=None):
     each.sort(key=lambda x: (x["t"], -x["move"]))
     yr = lambda x: time.gmtime(x["t"]).tm_year
     res = {"generated": int(time.time()), "from": FIRST, "to": data["BTC"][-1][0], "split": SPLIT,
-           "rule": {"move": sn.MOVE_ATR, "vol": sn.VOL_X, "hold_h": sn.HOLD_H, "stop": sn.STOP_ATR, "lev": sn.LEV, "cost_side": sn.COST},
+           "rule": {"move": sn.MOVE_ATR, "vol": sn.VOL_X, "hold_h": sn.HOLD_H, "stop": sn.STOP_ATR, "lev": sn.LEV, "slots": sn.SLOTS,
+                    "loss_cap": sn.LOSS_CAP, "cost_side": sn.COST},
            "each": dict(stats(each), train=stats([x for x in each if x["t"] < SPLIT]), test=stats([x for x in each if x["t"] >= SPLIT]),
                         years={str(y): stats([x for x in each if yr(x) == y]) for y in sorted({yr(x) for x in each})},
                         coins={c: stats([x for x in each if x["coin"] == c]) for c in sn.COINS})}
-    eq, peak, dd, free, taken, curve = sn.START, sn.START, 0.0, 0, [], [[res["from"], sn.START]]
-    for x in each:                                      # the live account: one trade at a time, strongest first
-        if x["t"] < free:
-            continue
-        free = x["t_out"]
-        pnl = eq * sn.LEV * x["ret"]
-        eq = max(0.0, eq + pnl)
-        peak = max(peak, eq)
-        dd = max(dd, 1 - eq / peak)
-        taken.append(dict(x, pnl=round(pnl, 2), equity=round(eq, 2)))
-        curve.append([x["t_out"], round(eq, 2)])
+    acc = account(each, sn.LEV, sn.SLOTS, sn.LOSS_CAP)
+    taken, eq, dd = acc["taken"], acc["final"], acc["max_dd"]
     years = {}
-    for x in taken:
-        y = years.setdefault(str(yr(x)), {"n": 0, "pnl": 0.0, "end": 0})
+    for x in sorted(taken, key=lambda x: x["t_out"]):
+        y = years.setdefault(str(time.gmtime(x["t_out"]).tm_year), {"n": 0, "pnl": 0.0, "end": 0})
         y["n"] += 1
         y["pnl"] = round(y["pnl"] + x["pnl"], 2)
         y["end"] = x["equity"]
-    res["account"] = dict(stats(taken), start=sn.START, final=round(eq, 2), max_dd=round(dd, 4), years=years, curve=curve,
-                          worst_usd=min((x["pnl"] for x in taken), default=0), stops=sum(1 for x in taken if x["why"] == "stop"))
-    res["levs"] = {}                                    # the same trades at other leverage, to show what more risk buys
-    for lev in (1, 3, 5, 10, 20):
-        e2, pk, d2, worst = sn.START, sn.START, 0.0, 0.0
-        for x in taken:
-            r = max(-1.0, lev * x["ret"])
-            worst = min(worst, r)
-            e2 *= 1 + r
-            pk = max(pk, e2)
-            d2 = max(d2, 1 - e2 / pk)
-        res["levs"][str(lev)] = {"final": round(e2, 2), "max_dd": round(d2, 4), "worst": round(worst, 4)}
+    res["account"] = dict(stats(taken), start=sn.START, final=eq, max_dd=dd, years=years, curve=[[res["from"], sn.START]] + acc["curve"],
+                          worst_usd=min((x["pnl"] for x in taken), default=0), worst_pct=acc["worst"],
+                          stops=sum(1 for x in taken if x["why"] == "stop"), capped=sum(1 for x in taken if x["lev"] < sn.LEV - 0.005))
+    res["levs"] = {}                                    # other ways to size the same signals, to show what each choice buys
+    for name, (lev, slots, cap) in {"now": (sn.LEV, sn.SLOTS, sn.LOSS_CAP), "before": (5, 1, None), "nocap": (sn.LEV, sn.SLOTS, None),
+                                    "safer": (2.5, 2, 0.08), "bolder": (5, 2, 0.12), "one": (sn.LEV, 1, sn.LOSS_CAP)}.items():
+        a = account(each, lev, slots, cap)
+        res["levs"][name] = {"lev": lev, "slots": slots, "cap": cap, "n": len(a["taken"]), "final": a["final"], "max_dd": a["max_dd"], "worst": a["worst"]}
     res["trades"] = [[x["t"], x["coin"], round(x["entry"], 4), round(x["exit"], 4), round(x["ret"], 5), x["why"], x["move"], x["vol"],
-                      x["pnl"], x["equity"]] for x in taken]
+                      x["pnl"], x["equity"], x["lev"]] for x in taken]
     out_path = out_path or os.path.join(mz.DATA_DIR, "sniper_bt.json")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

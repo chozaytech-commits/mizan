@@ -83,3 +83,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-14 23:45:44,0xf517…c032,ETH,add,-9963778,-501614,25,1382.47,2792.4927926061,0xf517…c032 raised ETH short from $0.5M to $10.0M at 25x
 2026-12-14 23:58:04,0x64b7…9da9,BTC,add,-12433962,-3291485,39,45630.1,117310.8497976984,0x64b7…9da9 raised BTC short from $3.3M to $12.4M at 39x
 2026-12-15 01:24:21,0x519c…6a47,BTC,add,-11399500,-6837600,20,45551.4,137007.4927276286,0x519c…6a47 raised BTC short from $6.8M to $11.4M at 20x
+2026-12-15 02:25:31,0xecb6…2b00,BTC,cut,-5029504,-16002312,20,45517.1,322107.8389835053,0xecb6…2b00 cut BTC short from $16.0M to $5.0M

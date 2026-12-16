@@ -26,3 +26,5 @@ id,time_utc,sleeve,side,symbol,qty,price,value_usd,fee_usd,realized_pnl_usd,reas
 25,2026-12-11 00:11:01,longshort,sell,SOL,6.647383590464339,57.822120000000005,384.3658,0.3844,,"short 0L/9S of 9, vol 92%",perp
 26,2026-12-15 00:10:08,longshort,sell,ETH,0.23539205804687438,1385.33328,326.0965,0.3261,,"short 0L/8S of 9, vol 76%",perp
 27,2026-12-15 00:10:08,longshort,sell,SOL,3.698850814897499,55.78416,206.3373,0.2063,,"short 0L/9S of 9, vol 85%",perp
+28,2026-12-16 00:00:01,longshort,sell,BTC,0.007746165657519818,44192.063700000006,342.319,0.3423,,"short 0L/9S of 9, vol 84%",perp
+29,2026-12-16 00:00:01,longshort,sell,ETH,0.19205708937708224,1377.4711499999999,264.5531,0.2646,,"short 0L/9S of 9, vol 74%",perp

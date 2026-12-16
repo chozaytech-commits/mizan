@@ -136,3 +136,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-16 15:03:09,0xecb6…2b00,ETH,cut,-10187720,-15815929,15,1377.8,4986.9606583317,0xecb6…2b00 cut ETH short from $15.8M to $10.2M
 2026-12-16 15:27:43,0xecb6…2b00,ETH,cut,-5751928,-9975269,15,1376.44,7779.1083477975,0xecb6…2b00 cut ETH short from $10.0M to $5.8M
 2026-12-16 15:52:12,0x007d…67a0,ETH,cut,-11884318,-19675500,25,1462.47,2812.8070504301,0x007d…67a0 cut ETH short from $19.7M to $11.9M
+2026-12-16 16:04:29,0x007d…67a0,ETH,cut,-3086398,-11884318,25,1462.47,7235.0655709276,0x007d…67a0 cut ETH short from $11.9M to $3.1M

@@ -123,3 +123,5 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-16 03:04:08,0x469e…58a5,ETH,open,6988000,0,25,1399.07,,0x469e…58a5 opened a $7.0M ETH long at 25x
 2026-12-16 07:45:45,0xecb6…2b00,BTC,cut,4169753,9456957,20,44668.8,,0xecb6…2b00 cut BTC long from $9.5M to $4.2M
 2026-12-16 07:57:51,0xecb6…2b00,BTC,flip,-2450214,4169753,20,44502.0,526685.9491829647,0xecb6…2b00 flipped BTC from long to $2.5M short at 20x
+2026-12-16 09:19:06,0xf517…c032,BTC,add,24475443,9628574,40,44066.5,24391.1740871837,0xf517…c032 raised BTC long from $9.6M to $24.5M at 40x
+2026-12-16 09:19:06,0xecb6…2b00,BTC,cut,-797187,-5260664,20,43974.3,1559501.671603102,0xecb6…2b00 cut BTC short from $5.3M to $0.8M

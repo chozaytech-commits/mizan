@@ -178,3 +178,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-17 18:20:19,0xc26c…b8f4,ETH,close,0,4041044,,,,0xc26c…b8f4 closed a $4.0M ETH long
 2026-12-17 18:32:38,0xf517…c032,BTC,flip,1104907,-3438171,40,46202.9,,0xf517…c032 flipped BTC from short to $1.1M long at 40x
 2026-12-17 18:32:38,0xecb6…2b00,BTC,add,6586466,4266863,20,46172.4,,0xecb6…2b00 raised BTC long from $4.3M to $6.6M at 20x
+2026-12-17 18:45:00,0xf517…c032,BTC,add,10650607,1104907,40,46240.5,15931.3577186742,0xf517…c032 raised BTC long from $1.1M to $10.7M at 40x

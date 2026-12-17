@@ -162,3 +162,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-17 09:27:08,0x15a4…dfdb,BTC,close,0,-8985600,,,,0x15a4…dfdb closed a $9.0M BTC short
 2026-12-17 10:32:20,0xf517…c032,ETH,add,-42738727,-24494539,25,1411.59,1721.0710387412,0xf517…c032 raised ETH short from $24.5M to $42.7M at 25x
 2026-12-17 10:32:20,0xecb6…2b00,BTC,flip,-2119441,3898425,20,45604.2,566592.7811325075,0xecb6…2b00 flipped BTC from long to $2.1M short at 20x
+2026-12-17 13:00:11,0xecb6…2b00,BTC,cut,-3844666,-6794369,20,45697.0,330713.6395634964,0xecb6…2b00 cut BTC short from $6.8M to $3.8M

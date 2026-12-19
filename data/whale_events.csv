@@ -242,3 +242,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-19 15:39:20,0xf517…c032,BTC,add,4428052,1318144,40,47312.6,,0xf517…c032 raised BTC long from $1.3M to $4.4M at 40x
 2026-12-19 16:04:45,0x65a0…23af,ETH,close,0,8230663,,,,0x65a0…23af closed a $8.2M ETH long
 2026-12-19 17:07:43,0x65a0…23af,ETH,open,6013516,0,5,1564.41,1276.7198712643,0x65a0…23af opened a $6.0M ETH long at 5x
+2026-12-19 18:22:26,0x65a0…23af,ETH,close,0,5923688,,,,0x65a0…23af closed a $5.9M ETH long

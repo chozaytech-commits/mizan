@@ -235,3 +235,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-19 07:46:50,0xf517…c032,BTC,cut,9339490,16649362,40,47171.1,18680.0980728096,0xf517…c032 cut BTC long from $16.6M to $9.3M
 2026-12-19 07:59:16,0x9c6a…a4ed,ETH,close,0,10846177,,,,0x9c6a…a4ed closed a $10.8M ETH long
 2026-12-19 07:59:16,0xf517…c032,BTC,cut,4686429,9339490,40,47171.1,,0xf517…c032 cut BTC long from $9.3M to $4.7M
+2026-12-19 08:11:52,0xf517…c032,BTC,cut,444651,4686429,40,47270.0,,0xf517…c032 cut BTC long from $4.7M to $0.4M

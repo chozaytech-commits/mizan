@@ -339,3 +339,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-22 12:19:54,0xecb6…2b00,BTC,flip,-2324493,4056259,20,45413.4,619123.5138637918,0xecb6…2b00 flipped BTC from long to $2.3M short at 20x
 2026-12-22 13:59:52,0xecb6…2b00,BTC,flip,8673599,-2221133,20,45081.1,,0xecb6…2b00 flipped BTC from short to $8.7M long at 20x
 2026-12-22 14:12:40,0xf517…c032,BTC,open,4995866,0,40,45349.9,,0xf517…c032 opened a $5.0M BTC long at 40x
+2026-12-22 14:37:45,0xf517…c032,BTC,close,0,4997299,,,,0xf517…c032 closed a $5.0M BTC long

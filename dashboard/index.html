@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="22">
+<meta name="build" content="23">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -177,6 +177,12 @@ body:not(.sn) #snPage{display:none}
 .wh th{color:var(--muted);font-weight:500;text-align:start;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .wh td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .whx{overflow-x:auto}
+.sbsum{margin-top:10px;padding:11px 13px;border:1px solid var(--line);border-inline-start:3px solid #e8b84a;border-radius:10px;background:var(--panel2);line-height:1.8;font-size:13px;color:var(--text)}
+.sbh{margin-top:18px;font-weight:600;font-size:13px;color:var(--text)}
+.fold{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel2)}
+.fold>summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:13px;color:var(--text)}
+.fold[open]{padding-bottom:12px}
+.ybar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle}
 .wmv{padding:7px 0;border-top:1px solid var(--line);font-size:12px;display:flex;gap:8px;justify-content:space-between}
 .split2{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:6px;gap:2px}
 .split2 i{display:block;height:100%}
@@ -219,18 +225,28 @@ body:not(.sn) #snPage{display:none}
       <div id="snTrades"></div>
       <h2 style="margin-top:16px"><span data-i18n="sb_title"></span></h2>
       <div class="sub" id="sbSub"></div>
+      <div class="sbsum" id="sbSum" style="display:none"></div>
       <div class="obt" id="sbTiles"></div>
-      <div id="sbCurve" style="margin-top:10px"></div>
+      <div class="sbh" data-i18n="sb_h_curve"></div>
+      <div id="sbCurve" style="margin-top:6px"></div>
+      <div class="sbh" data-i18n="sb_h_years"></div>
       <div class="whx"><table class="wh" id="sbYears"></table></div>
-      <h2 style="margin-top:16px"><span data-i18n="sl_title"></span></h2>
-      <div class="sub" data-i18n="sl_sub"></div>
-      <div class="whx"><table class="wh" id="sbLevs"></table></div>
-      <h2 style="margin-top:16px"><span data-i18n="ss_title"></span></h2>
-      <div class="sub" data-i18n="ss_sub"></div>
-      <div class="whx"><table class="wh" id="sbShorts"></table></div>
-      <h2 style="margin-top:16px"><span data-i18n="sb_list"></span></h2>
-      <div class="whx" style="max-height:420px;overflow:auto"><table class="wh" id="sbTrades"></table></div>
-      <div class="sub" style="margin-top:8px" id="sbNote"></div>
+      <div class="sbh" data-i18n="sb_h_months"></div>
+      <div class="sub" data-i18n="sb_m_sub"></div>
+      <div class="whx"><table class="wh" id="sbMonths"></table></div>
+      <div class="sbh" data-i18n="sb_h_dd"></div>
+      <div class="sub" data-i18n="sb_dd_sub"></div>
+      <div class="whx"><table class="wh" id="sbDD"></table></div>
+      <div class="sbh" data-i18n="sb_h_coins"></div>
+      <div class="whx"><table class="wh" id="sbCoins"></table></div>
+      <details class="fold"><summary data-i18n="sl_title"></summary>
+        <div class="sub" data-i18n="sl_sub"></div>
+        <div class="whx"><table class="wh" id="sbLevs"></table></div>
+      </details>
+      <details class="fold"><summary id="sbListH"></summary>
+        <div class="whx" style="max-height:420px;overflow:auto"><table class="wh" id="sbTrades"></table></div>
+        <div class="sub" style="margin-top:8px" id="sbNote"></div>
+      </details>
       <h2 style="margin-top:16px"><span data-i18n="sn_why"></span></h2>
       <div class="sub" id="snWhy" style="line-height:1.7"></div>
     </div>
@@ -1018,11 +1034,12 @@ Object.assign(I18N.en, {
   sb_sub:a=>`The same rule replayed on real hourly prices of BTC, ETH and SOL from ${a.from} to ${a.to}. Calculated ${a.gen}.`,
   sb_acc:"Profit with $10,000 behind every trade", sb_acc2:a=>`${a.n} trades, each up to ${a.pos} (${a.lev}x), profits not reinvested. About ${a.y} a year.`, sb_dd:"Deepest fall from a peak", sb_dd2:a=>`worst single trade −${a.w} · ${a.s} stopped out`,
   sb_edge:"Average per trade, no leverage", sb_tr:"trades", sb_win:"winners", sb_split:"On data it had never seen", sb_split2:a=>`vs ${a.tr} on the years used to choose the rule (${a.n1} / ${a.n2} trades)`,
-  sb_log:"account with profits reinvested (log scale) · dashed = starting $10,000", sb_y:"Year / coin", sb_ypnl:"Profit / loss", sb_yend:"Running total", sb_yavg:"Avg per trade", sb_d:"Date", sb_c:"Coin", sb_px:"In → out", sb_r:"Result on the coin", sb_pnl:"Profit / loss", sb_eq:"Account after it",
+  sb_log:"account with profits reinvested (log scale) · dashed = starting $10,000", sb_y:"Year", sb_ypnl:"Profit / loss", sb_yend:"Running total", sb_yavg:"Avg per trade", sb_d:"Date", sb_c:"Coin", sb_px:"In → out", sb_r:"Result on the coin", sb_pnl:"Profit / loss", sb_eq:"Account after it",
   sb_note:"How to read the table: the result on the coin is multiplied by that trade\u0027s leverage (shown next to it) to give the effect on the account. Up to two trades can be open together, and the account column shows the balance once that trade has closed. Small percentages add up to a large sum because each win enlarges the next trade; with a fixed $10,000 behind every trade the same trades add up to the smaller figure in the first box. Fills are at the next hour opening price, 0.065% cost each side plus funding; inside a candle the stop is assumed hit first. At large sizes real orders would move the price, which the test ignores. A test is not a promise: the live account above is the real exam.",
-  sl_title:"Why two smaller trades with a loss cap", sl_sub:"The same signals, sized in different ways, with profits reinvested. Before 14 Dec 2026 the sniper put everything into one trade at 5x: on Binance data a single such trade lost 38% of the account, because after a giant candle the stop sits very far away. Splitting into two trades and capping the loss per trade cut the deepest fall and the worst trade. These are test figures, not promises.", sl_lev:"Leverage", sl_final:"$10,000 became", sl_worst:"Worst single trade",
-  ss_title:"Betting on a fall (short): tested and rejected", ss_sub:"Each idea was run on 2023 to 2026 with the same costs, 4-hour hold. A short had to make money on both the data used for choosing and the later unseen data. None did, so the sniper only buys. Research run on 11 Dec 2026.", ss_idea:"Short idea", ss_tr:"Avg per trade, 2023 to mid-2025", ss_te:"Avg per trade, after", ss_no:"rejected", ss_v:"Verdict",
-  ss_1:"Sell after a crash candle (4x move, 3x volume) in a downtrend", ss_2:"Sell when a bounce fails in a downtrend", ss_3:"Sell a break below the 48-hour low on 2x volume in a downtrend", ss_4:"Sell after a crash candle when the trend is not down", ss_5:"The opposite: buy the crash for a 4-hour bounce (also fails)",
+  sl_title:"Why two smaller trades with a loss cap", sl_sub:"The same signals, sized in different ways, with profits reinvested. Before 14 Dec 2026 the sniper put everything into one trade at 5x: on Binance data a single such trade lost 38% of the account, because after a giant candle the stop sits very far away. In this test, splitting into two trades with a loss cap cut the worst single trade from 18% to 13%; it did not change the deepest fall, and the cap gave up part of the profit (compare the row without a cap). These are test figures, not promises.", sl_lev:"Leverage", sl_final:"$10,000 became", sl_worst:"Worst single trade",
+  sb_h_curve:"How the account grew", sb_h_years:"Year by year", sb_h_coins:"By coin (every signal, no leverage)", sb_bar:"Size", sb_wins:"Winners", sb_listn:n=>`Every trade in the test (${n}): tap to open`,
+  sb_h_months:"Month by month (account with profits reinvested)", sb_m_sub:"Each cell is the change in the account from the trades entered that month. An empty cell means no trade.", sb_tot:"Year", sb_h_dd:"The 5 deepest falls and how long they lasted", sb_dd_sub:"A fall runs from a peak in the account until the account is back above that peak.", dd_depth:"Fall", dd_from:"Peak", dd_low:"Bottom", dd_back:"Back at the peak", dd_days:"Length", dd_open:"not yet", dd_d:n=>`${n} days`,
+  sb_sum:a=>`<b>In short:</b> over ${a.yrs} years the sniper took ${a.n} trades and ${a.win}% of them made money. With profits reinvested, $10,000 became <b>${a.final}</b>. ${a.yp} of ${a.yn} years ended in profit. Hardest stretch: the account fell ${a.dd}% from its peak, and the worst single trade took ${a.worst}% of it. This is a test on the past, not a promise.`,
   sn_px:"Price", sn_avg:"20-day average", sn_above:p=>`${p}% above it`, sn_below:p=>`${p}% below it, must climb above first`, sn_near:p=>`only ${p}% below it: close`, sn_leg:"solid = price · dashed = 20-day average · last 7 days",
   sn_s_go:"All 5 met: entering", sn_s_wait:"Ready: waiting for the shock candle", sn_s_no:n=>`Not ready: ${n} missing`, sn_candle:a=>`last closed hourly candle: ${a} · green = met, grey = not yet`,
   sn_r_move:"Strong up-move in one hour", sn_r_vol:"Heavy volume in that hour", sn_r_up:"Price above its 20-day average", sn_r_calm:"Market calm before it", sn_r_wd:"Weekday (Mon to Fri, UTC)", sn_yes:"yes", sn_no:"no", sn_calm_no:"no, too choppy", sn_wd_next:d=>`no, from ${d}`,
@@ -1038,7 +1055,7 @@ Object.assign(I18N.en, {
   sn_trades:"Its trades", sn_none:"No trade yet.", sn_x_stop:"stopped out", sn_x_time:"sold at the time limit", sn_x_news:"sold on bad news", sn_why:"The rule and the evidence",
   sn_rule:a=>`<b>Rule (5 conditions together):</b> an hourly candle closes up by more than ${a.move} times the normal hourly move, on more than ${a.vol} times normal volume, with the price above its 20-day average, after a calmer-than-usual market, on a weekday (Monday to Friday, UTC). Then: buy, sell after ${a.hold_h} hours, stop ${a.stop} normal moves below the entry. <b>Size:</b> up to ${a.slots||1} trades at once on different coins, each ${a.lev} times the balance${a.loss_cap ? `, made smaller when its stop would cost more than ${Math.round(a.loss_cap*100)}% of the balance` : ""}.`,
   sn_res:a=>`<b>How it was chosen:</b> 6,938 combinations of 14 conditions were tried on BTC, ETH and SOL hourly prices since January 2020. The choice was made on 2020 to 2023 only (${a.tr} per trade), then checked on 2024 to 2026, which it had never seen (${a.te}). Overall ${a.n} trades, average ${a.avg} per trade after costs and before leverage (t = ${a.t}, ${a.win}% winners). By year: ${a.y}. Worst trade ${a.worst}.`,
-  sn_fail:"<b>Replaced:</b> the first rule (4x move, 3x volume, 4 hours, nothing else) lost money in 2020 and 2022 once the test was extended. <b>Tried and rejected:</b> 18 extra filters (RSI, VWAP, Bollinger width, efficiency ratio, trading sessions, relative strength and others), GARCH volatility, take-profits, trailing and break-even stops, more coins, every short idea, and weekend signals. <b>Accepted:</b> holding 16 hours instead of 8, which did better on the years used to choose, on the unseen years and on coins the rule had never seen.",
+  sn_fail:"<b>Replaced:</b> the first rule (4x move, 3x volume, 4 hours, nothing else) lost money in 2020 and 2022 once the test was extended. <b>Tried and rejected:</b> 18 extra filters (RSI, VWAP, Bollinger width, efficiency ratio, trading sessions, relative strength and others), GARCH volatility, take-profits, trailing and break-even stops, more coins, and weekend signals. <b>Accepted:</b> holding 16 hours instead of 8, which did better on the years used to choose, on the unseen years and on coins the rule had never seen.",
   sn_loop:a=>`<b>Speed:</b> it checks prices, the stop and the trigger every 10 seconds between runs (last session: ${a.n} checks in ${a.min} minutes, ${a.errs} failed, ended ${a.ago}). There is a gap of a minute or two each time GitHub starts the next job. While a trade is open it reads new headlines every minute and can sell early on clearly bad news (${a.nc} headline checks so far); that guard is not tested.`,
   sn_warn:"<b>Be careful:</b> picking the best of thousands of combinations always flatters the past. When the same rule was run on six coins it had never seen (LTC, LINK, ADA, DOGE, AVAX, BCH) it still made money but far less (+0.59% per trade, and DOGE lost), so expect less than the figures above. The real proof is the live account. Whales, order book and the AI desk are written next to each trade but do not decide anything yet, because they have no history to test.",
   ob_live:"Live, refreshes every 30 seconds while you look at it.",
@@ -1090,11 +1107,12 @@ Object.assign(I18N.ar, {
   sb_sub:a=>`نفس القاعدة مُعادة على أسعار حقيقية بالساعة لـ BTC و ETH و SOL من ${a.from} إلى ${a.to}. حُسب ${a.gen}.`,
   sb_acc:"الربح بـ10,000$ خلف كل صفقة", sb_acc2:a=>`${a.n} صفقة، كل واحدة حتى ${a.pos} (${a.lev}x)، والأرباح لا يُعاد استثمارها. نحو ${a.y} في السنة.`, sb_dd:"أعمق نزول من القمة", sb_dd2:a=>`أسوأ صفقة −${a.w} · ${a.s} بوقف خسارة`,
   sb_edge:"متوسط الصفقة بدون رافعة", sb_tr:"صفقة", sb_win:"رابحة", sb_split:"على بيانات لم يرها", sb_split2:a=>`مقابل ${a.tr} على السنوات التي اختيرت منها القاعدة (${a.n1} / ${a.n2} صفقة)`,
-  sb_log:"الحساب مع إعادة استثمار الأرباح (مقياس لوغاريتمي) · المنقّط = البداية 10,000$", sb_y:"السنة / العملة", sb_ypnl:"الربح / الخسارة", sb_yend:"الإجمالي حتى نهايتها", sb_yavg:"متوسط الصفقة", sb_d:"التاريخ", sb_c:"العملة", sb_px:"دخول → خروج", sb_r:"النتيجة على العملة", sb_pnl:"الربح / الخسارة", sb_eq:"الحساب بعدها",
+  sb_log:"الحساب مع إعادة استثمار الأرباح (مقياس لوغاريتمي) · المنقّط = البداية 10,000$", sb_y:"السنة", sb_ypnl:"الربح / الخسارة", sb_yend:"الإجمالي حتى نهايتها", sb_yavg:"متوسط الصفقة", sb_d:"التاريخ", sb_c:"العملة", sb_px:"دخول → خروج", sb_r:"النتيجة على العملة", sb_pnl:"الربح / الخسارة", sb_eq:"الحساب بعدها",
   sb_note:"طريقة قراءة الجدول: النتيجة على العملة تُضرب في رافعة تلك الصفقة (مكتوبة بجانبها) فتعطي أثرها على الحساب. قد تكون صفقتان مفتوحتين معاً، وعمود الحساب يعرض الرصيد بعد إغلاق تلك الصفقة. النسب الصغيرة تتحول إلى مبلغ كبير لأن كل ربح يكبّر الصفقة التالية؛ أما بـ10,000$ ثابتة خلف كل صفقة فنفس الصفقات تجمع الرقم الأصغر في المربع الأول. التنفيذ بسعر افتتاح الساعة التالية، بتكلفة 0.065% لكل جهة مع التمويل؛ وداخل الشمعة نفترض أن الوقف يُضرب أولاً. مع المبالغ الكبيرة الأوامر الحقيقية تحرّك السعر، والاختبار يتجاهل ذلك. الاختبار ليس وعداً: الحساب الحي بالأعلى هو الامتحان الحقيقي.",
-  sl_title:"لماذا صفقتان أصغر مع سقف خسارة", sl_sub:"نفس الإشارات بطرق مختلفة لتحديد الحجم، مع إعادة استثمار الأرباح. قبل 14 ديسمبر 2026 كان القنّاص يضع كل شيء في صفقة واحدة برافعة 5x: وعلى بيانات Binance خسرت صفقة واحدة كهذه 38% من الحساب، لأن الوقف بعد الشمعة العملاقة يصير بعيداً جداً. التقسيم إلى صفقتين ووضع سقف لخسارة كل صفقة قلّل أعمق نزول وأسوأ صفقة. هذه أرقام اختبار وليست وعوداً.", sl_lev:"الرافعة", sl_final:"الـ10,000$ صارت", sl_worst:"أسوأ صفقة واحدة",
-  ss_title:"المراهنة على النزول (شورت): اختُبرت ورُفضت", ss_sub:"كل فكرة شُغّلت على 2023 إلى 2026 بنفس التكاليف، مدة 4 ساعات. الشرط أن تربح في بيانات الاختيار وفي البيانات اللاحقة معاً. لم تنجح أي واحدة، لذلك القنّاص يشتري فقط. أُجري البحث في 11 ديسمبر 2026.", ss_idea:"فكرة الشورت", ss_tr:"متوسط الصفقة، 2023 إلى منتصف 2025", ss_te:"متوسط الصفقة، بعدها", ss_no:"مرفوضة", ss_v:"الحكم",
-  ss_1:"بيع بعد شمعة انهيار (حركة 4x وحجم 3x) في ترند نازل", ss_2:"بيع عند فشل الارتداد في ترند نازل", ss_3:"بيع كسر قاع 48 ساعة بحجم 2x في ترند نازل", ss_4:"بيع بعد شمعة انهيار والترند ليس نازلاً", ss_5:"العكس: شراء الانهيار لارتداد 4 ساعات (فشل أيضاً)",
+  sl_title:"لماذا صفقتان أصغر مع سقف خسارة", sl_sub:"نفس الإشارات بطرق مختلفة لتحديد الحجم، مع إعادة استثمار الأرباح. قبل 14 ديسمبر 2026 كان القنّاص يضع كل شيء في صفقة واحدة برافعة 5x: وعلى بيانات Binance خسرت صفقة واحدة كهذه 38% من الحساب، لأن الوقف بعد الشمعة العملاقة يصير بعيداً جداً. في هذا الاختبار، التقسيم إلى صفقتين مع سقف الخسارة نزّل أسوأ صفقة من 18% إلى 13%؛ لم يغيّر أعمق نزول، والسقف أخذ جزءاً من الربح (قارن الصف بدون سقف). هذه أرقام اختبار وليست وعوداً.", sl_lev:"الرافعة", sl_final:"الـ10,000$ صارت", sl_worst:"أسوأ صفقة واحدة",
+  sb_h_curve:"كيف كبر الحساب", sb_h_years:"سنة بسنة", sb_h_coins:"حسب العملة (كل الإشارات، بدون رافعة)", sb_bar:"الحجم", sb_wins:"الرابحة", sb_listn:n=>`كل صفقات الاختبار (${n}): اضغط للعرض`,
+  sb_h_months:"شهر بشهر (الحساب مع إعادة استثمار الأرباح)", sb_m_sub:"كل خانة هي تغيّر الحساب من الصفقات التي دخلها في ذلك الشهر. الخانة الفارغة تعني لا توجد صفقات.", sb_tot:"السنة", sb_h_dd:"أعمق 5 نزولات وكم استمرت", sb_dd_sub:"النزول يبدأ من قمة في الحساب وينتهي لما يرجع الحساب فوق تلك القمة.", dd_depth:"النزول", dd_from:"القمة", dd_low:"القاع", dd_back:"رجع للقمة", dd_days:"المدة", dd_open:"لم يرجع بعد", dd_d:n=>`${n} يوم`,
+  sb_sum:a=>`<b>الخلاصة:</b> خلال ${a.yrs} سنوات دخل القنّاص ${a.n} صفقة، و${a.win}% منها رابحة. مع إعادة استثمار الأرباح، الـ10,000$ صارت <b>${a.final}</b>. ${a.yp} من ${a.yn} سنوات انتهت بربح. أصعب فترة: نزل الحساب ${a.dd}% من قمته، وأسوأ صفقة واحدة أخذت ${a.worst}% منه. هذا اختبار على الماضي وليس وعداً.`,
   sn_px:"السعر", sn_avg:"متوسط 20 يوماً", sn_above:p=>`فوقه بـ${p}%`, sn_below:p=>`تحته بـ${p}%، لازم يطلع فوقه أولاً`, sn_near:p=>`تحته بـ${p}% فقط: قريب`, sn_leg:"الخط المتصل = السعر · المنقّط = متوسط 20 يوماً · آخر 7 أيام",
   sn_s_go:"الخمسة مكتملة: يدخل الآن", sn_s_wait:"جاهز: ينتظر شمعة الصدمة", sn_s_no:n=>`غير جاهز: ناقص ${n}`, sn_candle:a=>`آخر شمعة ساعة مغلقة: ${a} · الأخضر = متحقق، الرصاصي = لم يتحقق بعد`,
   sn_r_move:"حركة صاعدة قوية في ساعة", sn_r_vol:"حجم تداول كبير في نفس الساعة", sn_r_up:"السعر فوق متوسط 20 يوماً", sn_r_calm:"السوق هادئ قبلها", sn_r_wd:"يوم عمل (الاثنين إلى الجمعة UTC)", sn_yes:"نعم", sn_no:"لا", sn_calm_no:"لا، متذبذب", sn_wd_next:d=>`لا، يبدأ ${d}`,
@@ -1110,7 +1128,7 @@ Object.assign(I18N.ar, {
   sn_trades:"صفقاته", sn_none:"لا توجد صفقات بعد.", sn_x_stop:"وقف خسارة", sn_x_time:"بيع بانتهاء المدة", sn_x_news:"بيع بسبب خبر سيئ", sn_why:"القاعدة والدليل",
   sn_rule:a=>`<b>القاعدة (5 شروط معاً):</b> شمعة ساعة تغلق صاعدة بأكثر من ${a.move} أضعاف الحركة المعتادة، بحجم تداول أكثر من ${a.vol} أضعاف المعتاد، والسعر فوق متوسط 20 يوماً، بعد سوق أهدأ من المعتاد، وفي يوم عمل (الاثنين إلى الجمعة بتوقيت UTC). عندها: يشتري، يبيع بعد ${a.hold_h} ساعة، والوقف ${a.stop} حركات معتادة تحت سعر الدخول. <b>الحجم:</b> حتى ${a.slots||1} صفقات معاً على عملات مختلفة، كل واحدة ${a.lev} أضعاف الرصيد${a.loss_cap ? `، وتُصغَّر إذا كان وقفها سيكلّف أكثر من ${Math.round(a.loss_cap*100)}% من الرصيد` : ""}.`,
   sn_res:a=>`<b>كيف اختيرت:</b> جُرّبت 6,938 تركيبة من 14 شرطاً على أسعار BTC و ETH و SOL بالساعة منذ يناير 2020. الاختيار تم على 2020 إلى 2023 فقط (${a.tr} للصفقة)، ثم فُحص على 2024 إلى 2026 التي لم يرها (${a.te}). الإجمالي ${a.n} صفقة، بمتوسط ${a.avg} للصفقة بعد التكاليف وقبل الرافعة (t = ${a.t}، ${a.win}% رابحة). حسب السنة: ${a.y}. أسوأ صفقة ${a.worst}.`,
-  sn_fail:"<b>استُبدلت:</b> القاعدة الأولى (حركة 4x وحجم 3x و4 ساعات بدون شروط أخرى) خسرت في 2020 و2022 لما مُدّد الاختبار. <b>جُرّب ورُفض:</b> 18 فلتراً إضافياً (RSI و VWAP وعرض بولنجر ونسبة الكفاءة وجلسات التداول والقوة النسبية وغيرها)، تذبذب GARCH، جني الربح، الوقف المتحرك ووقف التعادل، عملات أكثر، كل أفكار الشورت، وإشارات نهاية الأسبوع. <b>قُبل:</b> مدة 16 ساعة بدل 8، لأنها أفضل في سنوات الاختيار وفي السنوات التي لم يرها وعلى عملات لم ترها القاعدة.",
+  sn_fail:"<b>استُبدلت:</b> القاعدة الأولى (حركة 4x وحجم 3x و4 ساعات بدون شروط أخرى) خسرت في 2020 و2022 لما مُدّد الاختبار. <b>جُرّب ورُفض:</b> 18 فلتراً إضافياً (RSI و VWAP وعرض بولنجر ونسبة الكفاءة وجلسات التداول والقوة النسبية وغيرها)، تذبذب GARCH، جني الربح، الوقف المتحرك ووقف التعادل، عملات أكثر، وإشارات نهاية الأسبوع. <b>قُبل:</b> مدة 16 ساعة بدل 8، لأنها أفضل في سنوات الاختيار وفي السنوات التي لم يرها وعلى عملات لم ترها القاعدة.",
   sn_loop:a=>`<b>السرعة:</b> يفحص الأسعار والوقف وشرط الدخول كل 10 ثوانٍ بين التشغيلات (آخر جلسة: ${a.n} فحص في ${a.min} دقيقة، فشل ${a.errs}، انتهت ${a.ago}). توجد فجوة دقيقة إلى دقيقتين كل مرة يبدأ GitHub المهمة التالية. وأثناء الصفقة يقرأ العناوين الجديدة كل دقيقة ويقدر يبيع مبكراً عند خبر سيئ واضح (${a.nc} فحص أخبار حتى الآن)؛ هذا الحارس غير مُختبَر.`,
   sn_warn:"<b>انتبه:</b> اختيار الأفضل من بين آلاف التركيبات يجمّل الماضي دائماً. لما شُغّلت نفس القاعدة على ست عملات لم ترها (LTC و LINK و ADA و DOGE و AVAX و BCH) ربحت لكن أقل بكثير (+0.59% للصفقة، و DOGE خسرت)، فتوقّع أقل من الأرقام بالأعلى. الدليل الحقيقي هو الحساب الحي. الحيتان ودفتر الأوامر وفريق الذكاء تُسجَّل بجانب كل صفقة لكنها لا تقرر شيئاً بعد، لأنه لا يوجد لها تاريخ يُختبر.",
   ob_live:"مباشر، يتحدّث كل 30 ثانية ما دمت تشاهده.",
@@ -1411,25 +1429,37 @@ function renderSniperBt(){
   const tile = (k, v, extra) => `<div>${k}<b class="num">${v}</b>${extra||""}</div>`;
   const LV = SB.rule.lev, BASE = a.start, FX = (lev => { let cum = 0, pk = 0, dd = 0, worst = 0; const curve = [[SB.from, 0]], years = {}, rows = []; for (const x of SB.trades){ const pnl = Math.max(-BASE, BASE*lev*(x[10]||LV)/LV*x[4]); cum += pnl; worst = Math.min(worst, pnl); pk = Math.max(pk, cum); dd = Math.max(dd, pk-cum); curve.push([x[0], cum]); const y = new Date(x[0]*1000).getUTCFullYear(), g = years[y] = years[y] || {n:0, pnl:0, end:0}; g.n++; g.pnl += pnl; g.end = cum; rows.push([pnl, cum]); } return {tot:cum, dd, worst, curve, years, rows}; });
   const F1 = FX(LV), nYears = (SB.to-SB.from)/31557600;
-  $("sbTiles").innerHTML = tile(t("sb_acc"), `<span class="${cls(F1.tot)}">${signed(F1.tot)}</span>`, `<span>${t("sb_acc2", {n:a.n, lev:LV, y:usd(F1.tot/nYears), pos:usd(BASE*LV)})}</span>`)
+  const yv = Object.values(a.years || {}), wp = a.worst_pct != null ? a.worst_pct : ((SB.levs||{})[LV]||{}).worst;
+  $("sbSum").style.display = ""; $("sbSum").innerHTML = t("sb_sum", {yrs:nYears.toFixed(1), n:a.n, win:Math.round((a.win != null ? a.win : e.win)*100), final:usd(a.final), yp:yv.filter(y => y.pnl > 0).length, yn:yv.length, dd:Math.round(a.max_dd*100), worst:wp == null ? "·" : Math.abs(wp*100).toFixed(0)});
+  $("sbTiles").innerHTML = tile(t("sb_re"), `${usd(a.start)} → <span class="${cls(a.final-a.start)}">${usd(a.final)}</span>`, `<span>${t("sb_re2", Math.round(a.max_dd*100))}</span>`)
+    + tile(t("sb_acc"), `<span class="${cls(F1.tot)}">${signed(F1.tot)}</span>`, `<span>${t("sb_acc2", {n:a.n, lev:LV, y:usd(F1.tot/nYears), pos:usd(BASE*LV)})}</span>`)
     + tile(t("sb_dd"), `<span class="down">−${usd(F1.dd)}</span>`, `<span>${t("sb_dd2", {w:usd(-F1.worst), s:a.stops})}</span>`)
-    + tile(t("sb_re"), `${usd(a.start)} → <span class="${cls(a.final-a.start)}">${usd(a.final)}</span>`, `<span>${t("sb_re2", Math.round(a.max_dd*100))}</span>`)
     + tile(t("sb_edge"), `<span class="${cls(e.avg)}">${p2(e.avg)}</span>`, `<span class="num">${e.n} ${t("sb_tr")} · ${Math.round(e.win*100)}% ${t("sb_win")} · t ${e.t}</span>`)
     + tile(t("sb_split"), `<span class="${cls(e.test.avg||0)}">${p2(e.test.avg)}</span>`, `<span class="num">${t("sb_split2", {tr:p2(e.train.avg), n1:e.train.n, n2:e.test.n})}</span>`);
   const CU = a.curve, v = CU.map(q => Math.log(q[1])), mn = Math.min(...v), mx = Math.max(...v), W = 600, H = 150, t0 = CU[0][0], t1 = CU[CU.length-1][0];
   const X = q => ((q[0]-t0)/((t1-t0)||1)*W).toFixed(1), Y = y => (H-4-(y-mn)/((mx-mn)||1)*(H-8)).toFixed(1), y0 = Y(Math.log(a.start));
-  $("sbCurve").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr" role="img" aria-label="${t("sb_acc")}"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#3a4658" stroke-dasharray="3 4"/><polyline fill="none" stroke="#e8b84a" stroke-width="2" stroke-linejoin="round" points="${CU.map((q,i) => X(q)+","+Y(v[i])).join(" ")}"/></svg><div class="sub num" style="display:flex;justify-content:space-between;direction:ltr"><span>${d(t0)}</span><span>${t("sb_log")}</span><span>${d(t1)}</span></div>`;
-  $("sbYears").innerHTML = `<tr><th>${t("sb_y")}</th><th>${t("sb_tr")}</th><th>${t("sb_ypnl")}</th><th>${t("sb_yend")}</th><th>${t("sb_yre")}</th><th>${t("sb_yavg")}</th></tr>`
-    + Object.entries(F1.years).map(([y, r]) => `<tr><td class="num">${y}</td><td class="num">${r.n}</td><td class="num ${cls(r.pnl)}">${signed(r.pnl)}</td><td class="num ${cls(r.end)}">${signed(r.end)}</td><td class="num">${a.years[y] ? usd(a.years[y].end) : "·"}</td><td class="num ${cls((e.years[y]||{}).avg||0)}">${p2((e.years[y]||{}).avg)}</td></tr>`).join("")
-    + Object.entries(e.coins).map(([c, r]) => `<tr><td>${esc(c)}</td><td class="num">${r.n}</td><td></td><td></td><td></td><td class="num ${cls(r.avg||0)}">${p2(r.avg)}</td></tr>`).join("");
+  $("sbCurve").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr" role="img" aria-label="${t("sb_acc")}"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#3a4658" stroke-dasharray="3 4"/><polyline fill="none" stroke="#e8b84a" stroke-width="2" stroke-linejoin="round" points="${CU.map((q,i) => X(q)+","+Y(v[i])).join(" ")}"/></svg><div class="sub num" style="display:flex;justify-content:space-between;direction:ltr"><span>${d(t0)}</span><span>${d(t1)}</span></div><div class="sub">${t("sb_log")}</div>`;
+  const ymx = Math.max(1, ...Object.values(F1.years).map(r => Math.abs(r.pnl)));
+  $("sbYears").innerHTML = `<tr><th>${t("sb_y")}</th><th>${t("sb_tr")}</th><th>${t("sb_ypnl")}</th><th aria-hidden="true"></th><th>${t("sb_yend")}</th><th>${t("sb_yre")}</th><th>${t("sb_yavg")}</th></tr>`
+    + Object.entries(F1.years).map(([y, r]) => `<tr><td class="num"><b>${y}</b></td><td class="num">${r.n}</td><td class="num ${cls(r.pnl)}">${signed(r.pnl)}</td><td aria-hidden="true"><span class="ybar" style="width:${Math.max(2, Math.round(Math.abs(r.pnl)/ymx*80))}px;background:var(--${r.pnl>=0?"up":"down"})"></span></td><td class="num ${cls(r.end)}">${signed(r.end)}</td><td class="num">${a.years[y] ? usd(a.years[y].end) : "·"}</td><td class="num ${cls((e.years[y]||{}).avg||0)}">${p2((e.years[y]||{}).avg)}</td></tr>`).join("");
+  $("sbCoins").innerHTML = `<tr><th>${t("sb_c")}</th><th>${t("sb_tr")}</th><th>${t("sb_wins")}</th><th>${t("sb_yavg")}</th></tr>`
+    + Object.entries(e.coins).map(([c, r]) => `<tr><td><b>${esc(c)}</b></td><td class="num">${r.n}</td><td class="num">${r.win != null ? Math.round(r.win*100)+"%" : "·"}</td><td class="num ${cls(r.avg||0)}">${p2(r.avg)}</td></tr>`).join("");
+  $("sbListH").textContent = t("sb_listn", SB.trades.length);
+  const MS = {}, YS = {}, pct0 = v => (v>0?"+":v<0?"−":"")+Math.abs(v*100).toFixed(0)+"%", tint = v => v == null ? "" : ` style="background:rgba(${v>=0?"52,211,153":"248,113,113"},${Math.min(.5, .1+Math.abs(v)*1.6).toFixed(2)})"`;
+  for (const x of SB.trades){ const dt = new Date(x[0]*1000), y = dt.getUTCFullYear(), k = y+"-"+dt.getUTCMonth(), b = x[9]-x[8]; if (!(b > 0)) continue; const g = 1+x[8]/b; MS[k] = (MS[k] == null ? 1 : MS[k])*g; YS[y] = (YS[y] == null ? 1 : YS[y])*g; }
+  $("sbMonths").innerHTML = `<tr><th></th>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<th class="num">${m}</th>`).join("")}<th>${t("sb_tot")}</th></tr>`
+    + Object.keys(YS).map(y => `<tr><td class="num"><b>${y}</b></td>${[0,1,2,3,4,5,6,7,8,9,10,11].map(m => { const v = MS[y+"-"+m] == null ? null : MS[y+"-"+m]-1; return `<td class="num"${tint(v)}>${v == null ? "·" : pct0(v)}</td>`; }).join("")}<td class="num"${tint(YS[y]-1)}><b>${pct0(YS[y]-1)}</b></td></tr>`).join("");
+  const DD = []; let pk = CU[0], lo = null;
+  for (const q of CU){ if (q[1] >= pk[1]){ if (lo) DD.push({p:pk, l:lo, r:q}); pk = q; lo = null; } else if (!lo || q[1] < lo[1]) lo = q; }
+  if (lo) DD.push({p:pk, l:lo, r:null});
+  const dday = ts => new Date(ts*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});
+  $("sbDD").innerHTML = `<tr><th>${t("dd_depth")}</th><th>${t("dd_from")}</th><th>${t("dd_low")}</th><th>${t("dd_back")}</th><th>${t("dd_days")}</th></tr>`
+    + DD.sort((x, y) => x.l[1]/x.p[1]-y.l[1]/y.p[1]).slice(0, 5).map(x => `<tr><td class="num down"><b>−${((1-x.l[1]/x.p[1])*100).toFixed(0)}%</b></td><td class="num">${dday(x.p[0])}</td><td class="num">${dday(x.l[0])}</td><td class="num">${x.r ? dday(x.r[0]) : t("dd_open")}</td><td class="num">${t("dd_d", Math.round(((x.r ? x.r[0] : SB.to)-x.p[0])/86400))}</td></tr>`).join("");
   $("sbTrades").innerHTML = `<tr><th>${t("sb_d")}</th><th>${t("sb_c")}</th><th>${t("sb_px")}</th><th>${t("sb_r")}</th><th>${t("sb_ap")}</th><th>${t("sb_pnl")}</th><th>${t("sb_eq")}</th></tr>`
     + SB.trades.map((x, i) => `<tr><td class="num">${new Date(x[0]*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"})}</td><td>${esc(x[1])}${x[5]==="stop"?` <span class="vchip flat">${t("sn_x_stop")}</span>`:""}</td><td class="num">${pxFmt(x[2])} → ${pxFmt(x[3])}</td><td class="num ${cls(x[4])}">${p2(x[4])}</td><td class="num ${cls(x[4])}">${p2(Math.max(-1, (x[10]||LV)*x[4]))} <span class="sub">${x[10]||LV}x</span></td><td class="num ${cls(x[8])}">${signed(x[8])}</td><td class="num">${usd(x[9])}</td></tr>`).reverse().join("");
   $("sbNote").textContent = t("sb_note");
   $("sbLevs").innerHTML = !(SB.levs && SB.levs.now) ? "" : `<tr><th>${t("sl_lev")}</th><th>${t("sb_tr")}</th><th>${t("sl_final")}</th><th>${t("sb_dd")}</th><th>${t("sl_worst")}</th></tr>`
     + ["now","before","nocap","one","safer","bolder"].filter(k => SB.levs[k]).map(k => { const r = SB.levs[k]; return `<tr><td>${k==="now"?"◀ ":""}${t("sl_"+k, r)}</td><td class="num">${r.n}</td><td class="num ${cls(r.final-a.start)}">${usd(r.final)}</td><td class="num down">−${Math.round(r.max_dd*100)}%</td><td class="num down">${Math.round(r.worst*100)}%</td></tr>`; }).join("");
-  const SH = [["ss_1",-0.0057,-0.0005,46,35],["ss_2",-0.0037,-0.0015,258,209],["ss_3",-0.0014,-0.0006,436,323],["ss_4",-0.0069,0.0048,25,12],["ss_5",-0.0022,0.0002,46,35]];
-  $("sbShorts").innerHTML = `<tr><th>${t("ss_idea")}</th><th>${t("ss_tr")}</th><th>${t("ss_te")}</th><th>${t("sb_tr")}</th><th>${t("ss_v")}</th></tr>`
-    + SH.map(r => `<tr><td>${t(r[0])}</td><td class="num ${cls(r[1])}">${p2(r[1])}</td><td class="num ${cls(r[2])}">${p2(r[2])}</td><td class="num">${r[3]} / ${r[4]}</td><td><span class="vchip down">${t("ss_no")}</span></td></tr>`).join("");
 }
 let BT = null;
 async function loadBacktest(){

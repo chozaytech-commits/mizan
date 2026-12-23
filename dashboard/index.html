@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="23">
+<meta name="build" content="24">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -226,6 +226,8 @@ body:not(.sn) #snPage{display:none}
       <h2 style="margin-top:16px"><span data-i18n="sb_title"></span></h2>
       <div class="sub" id="sbSub"></div>
       <div class="sbsum" id="sbSum" style="display:none"></div>
+      <div class="sbsum" id="sbLuck" style="display:none;border-inline-start-color:#5aa9ff"></div>
+      <div class="sbsum" id="sbLive" style="display:none;border-inline-start-color:#8693a5"></div>
       <div class="obt" id="sbTiles"></div>
       <div class="sbh" data-i18n="sb_h_curve"></div>
       <div id="sbCurve" style="margin-top:6px"></div>
@@ -1039,6 +1041,9 @@ Object.assign(I18N.en, {
   sl_title:"Why two smaller trades with a loss cap", sl_sub:"The same signals, sized in different ways, with profits reinvested. Before 14 Dec 2026 the sniper put everything into one trade at 5x: on Binance data a single such trade lost 38% of the account, because after a giant candle the stop sits very far away. In this test, splitting into two trades with a loss cap cut the worst single trade from 18% to 13%; it did not change the deepest fall, and the cap gave up part of the profit (compare the row without a cap). These are test figures, not promises.", sl_lev:"Leverage", sl_final:"$10,000 became", sl_worst:"Worst single trade",
   sb_h_curve:"How the account grew", sb_h_years:"Year by year", sb_h_coins:"By coin (every signal, no leverage)", sb_bar:"Size", sb_wins:"Winners", sb_listn:n=>`Every trade in the test (${n}): tap to open`,
   sb_h_months:"Month by month (account with profits reinvested)", sb_m_sub:"Each cell is the change in the account from the trades entered that month. An empty cell means no trade.", sb_tot:"Year", sb_h_dd:"The 5 deepest falls and how long they lasted", sb_dd_sub:"A fall runs from a peak in the account until the account is back above that peak.", dd_depth:"Fall", dd_from:"Peak", dd_low:"Bottom", dd_back:"Back at the peak", dd_days:"Length", dd_open:"not yet", dd_d:n=>`${n} days`,
+  sb_luck:a=>`<b>Real or luck?</b> The rule was picked as the best of ${a.N} combinations, and the best of thousands looks good even when nothing in them is real. On the years used for choosing its strength is t = ${a.t1}; luck alone, across that many tries, would be expected to produce about t = ${a.emax}. After that discount, the chance that the result on the choosing years is real is only about <b>${a.dsr}%</b>, so those years prove little by themselves. The real evidence is the years that were not used for choosing: ${a.n2} trades with t = ${a.t2}, which luck would produce about <b>${a.p}%</b> of the time. Two cautions: the 16-hour hold was chosen after seeing those years, so that figure is slightly flattering, and the combinations resemble each other, so the discount is on the strict side. (Deflated Sharpe method.)`,
+  sb_live0:"<b>Live vs test:</b> no live trades yet. After the first 10 live trades this line will say whether the live sniper is behaving the way the test expects.",
+  sb_live:a=>`<b>Live vs test:</b> ${a.n} live trades averaging ${a.m} each; the test expects ${a.mu}. ${a.v}`, sb_live_few:"Too few trades to judge (needs 10).", sb_live_ok:"Within the range the test expects.", sb_live_bad:"Clearly weaker than the test expects: the edge may have changed, worth reviewing the rule.", sb_live_good:"Better than the test expects so far.",
   sb_sum:a=>`<b>In short:</b> over ${a.yrs} years the sniper took ${a.n} trades and ${a.win}% of them made money. With profits reinvested, $10,000 became <b>${a.final}</b>. ${a.yp} of ${a.yn} years ended in profit. Hardest stretch: the account fell ${a.dd}% from its peak, and the worst single trade took ${a.worst}% of it. This is a test on the past, not a promise.`,
   sn_px:"Price", sn_avg:"20-day average", sn_above:p=>`${p}% above it`, sn_below:p=>`${p}% below it, must climb above first`, sn_near:p=>`only ${p}% below it: close`, sn_leg:"solid = price · dashed = 20-day average · last 7 days",
   sn_s_go:"All 5 met: entering", sn_s_wait:"Ready: waiting for the shock candle", sn_s_no:n=>`Not ready: ${n} missing`, sn_candle:a=>`last closed hourly candle: ${a} · green = met, grey = not yet`,
@@ -1112,6 +1117,9 @@ Object.assign(I18N.ar, {
   sl_title:"لماذا صفقتان أصغر مع سقف خسارة", sl_sub:"نفس الإشارات بطرق مختلفة لتحديد الحجم، مع إعادة استثمار الأرباح. قبل 14 ديسمبر 2026 كان القنّاص يضع كل شيء في صفقة واحدة برافعة 5x: وعلى بيانات Binance خسرت صفقة واحدة كهذه 38% من الحساب، لأن الوقف بعد الشمعة العملاقة يصير بعيداً جداً. في هذا الاختبار، التقسيم إلى صفقتين مع سقف الخسارة نزّل أسوأ صفقة من 18% إلى 13%؛ لم يغيّر أعمق نزول، والسقف أخذ جزءاً من الربح (قارن الصف بدون سقف). هذه أرقام اختبار وليست وعوداً.", sl_lev:"الرافعة", sl_final:"الـ10,000$ صارت", sl_worst:"أسوأ صفقة واحدة",
   sb_h_curve:"كيف كبر الحساب", sb_h_years:"سنة بسنة", sb_h_coins:"حسب العملة (كل الإشارات، بدون رافعة)", sb_bar:"الحجم", sb_wins:"الرابحة", sb_listn:n=>`كل صفقات الاختبار (${n}): اضغط للعرض`,
   sb_h_months:"شهر بشهر (الحساب مع إعادة استثمار الأرباح)", sb_m_sub:"كل خانة هي تغيّر الحساب من الصفقات التي دخلها في ذلك الشهر. الخانة الفارغة تعني لا توجد صفقات.", sb_tot:"السنة", sb_h_dd:"أعمق 5 نزولات وكم استمرت", sb_dd_sub:"النزول يبدأ من قمة في الحساب وينتهي لما يرجع الحساب فوق تلك القمة.", dd_depth:"النزول", dd_from:"القمة", dd_low:"القاع", dd_back:"رجع للقمة", dd_days:"المدة", dd_open:"لم يرجع بعد", dd_d:n=>`${n} يوم`,
+  sb_luck:a=>`<b>حقيقي أم حظ؟</b> القاعدة اختيرت كأفضل واحدة من ${a.N} تركيبة، والأفضل من بين آلاف يبدو جيداً حتى لو لا شيء فيها حقيقي. في سنوات الاختيار قوتها t = ${a.t1}، والحظ وحده من هذا العدد من المحاولات يُتوقع أن يعطي نحو t = ${a.emax}. بعد هذا الخصم، احتمال أن نتيجة سنوات الاختيار حقيقية نحو <b>${a.dsr}%</b> فقط، أي أنها لوحدها لا تثبت الكثير. الدليل الحقيقي هو السنوات التي لم تُستخدم في الاختيار: ${a.n2} صفقة بقوة t = ${a.t2}، والحظ يعطي مثلها نحو <b>${a.p}%</b> من المرات. تنبيهان: مدة 16 ساعة اختيرت بعد رؤية تلك السنوات فالرقم متفائل قليلاً، والتركيبات متشابهة فيما بينها فالخصم هنا متشدد. (طريقة Deflated Sharpe.)`,
+  sb_live0:"<b>الحي مقابل الاختبار:</b> لا توجد صفقات حية بعد. بعد أول 10 صفقات حية يوضح هذا السطر هل القنّاص الحي يتصرف كما يتوقع الاختبار.",
+  sb_live:a=>`<b>الحي مقابل الاختبار:</b> ${a.n} صفقة حية بمتوسط ${a.m} للصفقة؛ والاختبار يتوقع ${a.mu}. ${a.v}`, sb_live_few:"العدد قليل للحكم (يحتاج 10).", sb_live_ok:"ضمن النطاق الذي يتوقعه الاختبار.", sb_live_bad:"أضعف بوضوح مما يتوقعه الاختبار: قد تكون الأفضلية تغيّرت، ويستحق مراجعة القاعدة.", sb_live_good:"أفضل مما يتوقعه الاختبار حتى الآن.",
   sb_sum:a=>`<b>الخلاصة:</b> خلال ${a.yrs} سنوات دخل القنّاص ${a.n} صفقة، و${a.win}% منها رابحة. مع إعادة استثمار الأرباح، الـ10,000$ صارت <b>${a.final}</b>. ${a.yp} من ${a.yn} سنوات انتهت بربح. أصعب فترة: نزل الحساب ${a.dd}% من قمته، وأسوأ صفقة واحدة أخذت ${a.worst}% منه. هذا اختبار على الماضي وليس وعداً.`,
   sn_px:"السعر", sn_avg:"متوسط 20 يوماً", sn_above:p=>`فوقه بـ${p}%`, sn_below:p=>`تحته بـ${p}%، لازم يطلع فوقه أولاً`, sn_near:p=>`تحته بـ${p}% فقط: قريب`, sn_leg:"الخط المتصل = السعر · المنقّط = متوسط 20 يوماً · آخر 7 أيام",
   sn_s_go:"الخمسة مكتملة: يدخل الآن", sn_s_wait:"جاهز: ينتظر شمعة الصدمة", sn_s_no:n=>`غير جاهز: ناقص ${n}`, sn_candle:a=>`آخر شمعة ساعة مغلقة: ${a} · الأخضر = متحقق، الرصاصي = لم يتحقق بعد`,
@@ -1445,6 +1453,19 @@ function renderSniperBt(){
   $("sbCoins").innerHTML = `<tr><th>${t("sb_c")}</th><th>${t("sb_tr")}</th><th>${t("sb_wins")}</th><th>${t("sb_yavg")}</th></tr>`
     + Object.entries(e.coins).map(([c, r]) => `<tr><td><b>${esc(c)}</b></td><td class="num">${r.n}</td><td class="num">${r.win != null ? Math.round(r.win*100)+"%" : "·"}</td><td class="num ${cls(r.avg||0)}">${p2(r.avg)}</td></tr>`).join("");
   $("sbListH").textContent = t("sb_listn", SB.trades.length);
+  const NC = x => { const k = 1/(1+0.2316419*Math.abs(x)), p = 0.3989423*Math.exp(-x*x/2)*k*(0.3193815+k*(-0.3565638+k*(1.781478+k*(-1.821256+k*1.330274)))); return x > 0 ? 1-p : p; };
+  const NI = p => { let lo = -8, hi = 8; for (let i = 0; i < 60; i++){ const m = (lo+hi)/2; if (NC(m) < p) lo = m; else hi = m; } return (lo+hi)/2; };
+  const mom = a => { const n = a.length, m = a.reduce((s, v) => s+v, 0)/(n||1), c = k => a.reduce((s, v) => s+(v-m)**k, 0)/(n||1), sd = Math.sqrt(c(2)); return {n, m, sd, sk:sd ? c(3)/sd**3 : 0, ku:sd ? c(4)/sd**4 : 3}; };
+  const TRIALS = 6938, R1 = mom(SB.trades.filter(x => x[0] < SB.split).map(x => x[4])), RA = mom(SB.trades.map(x => x[4]));
+  if (e.train && e.test && e.train.n > 5 && e.test.n > 5 && e.train.t != null && e.test.t != null){
+    const emax = (1-0.5772)*NI(1-1/TRIALS)+0.5772*NI(1-1/(TRIALS*Math.E)), sr = e.train.t/Math.sqrt(e.train.n), sr0 = emax/Math.sqrt(e.train.n);
+    const dsr = NC((sr-sr0)*Math.sqrt(e.train.n-1)/Math.sqrt(Math.max(0.05, 1-R1.sk*sr+(R1.ku-1)/4*sr*sr))), pv = 1-NC(e.test.t);
+    $("sbLuck").style.display = ""; $("sbLuck").innerHTML = t("sb_luck", {N:TRIALS.toLocaleString("en-US"), t1:e.train.t, emax:emax.toFixed(1), dsr:Math.round(dsr*100), n2:e.test.n, t2:e.test.t, p:pv*100 < 1 ? (pv*100).toFixed(1) : Math.round(pv*100)});
+  }
+  const LT = ((typeof SN !== "undefined" && SN && SN.trades) || []).map(x => x.ret).filter(v => v != null);
+  $("sbLive").style.display = "";
+  if (!LT.length) $("sbLive").innerHTML = t("sb_live0");
+  else { const L = mom(LT), z = RA.sd ? (L.m-RA.m)/(RA.sd/Math.sqrt(L.n)) : 0; $("sbLive").innerHTML = t("sb_live", {n:L.n, m:p2(L.m), mu:p2(RA.m), v:t(L.n < 10 ? "sb_live_few" : z < -2 ? "sb_live_bad" : z > 2 ? "sb_live_good" : "sb_live_ok")}); }
   const MS = {}, YS = {}, pct0 = v => (v>0?"+":v<0?"−":"")+Math.abs(v*100).toFixed(0)+"%", tint = v => v == null ? "" : ` style="background:rgba(${v>=0?"52,211,153":"248,113,113"},${Math.min(.5, .1+Math.abs(v)*1.6).toFixed(2)})"`;
   for (const x of SB.trades){ const dt = new Date(x[0]*1000), y = dt.getUTCFullYear(), k = y+"-"+dt.getUTCMonth(), b = x[9]-x[8]; if (!(b > 0)) continue; const g = 1+x[8]/b; MS[k] = (MS[k] == null ? 1 : MS[k])*g; YS[y] = (YS[y] == null ? 1 : YS[y])*g; }
   $("sbMonths").innerHTML = `<tr><th></th>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<th class="num">${m}</th>`).join("")}<th>${t("sb_tot")}</th></tr>`

@@ -370,3 +370,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-23 08:31:15,0x325e…9564,ETH,close,0,-3868436,,,,0x325e…9564 closed a $3.9M ETH short
 2026-12-23 08:31:15,0x325e…9564,BTC,close,0,-3687193,,,,0x325e…9564 closed a $3.7M BTC short
 2026-12-23 14:31:36,0xecb6…2b00,BTC,cut,-4658027,-7217834,20,47068.5,349004.545977442,0xecb6…2b00 cut BTC short from $7.2M to $4.7M
+2026-12-23 14:44:14,0xecb6…2b00,BTC,cut,-1485318,-4658027,20,46496.3,822723.1096157224,0xecb6…2b00 cut BTC short from $4.7M to $1.5M

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="24">
+<meta name="build" content="25">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -183,6 +183,38 @@ body:not(.sn) #snPage{display:none}
 .fold>summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:13px;color:var(--text)}
 .fold[open]{padding-bottom:12px}
 .ybar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle}
+#snCoinPage{display:none} body.snc #snCoinPage{display:block} body.snc #snWrap{display:none!important}
+.cbtn{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
+.cbtn:hover{border-color:#3a4658}
+.tvc{position:relative;margin-top:10px;background:#131722;border:1px solid #2a2e39;border-radius:8px;overflow:hidden;direction:ltr;user-select:none;-webkit-user-select:none}
+.tvc canvas{display:block;width:100%;height:440px;touch-action:pan-y;cursor:crosshair}
+.tvl{padding:7px 9px 5px;border-bottom:1px solid #1e222d;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#787b86;pointer-events:none;display:flex;flex-wrap:wrap;gap:2px 10px;line-height:1.5}
+.tvl b{font-weight:500}
+#cpRange{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;direction:ltr}
+#cpRange button{padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+#cpRange button.on{color:var(--text);border-color:#3a4658}
+#cpConds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:14px}
+.cond{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.cond.on{border-color:rgba(62,207,142,.55)}
+.condh{display:flex;align-items:center;gap:8px}
+.condn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;flex:none}
+.condt{flex:1;font-weight:600;font-size:13px;color:var(--text)}
+.condb{font-size:22px;font-weight:700;color:var(--text);margin-top:8px}
+.condb .sub{font-size:13px;font-weight:400}
+.condp{font-size:12.5px;line-height:1.7;color:var(--muted);margin-top:4px}
+.condp b{color:var(--text)}
+.cptrack{position:relative;height:10px;border-radius:5px;background:#0c1118;margin-top:10px;overflow:hidden;direction:ltr}
+.cptrack i{display:block;height:100%;border-radius:5px}
+.cptrack em{position:absolute;top:0;bottom:0;left:calc(100% - 2px);width:2px;background:#3ecf8e}
+.cplab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px;direction:ltr}
+.cplab span{unicode-bidi:plaintext}
+.cpdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cpdays>div{position:relative;padding:8px 2px 6px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:11px;color:var(--muted);background:#0c1118}
+.cpdays b{display:block;font-weight:600;font-size:11px}
+.cpdays .ok span{color:#3ecf8e} .cpdays .no span{color:#8a97a8}
+.cpdays .today{border-color:#e8b84a;color:var(--text)} .cpdays .today.ok{background:rgba(62,207,142,.16);border-color:#3ecf8e}
+.cpdays em{display:block;font-style:normal;font-size:9px;color:#e8b84a;margin-top:2px} .cpdays .today.ok em{color:#3ecf8e}
+@media (max-width:520px){.tvc canvas{height:380px}}
 .wmv{padding:7px 0;border-top:1px solid var(--line);font-size:12px;display:flex;gap:8px;justify-content:space-between}
 .split2{display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:6px;gap:2px}
 .split2 i{display:block;height:100%}
@@ -253,6 +285,15 @@ body:not(.sn) #snPage{display:none}
       <div class="sub" id="snWhy" style="line-height:1.7"></div>
     </div>
   </div>
+  <div id="snCoinPage"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="cbtn" id="cpBack" href="#sniper"></a><h2 id="cpTitle" style="margin:0;flex:1"></h2><span id="cpPill"></span></div>
+    <div class="sub" id="cpSub" style="margin-top:6px;line-height:1.7"></div>
+    <div class="tvc"><div class="tvl" id="cpLegend">&nbsp;</div><canvas id="cpChart" role="img" aria-label="price chart"></canvas></div>
+    <div id="cpRange"><button type="button" data-b="24">1D</button><button type="button" data-b="72">3D</button><button type="button" data-b="168">1W</button><button type="button" data-b="720">1M</button><button type="button" data-z="0.7" aria-label="zoom in">＋</button><button type="button" data-z="1.43" aria-label="zoom out">－</button><button type="button" data-k="cp_reset"></button></div>
+    <div class="sub" id="cpAttr" style="font-size:11px;margin-top:6px"></div>
+    <div id="cpConds"></div>
+    <div id="cpNote"></div>
+  </div></div>
   </div>
 
   <div id="v2" style="display:none">
@@ -1041,6 +1082,24 @@ Object.assign(I18N.en, {
   sl_title:"Why two smaller trades with a loss cap", sl_sub:"The same signals, sized in different ways, with profits reinvested. Before 14 Dec 2026 the sniper put everything into one trade at 5x: on Binance data a single such trade lost 38% of the account, because after a giant candle the stop sits very far away. In this test, splitting into two trades with a loss cap cut the worst single trade from 18% to 13%; it did not change the deepest fall, and the cap gave up part of the profit (compare the row without a cap). These are test figures, not promises.", sl_lev:"Leverage", sl_final:"$10,000 became", sl_worst:"Worst single trade",
   sb_h_curve:"How the account grew", sb_h_years:"Year by year", sb_h_coins:"By coin (every signal, no leverage)", sb_bar:"Size", sb_wins:"Winners", sb_listn:n=>`Every trade in the test (${n}): tap to open`,
   sb_h_months:"Month by month (account with profits reinvested)", sb_m_sub:"Each cell is the change in the account from the trades entered that month. An empty cell means no trade.", sb_tot:"Year", sb_h_dd:"The 5 deepest falls and how long they lasted", sb_dd_sub:"A fall runs from a peak in the account until the account is back above that peak.", dd_depth:"Fall", dd_from:"Peak", dd_low:"Bottom", dd_back:"Back at the peak", dd_days:"Length", dd_open:"not yet", dd_d:n=>`${n} days`,
+  cp_open:"📈 Chart and conditions", cp_back:"← Back to the sniper", cp_n:n=>`${n} of 5 met right now`, cp_met:"met", cp_not:"not yet", cp_loading:"Loading live prices…", cp_err:"Could not reach Coinbase for live prices; retrying.", cp_reset:"Reset", cp_today:"today", cp_goal:"candle target",
+  cp_src:"Live hourly candles straight from Coinbase, refreshed every 15 seconds, times in your local time. Drag to move, pinch or scroll to zoom, double-tap resets. Orange line = 20-day average. The conditions below are computed in your browser with the same maths the bot uses; the bot itself decides on its own data.",
+  cp_sub:a=>`Price now <b>${a.px}</b>. The current hourly candle closes in <b>${a.mins} min</b> (at ${a.at}); the sniper judges a candle only when it closes. Everything below shows where this candle stands if it closed right now.`,
+  cp_sub_wait:a=>`Price now <b>${a.px}</b>. Waiting for the first trade of the new hour.`, cp_warm:"(Still loading older candles; the 20-day average settles in a few seconds.)",
+  cp_1_ok:a=>`This candle is up <b>${a.chg}</b>, above the target of <b>${a.need}</b>. It must still close above it.`,
+  cp_1_up:a=>`This candle is up <b>${a.chg}</b> so far. To count, it must close above <b>${a.need}</b>, which is <b>${a.np}</b> over the last close (${a.base}). From here that needs another <b>${a.more}</b>. The normal hourly move right now is ${a.norm}%, and the rule asks for ${a.x} times that.`,
+  cp_1_dn:a=>`This candle is down <b>${a.chg}</b>. To count, it must close above <b>${a.need}</b>, which is <b>${a.np}</b> over the last close (${a.base}). From here that needs <b>${a.more}</b>. The normal hourly move right now is ${a.norm}%, and the rule asks for ${a.x} times that.`,
+  cp_2_ok:a=>`Volume this hour is <b>${a.v} ${a.u}</b>, above the <b>${a.need} ${a.u}</b> needed (${a.x} times the 48-hour average of ${a.avg}).`,
+  cp_2_no:a=>`Volume this hour so far is <b>${a.v} ${a.u}</b>. It must pass <b>${a.need} ${a.u}</b> before the candle closes, which is ${a.x} times the 48-hour average (${a.avg}). Still missing <b>${a.more} ${a.u}</b>.`,
+  cp_v_leg:"Volume of the last 24 hourly candles · last bar = this hour · dashed line = the level needed",
+  cp_3_ok:a=>`Price <b>${a.px}</b> is above the 20-day average <b>${a.ema}</b> by ${a.over}. Condition holds as long as it stays above.`,
+  cp_3_no:a=>`Price <b>${a.px}</b> is below the 20-day average. It must climb above <b>${a.ema}</b>, which is <b>${a.more}</b> from here. The average moves slowly, so this usually takes days, not hours.`, cp_3_far:"15% below", cp_3_leg:"The orange line on the chart is this average.",
+  cp_4_ok:a=>`The normal hourly move is <b>${a.a}%</b>, below the usual level of the last 30 days (<b>${a.med}%</b>). The market is calm, so a sudden strong candle stands out.`,
+  cp_4_no:a=>`The normal hourly move is <b>${a.a}%</b>. It must drop below <b>${a.med}%</b>, the usual level of the last 30 days. It falls by itself after some quiet hours.`, cp_4_leg:"The marker in the middle is the level it must stay under.",
+  cp_5_ok:"Today is a weekday in UTC time, so it trades normally.", cp_5_no:a=>`Weekend in UTC time: it does not enter. Trading resumes ${a} your time.`,
+  cp_d1:"Mon", cp_d2:"Tue", cp_d3:"Wed", cp_d4:"Thu", cp_d5:"Fri", cp_d6:"Sat", cp_d0:"Sun",
+  cp_when_h:"When does it enter?", cp_when_all:"All five are met right now: if they still hold when this candle closes, it enters within seconds.", cp_when_fixed:"Conditions 3 to 5 are ready. It is waiting for one hourly candle that meets 1 and 2 together.", cp_when_no:a=>`${a.n} conditions are missing. It enters only when an hourly candle closes with all five met at once.`,
+  cp_when2:a=>`It also needs a free slot (fewer than two open trades, and none on this coin). It then holds ${a.hold} hours unless the stop is hit.`,
   sb_luck:a=>`<b>Real or luck?</b> The rule was picked as the best of ${a.N} combinations, and the best of thousands looks good even when nothing in them is real. On the years used for choosing its strength is t = ${a.t1}; luck alone, across that many tries, would be expected to produce about t = ${a.emax}. After that discount, the chance that the result on the choosing years is real is only about <b>${a.dsr}%</b>, so those years prove little by themselves. The real evidence is the years that were not used for choosing: ${a.n2} trades with t = ${a.t2}, which luck would produce about <b>${a.p}%</b> of the time. Two cautions: the 16-hour hold was chosen after seeing those years, so that figure is slightly flattering, and the combinations resemble each other, so the discount is on the strict side. (Deflated Sharpe method.)`,
   sb_live0:"<b>Live vs test:</b> no live trades yet. After the first 10 live trades this line will say whether the live sniper is behaving the way the test expects.",
   sb_live:a=>`<b>Live vs test:</b> ${a.n} live trades averaging ${a.m} each; the test expects ${a.mu}. ${a.v}`, sb_live_few:"Too few trades to judge (needs 10).", sb_live_ok:"Within the range the test expects.", sb_live_bad:"Clearly weaker than the test expects: the edge may have changed, worth reviewing the rule.", sb_live_good:"Better than the test expects so far.",
@@ -1117,6 +1176,24 @@ Object.assign(I18N.ar, {
   sl_title:"لماذا صفقتان أصغر مع سقف خسارة", sl_sub:"نفس الإشارات بطرق مختلفة لتحديد الحجم، مع إعادة استثمار الأرباح. قبل 14 ديسمبر 2026 كان القنّاص يضع كل شيء في صفقة واحدة برافعة 5x: وعلى بيانات Binance خسرت صفقة واحدة كهذه 38% من الحساب، لأن الوقف بعد الشمعة العملاقة يصير بعيداً جداً. في هذا الاختبار، التقسيم إلى صفقتين مع سقف الخسارة نزّل أسوأ صفقة من 18% إلى 13%؛ لم يغيّر أعمق نزول، والسقف أخذ جزءاً من الربح (قارن الصف بدون سقف). هذه أرقام اختبار وليست وعوداً.", sl_lev:"الرافعة", sl_final:"الـ10,000$ صارت", sl_worst:"أسوأ صفقة واحدة",
   sb_h_curve:"كيف كبر الحساب", sb_h_years:"سنة بسنة", sb_h_coins:"حسب العملة (كل الإشارات، بدون رافعة)", sb_bar:"الحجم", sb_wins:"الرابحة", sb_listn:n=>`كل صفقات الاختبار (${n}): اضغط للعرض`,
   sb_h_months:"شهر بشهر (الحساب مع إعادة استثمار الأرباح)", sb_m_sub:"كل خانة هي تغيّر الحساب من الصفقات التي دخلها في ذلك الشهر. الخانة الفارغة تعني لا توجد صفقات.", sb_tot:"السنة", sb_h_dd:"أعمق 5 نزولات وكم استمرت", sb_dd_sub:"النزول يبدأ من قمة في الحساب وينتهي لما يرجع الحساب فوق تلك القمة.", dd_depth:"النزول", dd_from:"القمة", dd_low:"القاع", dd_back:"رجع للقمة", dd_days:"المدة", dd_open:"لم يرجع بعد", dd_d:n=>`${n} يوم`,
+  cp_open:"📈 الشارت وتفاصيل الشروط", cp_back:"→ رجوع للقنّاص", cp_n:n=>`${n} من 5 متحققة الآن`, cp_met:"متحقق", cp_not:"لم يتحقق", cp_loading:"جارٍ تحميل الأسعار الحية…", cp_err:"تعذّر الوصول إلى Coinbase للأسعار الحية؛ يعيد المحاولة.", cp_reset:"إعادة ضبط", cp_today:"اليوم", cp_goal:"هدف الشمعة",
+  cp_src:"شموع الساعة حية مباشرة من Coinbase، تتحدث كل 15 ثانية، والأوقات بتوقيتك المحلي. اسحب للتحريك، وقرّب بإصبعين أو بعجلة الماوس، والنقر المزدوج يرجّع الوضع. الخط البرتقالي = متوسط 20 يوماً. الشروط بالأسفل تُحسب في متصفحك بنفس معادلات البوت؛ والبوت نفسه يقرر من بياناته هو.",
+  cp_sub:a=>`السعر الآن <b>${a.px}</b>. شمعة الساعة الحالية تقفل بعد <b>${a.mins} د</b> (الساعة ${a.at})؛ والقنّاص يحكم على الشمعة فقط لما تقفل. كل ما بالأسفل يوضح وضع هذه الشمعة لو قفلت الآن.`,
+  cp_sub_wait:a=>`السعر الآن <b>${a.px}</b>. بانتظار أول صفقة في الساعة الجديدة.`, cp_warm:"(ما زال يحمّل شموعاً أقدم؛ متوسط 20 يوماً يستقر خلال ثوانٍ.)",
+  cp_1_ok:a=>`هذه الشمعة صاعدة <b>${a.chg}</b>، فوق الهدف <b>${a.need}</b>. لازم تقفل وهي فوقه.`,
+  cp_1_up:a=>`هذه الشمعة صاعدة <b>${a.chg}</b> حتى الآن. عشان تتحسب لازم تقفل فوق <b>${a.need}</b>، يعني <b>${a.np}</b> فوق إقفال الساعة السابقة (${a.base}). باقي لها من هنا <b>${a.more}</b>. الحركة المعتادة في الساعة الآن ${a.norm}%، والقاعدة تطلب ${a.x} أضعافها.`,
+  cp_1_dn:a=>`هذه الشمعة نازلة <b>${a.chg}</b>. عشان تتحسب لازم تقفل فوق <b>${a.need}</b>، يعني <b>${a.np}</b> فوق إقفال الساعة السابقة (${a.base}). تحتاج من هنا <b>${a.more}</b>. الحركة المعتادة في الساعة الآن ${a.norm}%، والقاعدة تطلب ${a.x} أضعافها.`,
+  cp_2_ok:a=>`حجم التداول هذه الساعة <b>${a.v} ${a.u}</b>، فوق المطلوب <b>${a.need} ${a.u}</b> (${a.x} أضعاف متوسط آخر 48 ساعة وهو ${a.avg}).`,
+  cp_2_no:a=>`حجم التداول هذه الساعة حتى الآن <b>${a.v} ${a.u}</b>. لازم يتعدى <b>${a.need} ${a.u}</b> قبل ما تقفل الشمعة، وهو ${a.x} أضعاف متوسط آخر 48 ساعة (${a.avg}). الناقص <b>${a.more} ${a.u}</b>.`,
+  cp_v_leg:"حجم آخر 24 شمعة ساعة · آخر عمود = هذه الساعة · الخط المنقّط = المستوى المطلوب",
+  cp_3_ok:a=>`السعر <b>${a.px}</b> فوق متوسط 20 يوماً <b>${a.ema}</b> بـ${a.over}. الشرط متحقق طول ما هو فوقه.`,
+  cp_3_no:a=>`السعر <b>${a.px}</b> تحت متوسط 20 يوماً. لازم يطلع فوق <b>${a.ema}</b>، يعني <b>${a.more}</b> من هنا. المتوسط يتحرك ببطء، فهذا ياخذ غالباً أياماً مو ساعات.`, cp_3_far:"تحته بـ15%", cp_3_leg:"الخط البرتقالي في الشارت هو هذا المتوسط.",
+  cp_4_ok:a=>`الحركة المعتادة في الساعة <b>${a.a}%</b>، أقل من المستوى المعتاد لآخر 30 يوماً (<b>${a.med}%</b>). السوق هادئ، فأي شمعة قوية مفاجئة تكون واضحة.`,
+  cp_4_no:a=>`الحركة المعتادة في الساعة <b>${a.a}%</b>. لازم تنزل تحت <b>${a.med}%</b>، وهو المستوى المعتاد لآخر 30 يوماً. تنزل لحالها بعد ساعات هادئة.`, cp_4_leg:"العلامة في المنتصف هي المستوى اللي لازم يبقى تحته.",
+  cp_5_ok:"اليوم يوم عمل بتوقيت UTC، فيتداول عادي.", cp_5_no:a=>`نهاية أسبوع بتوقيت UTC: لا يدخل. يرجع التداول ${a} بتوقيتك.`,
+  cp_d1:"الاثنين", cp_d2:"الثلاثاء", cp_d3:"الأربعاء", cp_d4:"الخميس", cp_d5:"الجمعة", cp_d6:"السبت", cp_d0:"الأحد",
+  cp_when_h:"متى يدخل؟", cp_when_all:"الخمسة متحققة الآن: لو بقيت كذا لما تقفل هذه الشمعة، يدخل خلال ثوانٍ.", cp_when_fixed:"الشروط 3 إلى 5 جاهزة. ينتظر شمعة ساعة واحدة تحقق 1 و2 معاً.", cp_when_no:a=>`ناقص ${a.n} شروط. يدخل فقط لما تقفل شمعة ساعة والخمسة متحققة معاً.`,
+  cp_when2:a=>`ويحتاج مكاناً فاضياً (أقل من صفقتين مفتوحتين، ولا صفقة على نفس العملة). بعدها يمسك ${a.hold} ساعة إلا لو انضرب الوقف.`,
   sb_luck:a=>`<b>حقيقي أم حظ؟</b> القاعدة اختيرت كأفضل واحدة من ${a.N} تركيبة، والأفضل من بين آلاف يبدو جيداً حتى لو لا شيء فيها حقيقي. في سنوات الاختيار قوتها t = ${a.t1}، والحظ وحده من هذا العدد من المحاولات يُتوقع أن يعطي نحو t = ${a.emax}. بعد هذا الخصم، احتمال أن نتيجة سنوات الاختيار حقيقية نحو <b>${a.dsr}%</b> فقط، أي أنها لوحدها لا تثبت الكثير. الدليل الحقيقي هو السنوات التي لم تُستخدم في الاختيار: ${a.n2} صفقة بقوة t = ${a.t2}، والحظ يعطي مثلها نحو <b>${a.p}%</b> من المرات. تنبيهان: مدة 16 ساعة اختيرت بعد رؤية تلك السنوات فالرقم متفائل قليلاً، والتركيبات متشابهة فيما بينها فالخصم هنا متشدد. (طريقة Deflated Sharpe.)`,
   sb_live0:"<b>الحي مقابل الاختبار:</b> لا توجد صفقات حية بعد. بعد أول 10 صفقات حية يوضح هذا السطر هل القنّاص الحي يتصرف كما يتوقع الاختبار.",
   sb_live:a=>`<b>الحي مقابل الاختبار:</b> ${a.n} صفقة حية بمتوسط ${a.m} للصفقة؛ والاختبار يتوقع ${a.mu}. ${a.v}`, sb_live_few:"العدد قليل للحكم (يحتاج 10).", sb_live_ok:"ضمن النطاق الذي يتوقعه الاختبار.", sb_live_bad:"أضعف بوضوح مما يتوقعه الاختبار: قد تكون الأفضلية تغيّرت، ويستحق مراجعة القاعدة.", sb_live_good:"أفضل مما يتوقعه الاختبار حتى الآن.",
@@ -1396,7 +1473,7 @@ function snCoin(c, r, ru){
     trend += `<div class="sub num" style="font-size:12px">${t("sn_px")} ${pxFmt(r.px)} · ${t("sn_avg")} ${pxFmt(r.ema)} · ${t(g>=0?"sn_above":near?"sn_near":"sn_below", Math.abs(g*100).toFixed(1))}</div>`; }
   const mon = new Date(); mon.setUTCHours(0,0,0,0); mon.setUTCDate(mon.getUTCDate() + ((8-mon.getUTCDay())%7 || 7));
   const wdv = r.wd ? t("sn_yes") : t("sn_wd_next", mon.toLocaleString(lang==="ar"?"ar":"en-GB", {weekday:"long", hour:"2-digit", minute:"2-digit"}));
-  return `<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(c)}</b>${pill}</div><div class="sub" style="font-size:11px">${t("sn_candle", ago(r.t+3600))}</div>
+  return `<div><a class="cbtn" href="#sniper/${esc(c)}" style="display:block;margin-bottom:10px">${t("cp_open")}</a><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(c)}</b>${pill}</div><div class="sub" style="font-size:11px">${t("sn_candle", ago(r.t+3600))}</div>
     ${row(ok[0], "1. "+t("sn_r_move"), `${r.move.toFixed(1)}x / ${ru.move}x`, bar(Math.max(0, r.move), ru.move, ok[0]))}
     ${row(ok[1], "2. "+t("sn_r_vol"), `${r.vol.toFixed(1)}x / ${ru.vol}x`, bar(r.vol, ru.vol, ok[1]))}
     ${row(ok[2], "3. "+t("sn_r_up"), tv, trend)}
@@ -1421,7 +1498,144 @@ function renderSniper(){
     + "<br>" + t("sn_fail") + "<br>" + t("sn_warn") + (SN.loop ? "<br>" + t("sn_loop", {n:SN.loop.n, min:Math.max(1, Math.round((SN.loop.t1-SN.loop.t0)/60)), ago:ago(SN.loop.t1), errs:SN.loop.errs, nc:SN.news_checks||0}) : "");
 }
 let SB = null;
-function setPage(){ const sn = location.hash === "#sniper"; document.body.classList.toggle("sn", sn); [...$("pageTabs").children].forEach(b => b.classList.toggle("on", (b.dataset.pg === "sniper") === sn)); }
+/* ---- coin page: live candle chart + the five conditions, computed in the browser exactly as bot/sniper.py does ---- */
+const CP = {coin:null, rows:[], bars:0, off:0, follow:true, cross:null, timer:null, tick:null, err:false, older:false, loadingOld:false, ptr:new Map(), calc:null};
+const CPC = {bg:"#131722", grid:"#1e222d", axis:"#787b86", text:"#d1d4dc", up:"#26a69a", down:"#ef5350", ema:"#ff9800", goal:"#e8b84a", cross:"#9598a1"};
+async function cpGet(coin, end){
+  const iso = s => new Date(s*1000).toISOString(), q = end ? `&start=${iso(end-300*3600)}&end=${iso(end)}` : "";
+  const r = await fetch(`https://api.exchange.coinbase.com/products/${coin}-USD/candles?granularity=3600${q}`, {cache:"no-store"});
+  if (!r.ok) throw new Error("http "+r.status);
+  return (await r.json()).map(k => [k[0], k[3], k[2], k[1], k[4], k[5]]);
+}
+function cpMerge(add){ const m = new Map(CP.rows.map(r => [r[0], r])); for (const r of add) m.set(r[0], r); CP.rows = [...m.values()].sort((a, b) => a[0]-b[0]); }
+async function cpLoad(coin){
+  try { const d = await cpGet(coin); if (CP.coin !== coin) return; cpMerge(d); CP.err = false; cpCompute(); cpRender(); cpDraw();
+    while (CP.coin === coin && CP.rows.length < 1500){ const before = CP.rows.length; cpMerge(await cpGet(coin, CP.rows[0][0])); if (CP.coin !== coin) return; if (CP.rows.length === before) break; cpCompute(); cpRender(); cpDraw(); }
+  } catch(e) { if (CP.coin === coin){ CP.err = true; cpRender(); } }
+}
+async function cpRefresh(){ const coin = CP.coin; if (!coin || document.hidden) return; try { const d = await cpGet(coin); if (CP.coin !== coin) return; cpMerge(d); CP.err = false; cpCompute(); } catch(e) { CP.err = true; } cpRender(); cpDraw(); }
+async function cpOlder(){ if (CP.loadingOld || CP.rows.length > 6000 || !CP.rows.length) return; CP.loadingOld = true; const coin = CP.coin, n0 = CP.rows.length;
+  try { cpMerge(await cpGet(coin, CP.rows[0][0])); if (CP.coin === coin){ const add = CP.rows.length-n0; if (!add) CP.rows.length = CP.rows.length; cpCompute(); cpDraw(); if (!add) CP.older = true; } } catch(e) {} CP.loadingOld = false; }
+function cpCompute(){
+  const R = CP.rows, n = R.length, ru = (SN && SN.rule) || {move:3, vol:3, stop:3, lev:3.5, loss_cap:0.12, hold_h:16};
+  if (n < 60){ CP.calc = null; return; }
+  const atr = new Float64Array(n), ema = new Float64Array(n), k = 2/481; let a = 0; ema[0] = R[0][4];
+  for (let j = 1; j < n; j++){ const tr = Math.max(R[j][2]-R[j][3], Math.abs(R[j][2]-R[j-1][4]), Math.abs(R[j][3]-R[j-1][4]))/R[j-1][4]; a = j < 25 ? (a*(j-1)+tr)/j : a+(tr-a)/24; atr[j] = a; ema[j] = R[j][4]*k+ema[j-1]*(1-k); }
+  const now = Date.now()/1000, i = n-1, forming = now-R[i][0] < 3600, base = R[i-1][4], px = R[i][4];
+  let vs = 0, vn = 0; for (let j = Math.max(0, i-48); j < i; j++){ vs += R[j][5]; vn++; } const va = vn ? vs/vn : 0;
+  const past = []; for (let j = i-720; j < i; j += 12) if (j >= 1) past.push(atr[j]); past.sort((x, y) => x-y); const med = past.length ? past[past.length>>1] : 0;
+  const wdN = new Date(R[i][0]*1000).getUTCDay(), A = atr[i-1], move = A ? (px/base-1)/A : 0, vol = va ? R[i][5]/va : 0;
+  const dist = ru.stop*atr[i], lev = dist > 0 && ru.loss_cap ? Math.min(ru.lev, ru.loss_cap/dist) : ru.lev;
+  CP.calc = {atr, ema, ru, i, forming, t:R[i][0], px, base, A, move, need:base*(1+ru.move*A), needPct:ru.move*A, chg:px/base-1, vol, v:R[i][5], va, needV:ru.vol*va,
+    emaNow:ema[i], emaNeed:ema[i-1], up:px > ema[i], med, calm:A < med, wdN, wd:wdN >= 1 && wdN <= 5, dist, lev, warm:n >= 1200, left:Math.max(0, R[i][0]+3600-now)};
+  const c = CP.calc; c.ok = [c.move > ru.move, c.vol > ru.vol, c.up, c.calm, c.wd];
+}
+function cpNum(v){ return v >= 1e6 ? (v/1e6).toFixed(2)+"M" : v >= 1e4 ? (v/1e3).toFixed(1)+"K" : v >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(v >= 10 ? 1 : 2); }
+function cpPct(v, d){ return (v >= 0 ? "+" : "−")+Math.abs(v*100).toFixed(d == null ? 2 : d)+"%"; }
+function cpRender(){
+  const coin = CP.coin; if (!coin) return;
+  $("cpBack").textContent = t("cp_back"); $("cpTitle").textContent = coin+" / USD"; $("cpAttr").textContent = t("cp_src");
+  [...$("cpRange").children].forEach(b => { b.classList.toggle("on", +b.dataset.b === CP.bars); if (b.dataset.k) b.textContent = t(b.dataset.k); });
+  const c = CP.calc;
+  if (!c){ $("cpPill").innerHTML = ""; $("cpSub").textContent = t(CP.err ? "cp_err" : "cp_loading"); $("cpConds").innerHTML = ""; $("cpNote").innerHTML = ""; return; }
+  const G = "#3ecf8e", X = "#8a97a8", ru = c.ru, n = c.ok.filter(Boolean).length, all = n === 5, fixed = c.ok[2] && c.ok[3] && c.ok[4];
+  $("cpPill").innerHTML = `<span class="vchip ${all ? "up" : "flat"}" ${!all && fixed ? `style="border-color:var(--gold);color:var(--gold)"` : ""}>${t("cp_n", n)}</span>`;
+  const mins = Math.ceil(c.left/60);
+  $("cpSub").innerHTML = (CP.err ? `<span class="down">${t("cp_err")}</span> ` : "") + t(c.forming ? "cp_sub" : "cp_sub_wait", {px:pxFmt(c.px), mins, at:new Date((c.t+3600)*1000).toLocaleTimeString(lang === "ar" ? "ar" : "en-GB", {hour:"2-digit", minute:"2-digit"})}) + (c.warm ? "" : " "+t("cp_warm"));
+  const track = (frac, on, lab0, lab1) => `<div class="cptrack"><i style="width:${Math.max(0, Math.min(100, frac*100)).toFixed(1)}%;background:${on ? G : X}"></i><em></em></div><div class="cplab num"><span>${lab0}</span><span>${lab1}</span></div>`;
+  const card = (k, on, title, big, body) => `<div class="cond${on ? " on" : ""}"><div class="condh"><b class="condn" style="background:${on ? G : "#2a3442"};color:${on ? "#06130d" : "#c5cedb"}">${k}</b><span class="condt">${title}</span><span class="vchip ${on ? "up" : "flat"}" style="margin:0">${on ? "✓ "+t("cp_met") : "○ "+t("cp_not")}</span></div><div class="condb num">${big}</div>${body}</div>`;
+  const R = CP.rows, vb = R.slice(-24), vmx = Math.max(c.needV, ...vb.map(r => r[5])) || 1, W = 300, H = 64;
+  const vsvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr;margin-top:8px" role="img" aria-label="${t("cp_v_leg")}">${vb.map((r, j) => { const h = Math.max(1, r[5]/vmx*(H-6)), last = j === vb.length-1; return `<rect x="${(j*W/24+1.5).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(W/24-3).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${last ? (c.ok[1] ? G : "#e8b84a") : "#3a4658"}"/>`; }).join("")}<line x1="0" x2="${W}" y1="${(H-c.needV/vmx*(H-6)).toFixed(1)}" y2="${(H-c.needV/vmx*(H-6)).toFixed(1)}" stroke="${G}" stroke-dasharray="4 3" stroke-width="1.2"/></svg><div class="sub" style="font-size:11px">${t("cp_v_leg")}</div>`;
+  const dn = ["cp_d1","cp_d2","cp_d3","cp_d4","cp_d5","cp_d6","cp_d0"], order = [1,2,3,4,5,6,0];
+  const days = `<div class="cpdays">${order.map((d, j) => { const okd = d >= 1 && d <= 5, today = d === c.wdN; return `<div class="${okd ? "ok" : "no"}${today ? " today" : ""}"><b>${t(dn[j])}</b><span>${okd ? "✓" : "✕"}</span>${today ? `<em>${t("cp_today")}</em>` : ""}</div>`; }).join("")}</div>`;
+  const mon = new Date(); mon.setUTCHours(0,0,0,0); mon.setUTCDate(mon.getUTCDate()+((8-mon.getUTCDay())%7 || 7));
+  const monS = mon.toLocaleString(lang === "ar" ? "ar" : "en-GB", {weekday:"long", hour:"2-digit", minute:"2-digit"});
+  const gapE = c.px/c.emaNeed-1, unit = coin;
+  $("cpConds").innerHTML =
+      card(1, c.ok[0], t("sn_r_move"), `${Math.max(0, c.move).toFixed(1)}x <span class="sub">/ ${ru.move}x</span>`,
+        `<div class="condp">${t(c.ok[0] ? "cp_1_ok" : c.chg >= 0 ? "cp_1_up" : "cp_1_dn", {chg:cpPct(c.chg), need:pxFmt(c.need), np:cpPct(c.needPct), base:pxFmt(c.base), more:cpPct(c.need/c.px-1), norm:(c.A*100).toFixed(2), x:ru.move})}</div>${track(c.chg/c.needPct, c.ok[0], pxFmt(c.base), "🎯 "+pxFmt(c.need))}`)
+    + card(2, c.ok[1], t("sn_r_vol"), `${c.vol.toFixed(1)}x <span class="sub">/ ${ru.vol}x</span>`,
+        `<div class="condp">${t(c.ok[1] ? "cp_2_ok" : "cp_2_no", {v:cpNum(c.v), need:cpNum(c.needV), avg:cpNum(c.va), u:unit, x:ru.vol, more:cpNum(Math.max(0, c.needV-c.v))})}</div>${track(c.v/c.needV, c.ok[1], "0", "🎯 "+cpNum(c.needV)+" "+unit)}${vsvg}`)
+    + card(3, c.ok[2], t("sn_r_up"), `${gapE >= 0 ? "▲" : "▼"} ${cpPct(gapE, 1)}`,
+        `<div class="condp">${t(c.ok[2] ? "cp_3_ok" : "cp_3_no", {px:pxFmt(c.px), ema:pxFmt(c.emaNeed), more:cpPct(c.emaNeed/c.px-1, 1), over:cpPct(gapE, 1)})}</div>${track(c.px/c.emaNeed > 1 ? 1 : 1-Math.min(1, (c.emaNeed/c.px-1)/0.15), c.ok[2], t("cp_3_far"), "🎯 "+pxFmt(c.emaNeed))}<div class="sub" style="font-size:11px">${t("cp_3_leg")}</div>`)
+    + card(4, c.ok[3], t("sn_r_calm"), `${(c.A*100).toFixed(2)}% <span class="sub">/ ${(c.med*100).toFixed(2)}%</span>`,
+        `<div class="condp">${t(c.ok[3] ? "cp_4_ok" : "cp_4_no", {a:(c.A*100).toFixed(2), med:(c.med*100).toFixed(2)})}</div>${track(c.med ? Math.min(1, c.A/(c.med*2)) : 0, c.ok[3], "0%", (c.med*200).toFixed(2)+"%").replace("<em></em>", `<em style="left:50%"></em>`)}<div class="sub" style="font-size:11px">${t("cp_4_leg")}</div>`)
+    + card(5, c.ok[4], t("sn_r_wd"), t(dn[order.indexOf(c.wdN)]), `<div class="condp">${t(c.ok[4] ? "cp_5_ok" : "cp_5_no", monS)}</div>${days}`);
+  const eq = SN ? SN.equity : 10000, usd = v => "$"+Math.round(v).toLocaleString("en-US");
+  $("cpNote").innerHTML = `<div class="sbsum" style="margin-top:14px"><b>${t("cp_when_h")}</b> ${t(all ? "cp_when_all" : fixed ? "cp_when_fixed" : "cp_when_no", {n:5-n})} ${t("cp_when2", {hold:ru.hold_h || 16})}<br>${t("sn_if", {stop:(c.dist*100).toFixed(1), lev:+c.lev.toFixed(2), size:usd(eq*c.lev), loss:usd(eq*c.lev*c.dist), small:c.lev < ru.lev-0.005})}</div>`;
+}
+function cpDraw(){
+  const cv = $("cpChart"); if (!cv || !CP.coin) return; const R = CP.rows, n = R.length, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = CPC.bg; x.fillRect(0, 0, W, H);
+  const AX = 64, AY = 24, PW = W-AX, PH = H-AY, VH = PH*0.2; x.font = "11px -apple-system,Segoe UI,Roboto,sans-serif"; x.textBaseline = "middle";
+  if (n < 2){ x.fillStyle = CPC.axis; x.textAlign = "center"; x.fillText(t(CP.err ? "cp_err" : "cp_loading"), W/2, H/2); return; }
+  if (!CP.bars) CP.bars = W < 520 ? 72 : 168;
+  CP.bars = Math.max(12, Math.min(n+20, CP.bars)); const pad = Math.max(3, CP.bars*0.06); if (CP.follow) CP.off = 0; CP.off = Math.max(-pad, Math.min(n-CP.bars*0.5, CP.off));
+  const right = n-1+pad-CP.off, left = right-CP.bars, bw = PW/CP.bars, X = i => (i-left)*bw, i0 = Math.max(0, Math.floor(left)), i1 = Math.min(n-1, Math.ceil(right));
+  if (i0 < 40 && !CP.older) cpOlder();
+  let lo = Infinity, hi = -Infinity, vmx = 0; for (let i = i0; i <= i1; i++){ lo = Math.min(lo, R[i][3]); hi = Math.max(hi, R[i][2]); vmx = Math.max(vmx, R[i][5]); }
+  const c = CP.calc; if (c && CP.off < CP.bars*0.5 && c.need < hi*1.03 && c.need > lo) hi = Math.max(hi, c.need);
+  const sp = (hi-lo) || hi*0.01; lo -= sp*0.08; hi += sp*0.08; const Y = p => (hi-p)/(hi-lo)*(PH-VH*0.3);
+  const step = (() => { const raw = (hi-lo)/Math.max(3, Math.floor(PH/52)), m = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/m; return (f < 1.5 ? 1 : f < 3.5 ? 2.5 : f < 7.5 ? 5 : 10)*m; })();
+  const dec = step >= 1 ? (step >= 10 ? 0 : 1) : Math.min(6, Math.ceil(-Math.log10(step))+1), P = p => p.toLocaleString("en-US", {minimumFractionDigits:dec, maximumFractionDigits:dec});
+  x.strokeStyle = CPC.grid; x.lineWidth = 1; x.fillStyle = CPC.axis; x.textAlign = "left";
+  for (let p = Math.ceil(lo/step)*step; p < hi; p += step){ const y = Math.round(Y(p))+0.5; if (y > PH-4) continue; x.beginPath(); x.moveTo(0, y); x.lineTo(PW, y); x.stroke(); x.fillText(P(p), PW+6, y); }
+  const hs = [1,2,3,6,12,24,48,96,168,336,720].find(h => h*bw >= 78) || 720, loc = lang === "ar" ? "ar" : "en-GB"; x.textAlign = "center";
+  for (let i = i0; i <= i1; i++){ const d = new Date(R[i][0]*1000), hh = d.getHours(), dayStart = hh === 0; let show;
+    if (hs < 24) show = hh % hs === 0; else show = dayStart && Math.floor((R[i][0]-d.getTimezoneOffset()*60)/86400) % (hs/24) === 0;
+    if (!show) continue; const xx = Math.round(X(i)+bw/2)+0.5; if (xx < 24 || xx > PW-24) continue; x.strokeStyle = CPC.grid; x.beginPath(); x.moveTo(xx, 0); x.lineTo(xx, PH); x.stroke();
+    x.fillStyle = dayStart ? CPC.text : CPC.axis; x.fillText(dayStart ? d.toLocaleDateString("en-GB", {day:"numeric", month:"short"}) : String(hh).padStart(2, "0")+":00", xx, PH+AY/2); }
+  x.save(); x.beginPath(); x.rect(0, 0, PW, PH); x.clip();
+  const body = Math.max(1, Math.min(bw*0.72, bw-1));
+  for (let i = i0; i <= i1; i++){ const r = R[i], up = r[4] >= r[1], cx = X(i)+bw/2, col = up ? CPC.up : CPC.down;
+    x.globalAlpha = 0.35; x.fillStyle = col; const vh = vmx ? r[5]/vmx*VH : 0; x.fillRect(cx-body/2, PH-vh, body, vh); x.globalAlpha = 1;
+    x.strokeStyle = col; x.beginPath(); x.moveTo(Math.round(cx)+0.5, Y(r[2])); x.lineTo(Math.round(cx)+0.5, Y(r[3])); x.stroke();
+    const yo = Y(r[1]), yc = Y(r[4]); x.fillStyle = col; x.fillRect(cx-body/2, Math.min(yo, yc), body, Math.max(1, Math.abs(yc-yo))); }
+  if (c){ x.strokeStyle = CPC.ema; x.lineWidth = 1.5; x.beginPath(); let st = false; for (let i = Math.max(i0, 480); i <= i1; i++){ const yy = Y(c.ema[i]), xx = X(i)+bw/2; if (!st){ x.moveTo(xx, yy); st = true; } else x.lineTo(xx, yy); } x.stroke(); x.lineWidth = 1; }
+  x.restore();
+  const tag = (p, col, txt, fg) => { const y = Y(p); if (y < 0 || y > PH) return; x.strokeStyle = col; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(0, Math.round(y)+0.5); x.lineTo(PW, Math.round(y)+0.5); x.stroke(); x.setLineDash([]); x.fillStyle = col; x.fillRect(PW, y-9, AX, 18); x.fillStyle = fg || "#fff"; x.textAlign = "left"; x.fillText(txt, PW+6, y); };
+  const last = R[n-1];
+  if (c && !c.ok[0]){ tag(c.need, CPC.goal, P(c.need), "#1a1405"); const y = Y(c.need); if (y > 12 && y < PH){ x.fillStyle = CPC.goal; x.textAlign = "left"; x.fillText("🎯 "+t("cp_goal"), 6, y-9); } }
+  tag(last[4], last[4] >= last[1] ? CPC.up : CPC.down, P(last[4]));
+  if (c){ const ye = Y(c.emaNow); if (ye > 10 && ye < PH-10 && i1 >= n-2){ x.fillStyle = CPC.ema; x.textAlign = "right"; x.fillText(t("sn_avg"), PW-6, ye-9); } }
+  x.strokeStyle = "#2a2e39"; x.beginPath(); x.moveTo(PW+0.5, 0); x.lineTo(PW+0.5, H); x.moveTo(0, PH+0.5); x.lineTo(W, PH+0.5); x.stroke();
+  let hi_ = n-1;
+  if (CP.cross){ const ci = Math.max(i0, Math.min(i1, Math.floor(left+CP.cross.x/bw))), cx = Math.round(X(ci)+bw/2)+0.5, cy = Math.round(CP.cross.y)+0.5; hi_ = ci;
+    if (cy < PH && CP.cross.x < PW){ x.strokeStyle = CPC.cross; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(cx, 0); x.lineTo(cx, PH); x.moveTo(0, cy); x.lineTo(PW, cy); x.stroke(); x.setLineDash([]);
+      const p = hi-(cy/(PH-VH*0.3))*(hi-lo); x.fillStyle = "#363a45"; x.fillRect(PW, cy-9, AX, 18); x.fillStyle = "#fff"; x.textAlign = "left"; x.fillText(P(p), PW+6, cy);
+      const d = new Date(R[ci][0]*1000), lab = d.toLocaleDateString("en-GB", {day:"numeric", month:"short"})+" "+String(d.getHours()).padStart(2, "0")+":00", tw = x.measureText(lab).width+12, tx = Math.max(0, Math.min(PW-tw, cx-tw/2)); x.fillStyle = "#363a45"; x.fillRect(tx, PH+2, tw, AY-4); x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(lab, tx+tw/2, PH+AY/2); } }
+  const r = R[hi_], prev = R[Math.max(0, hi_-1)][4], ch = r[4]/prev-1, col = r[4] >= r[1] ? CPC.up : CPC.down, f = v => `<b style="color:${col}">${P(v)}</b>`;
+  $("cpLegend").innerHTML = `<span style="color:#d1d4dc;font-weight:600">${CP.coin}/USD · 1h · Coinbase</span> <span>O ${f(r[1])} H ${f(r[2])} L ${f(r[3])} C ${f(r[4])} <b style="color:${ch >= 0 ? CPC.up : CPC.down}">${cpPct(ch)}</b></span> <span>Vol <b style="color:${col}">${cpNum(r[5])}</b></span>${c && hi_ >= 480 ? ` <span style="color:${CPC.ema}">EMA 480 ${P(c.ema[hi_])}</span>` : ""}`;
+  CP.geo = {bw, left, PW, PH};
+}
+function cpZoom(f, px){ const g = CP.geo; if (!g) return; const n = CP.rows.length, pad = Math.max(3, CP.bars*0.06), right = n-1+pad-CP.off, at = px == null ? right : g.left+px/g.bw, nb = Math.max(12, Math.min(n+20, CP.bars*f)), frac = (right-at)/CP.bars;
+  CP.bars = nb; const pad2 = Math.max(3, nb*0.06), right2 = at+frac*nb; CP.off = n-1+pad2-right2; CP.follow = CP.off <= 0.5; cpDraw(); cpRender(); }
+function cpInit(){
+  const cv = $("cpChart"), pos = e => { const b = cv.getBoundingClientRect(); return {x:e.clientX-b.left, y:e.clientY-b.top}; };
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)){ CP.off -= e.deltaX/(CP.geo ? CP.geo.bw : 6); CP.follow = CP.off <= 0.5; cpDraw(); } else cpZoom(Math.exp(e.deltaY*0.0015), pos(e).x); }, {passive:false});
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); CP.ptr.set(e.pointerId, pos(e)); CP.drag = {x:e.clientX, off:CP.off, moved:false}; if (CP.ptr.size === 2){ const [a, b] = [...CP.ptr.values()]; CP.pinch = {d:Math.abs(a.x-b.x) || 1, bars:CP.bars}; } });
+  cv.addEventListener("pointermove", e => { const p = pos(e);
+    if (CP.ptr.has(e.pointerId)){ CP.ptr.set(e.pointerId, p);
+      if (CP.ptr.size === 2 && CP.pinch){ const [a, b] = [...CP.ptr.values()], d = Math.abs(a.x-b.x) || 1; const want = CP.pinch.bars*CP.pinch.d/d; cpZoom(want/CP.bars, (a.x+b.x)/2); return; }
+      if (CP.drag && CP.geo){ const dx = e.clientX-CP.drag.x; if (Math.abs(dx) > 3) CP.drag.moved = true; CP.off = CP.drag.off+dx/CP.geo.bw; CP.follow = CP.off <= 0.5; if (e.pointerType !== "mouse") CP.cross = null; else CP.cross = p; cpDraw(); return; } }
+    if (e.pointerType === "mouse"){ CP.cross = p; cpDraw(); } });
+  const up = e => { const was = CP.drag; CP.ptr.delete(e.pointerId); if (CP.ptr.size < 2) CP.pinch = null; if (!CP.ptr.size) CP.drag = null; if (was && !was.moved && e.pointerType !== "mouse" && e.type === "pointerup"){ CP.cross = pos(e); cpDraw(); } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerleave", e => { if (e.pointerType === "mouse"){ CP.cross = null; cpDraw(); } });
+  cv.addEventListener("dblclick", () => { CP.bars = 0; CP.off = 0; CP.follow = true; cpDraw(); cpRender(); });
+  $("cpRange").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.z) cpZoom(+b.dataset.z, CP.geo ? CP.geo.PW/2 : null); else if (b.dataset.b){ CP.bars = +b.dataset.b; CP.off = 0; CP.follow = true; cpDraw(); cpRender(); } else { CP.bars = 0; CP.off = 0; CP.follow = true; CP.cross = null; cpDraw(); cpRender(); } });
+  window.addEventListener("resize", cpDraw);
+  $("langBtn").addEventListener("click", () => { cpRender(); cpDraw(); });
+}
+function cpOpen(coin){
+  if (CP.coin === coin) return; cpClose(); CP.coin = coin; CP.rows = []; CP.calc = null; CP.bars = 0; CP.off = 0; CP.follow = true; CP.cross = null; CP.older = false; CP.err = false;
+  if (!CP.inited){ cpInit(); CP.inited = true; }
+  cpRender(); cpDraw(); cpLoad(coin);
+  CP.timer = setInterval(cpRefresh, 15000); CP.tick = setInterval(() => { if (CP.calc && !document.hidden){ cpCompute(); cpRender(); } }, 5000);
+}
+function cpClose(){ clearInterval(CP.timer); clearInterval(CP.tick); CP.coin = null; }
+function setPage(){ const hp = location.hash.split("/"), sn = hp[0] === "#sniper", coin = sn && ["BTC","ETH","SOL"].includes(hp[1]) ? hp[1] : null; document.body.classList.toggle("sn", sn); document.body.classList.toggle("snc", !!coin); if (coin){ if (CP.coin !== coin){ cpOpen(coin); window.scrollTo(0,0); } } else if (CP.coin) cpClose(); [...$("pageTabs").children].forEach(b => b.classList.toggle("on", (b.dataset.pg === "sniper") === sn)); }
 $("pageTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; history.replaceState(null, "", b.dataset.pg ? "#"+b.dataset.pg : location.pathname+location.search); setPage(); window.scrollTo(0,0); });
 window.addEventListener("hashchange", setPage); setPage();
 async function loadSniperBt(){

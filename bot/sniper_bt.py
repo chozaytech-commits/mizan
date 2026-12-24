@@ -26,6 +26,7 @@ FIRST = 1577836800                   # 2020-01-01
 SPLIT = 1704067200                   # 2024-01-01: the rule was chosen on data before this date
 WARM = 800                           # hours used only to measure "normal"
 FLAT_FUNDING = 0.0001 / 8            # per hour, where no real funding history exists
+EDGE = 0.02                          # how close to a threshold counts as "on the edge" in the fragility check
 
 
 def history(sym, t0, t1):
@@ -66,8 +67,10 @@ def funding(sym, t0):
     return out
 
 
-def signals(rows, fund):
-    """Every trade the rule would take on one coin, ignoring the others. Same definitions as bot/sniper.py."""
+def signals(rows, fund, tol=0.0):
+    """Every trade the rule would take on one coin, ignoring the others. Same definitions as bot/sniper.py.
+    tol tightens (positive) or loosens (negative) every threshold by that share (a quarter of it for price against
+    its average, where 2% would be far from the line), for the fragility check only."""
     n, atr, ema, a, out, busy = len(rows), [0.0] * len(rows), [0.0] * len(rows), 0.0, [], -1
     k, ema[0] = 2 / (sn.TREND_H + 1), rows[0][4]
     for i in range(1, n):
@@ -83,10 +86,10 @@ def signals(rows, fund):
             continue
         move = (rows[i][4] / rows[i - 1][4] - 1) / atr[i - 1] if atr[i - 1] else 0
         vol = rows[i][5] / va if va else 0
-        if not (move > sn.MOVE_ATR and vol > sn.VOL_X and rows[i][4] > ema[i] and time.gmtime(rows[i][0]).tm_wday < 5):
+        if not (move > sn.MOVE_ATR * (1 + tol) and vol > sn.VOL_X * (1 + tol) and rows[i][4] > ema[i] * (1 + tol / 4) and time.gmtime(rows[i][0]).tm_wday < 5):
             continue
         past = sorted(atr[j] for j in range(i - sn.CALM_H, i, 12))
-        if not atr[i - 1] < past[len(past) // 2]:
+        if not atr[i - 1] < past[len(past) // 2] * (1 - tol):
             continue
         e = rows[i + 1][1]
         stop, x, why, f, j = e * (1 - sn.STOP_ATR * atr[i]), None, "time", 0.0, i + 1
@@ -178,6 +181,27 @@ def run(data=None, fund=None, out_path=None):
                                     "safer": (2.5, 2, 0.08), "bolder": (5, 2, 0.12), "one": (sn.LEV, 1, sn.LOSS_CAP)}.items():
         a = account(each, lev, slots, cap)
         res["levs"][name] = {"lev": lev, "slots": slots, "cap": cap, "n": len(a["taken"]), "final": a["final"], "max_dd": a["max_dd"], "worst": a["worst"]}
+    # How fragile is the headline? One trade sitting on the edge of a threshold can appear or vanish when the exchange
+    # revises an old candle, and with profits reinvested that moves the final figure a lot. So: rerun with every threshold
+    # 2% tighter and 2% looser, and once more without the single best trade, and publish the range.
+    frag, key = {"tol": EDGE}, lambda x: (x["t"], x["coin"])
+    for name, tol in (("strict", EDGE), ("loose", -EDGE)):
+        ev = sorted((dict(x, coin=c) for c in sn.COINS for x in signals(data[c], fund.get(c, {}), tol)), key=lambda x: (x["t"], -x["move"]))
+        a, st = account(ev, sn.LEV, sn.SLOTS, sn.LOSS_CAP), stats(ev)
+        frag[name] = {"signals": len(ev), "n": len(a["taken"]), "final": a["final"], "max_dd": a["max_dd"], "avg": st.get("avg"), "t": st.get("t"), "win": st.get("win")}
+        frag[name + "_keys"] = {key(x) for x in ev}
+    row = lambda x: [x["t"], x["coin"], round(x["ret"], 5)]
+    frag["edge_in"] = [row(x) for x in each if key(x) not in frag["strict_keys"]]          # counted, but within 2% of not counting
+    frag["edge_out"] = [row(x) for x in sorted((dict(x, coin=c) for c in sn.COINS for x in signals(data[c], fund.get(c, {}), -EDGE)), key=lambda x: x["t"])
+                        if key(x) not in {key(y) for y in each}]                             # missed by less than 2%
+    del frag["strict_keys"], frag["loose_keys"]
+    if taken:
+        best = max(taken, key=lambda x: x["pnl"] / (x["equity"] - x["pnl"]) if x["equity"] != x["pnl"] else 0)
+        a = account([x for x in each if key(x) != key(best)], sn.LEV, sn.SLOTS, sn.LOSS_CAP)
+        frag["no_best"] = {"t": best["t"], "coin": best["coin"], "ret": round(best["ret"], 5), "final": a["final"], "max_dd": a["max_dd"], "n": len(a["taken"])}
+    finals = [eq, frag["strict"]["final"], frag["loose"]["final"]]
+    frag["low"], frag["high"] = min(finals), max(finals)
+    res["fragile"] = frag
     res["trades"] = [[x["t"], x["coin"], round(x["entry"], 4), round(x["exit"], 4), round(x["ret"], 5), x["why"], x["move"], x["vol"],
                       x["pnl"], x["equity"], x["lev"]] for x in taken]
     out_path = out_path or os.path.join(mz.DATA_DIR, "sniper_bt.json")
@@ -185,7 +209,8 @@ def run(data=None, fund=None, out_path=None):
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(res, f, separators=(",", ":"))
     print(f"each: {res['each']['n']} trades avg {res['each'].get('avg')} t {res['each'].get('t')} | "
-          f"account: {len(taken)} trades ${sn.START:,.0f} -> ${eq:,.0f} max drawdown {dd * 100:.0f}%")
+          f"account: {len(taken)} trades ${sn.START:,.0f} -> ${eq:,.0f} max drawdown {dd * 100:.0f}% | "
+          f"range ${frag['low']:,.0f} to ${frag['high']:,.0f}, {len(frag['edge_in'])} counted on the edge, {len(frag['edge_out'])} missed by a hair")
     return res
 
 

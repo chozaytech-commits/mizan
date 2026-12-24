@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="25">
+<meta name="build" content="26">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -199,7 +199,9 @@ body:not(.sn) #snPage{display:none}
 .condh{display:flex;align-items:center;gap:8px}
 .condn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;flex:none}
 .condt{flex:1;font-weight:600;font-size:13px;color:var(--text)}
-.condb{font-size:22px;font-weight:700;color:var(--text);margin-top:8px}
+.condr{margin-top:10px;padding-top:9px;border-top:1px solid #1f2835}
+.condl{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);font-weight:600}
+.condb{font-size:20px;font-weight:700;color:var(--text);margin-top:3px}
 .condb .sub{font-size:13px;font-weight:400}
 .condp{font-size:12.5px;line-height:1.7;color:var(--muted);margin-top:4px}
 .condp b{color:var(--text)}
@@ -1082,10 +1084,18 @@ Object.assign(I18N.en, {
   sl_title:"Why two smaller trades with a loss cap", sl_sub:"The same signals, sized in different ways, with profits reinvested. Before 14 Dec 2026 the sniper put everything into one trade at 5x: on Binance data a single such trade lost 38% of the account, because after a giant candle the stop sits very far away. In this test, splitting into two trades with a loss cap cut the worst single trade from 18% to 13%; it did not change the deepest fall, and the cap gave up part of the profit (compare the row without a cap). These are test figures, not promises.", sl_lev:"Leverage", sl_final:"$10,000 became", sl_worst:"Worst single trade",
   sb_h_curve:"How the account grew", sb_h_years:"Year by year", sb_h_coins:"By coin (every signal, no leverage)", sb_bar:"Size", sb_wins:"Winners", sb_listn:n=>`Every trade in the test (${n}): tap to open`,
   sb_h_months:"Month by month (account with profits reinvested)", sb_m_sub:"Each cell is the change in the account from the trades entered that month. An empty cell means no trade.", sb_tot:"Year", sb_h_dd:"The 5 deepest falls and how long they lasted", sb_dd_sub:"A fall runs from a peak in the account until the account is back above that peak.", dd_depth:"Fall", dd_from:"Peak", dd_low:"Bottom", dd_back:"Back at the peak", dd_days:"Length", dd_open:"not yet", dd_d:n=>`${n} days`,
-  cp_open:"📈 Chart and conditions", cp_back:"← Back to the sniper", cp_n:n=>`${n} of 5 met right now`, cp_met:"met", cp_not:"not yet", cp_loading:"Loading live prices…", cp_err:"Could not reach Coinbase for live prices; retrying.", cp_reset:"Reset", cp_today:"today", cp_goal:"candle target",
+  cp_open:"📈 Chart and conditions", cp_back:"← Back to the sniper", cp_n:n=>`${n} of 5 met on the last closed candle`, cp_met:"met", cp_not:"not yet", cp_loading:"Loading live prices…", cp_err:"Could not reach Coinbase for live prices; retrying.", cp_reset:"Reset", cp_today:"today", cp_goal:"candle target",
   cp_src:"Live hourly candles straight from Coinbase, refreshed every 15 seconds, times in your local time. Drag to move, pinch or scroll to zoom, double-tap resets. Orange line = 20-day average. The conditions below are computed in your browser with the same maths the bot uses; the bot itself decides on its own data.",
-  cp_sub:a=>`Price now <b>${a.px}</b>. The current hourly candle closes in <b>${a.mins} min</b> (at ${a.at}); the sniper judges a candle only when it closes. Everything below shows where this candle stands if it closed right now.`,
-  cp_sub_wait:a=>`Price now <b>${a.px}</b>. Waiting for the first trade of the new hour.`, cp_warm:"(Still loading older candles; the 20-day average settles in a few seconds.)",
+  cp_sub:a=>`Price now <b>${a.px}</b>. The sniper judges an hourly candle only once it has closed, so every condition below has two lines. <b>Last closed candle</b> (${a.cs}) is the one it judged, and it is the same reading as the sniper box on the main page.`,
+  cp_sub_live:a=>`<b>Current candle</b> is still forming and closes in <b>${a.mins} min</b> (at ${a.at}); it meets ${a.n} of 5 so far and can still change.`,
+  cp_sub_wait:"The new hour has no trade yet.", cp_lag:"(The sniper box on the main page may still show the candle before this one for a minute or two.)",
+  cp_lab_c:a=>`Last closed candle · ${a}`, cp_lab_l:a=>`Current candle · closes in ${a} min`, cp_lab_l0:"Current candle",
+  cp_1c:a=>`It closed ${a.chg}, which is ${a.x} the normal hourly move. Needed: more than ${a.need}x. ${a.ok ? "Met." : "Not met."}`,
+  cp_2c:a=>`Its volume was ${a.v} ${a.u}, which is ${a.x}x the average of the 48 hours before it. Needed: more than ${a.need}x. ${a.ok ? "Met." : "Not met."}`,
+  cp_3c:a=>`It closed at ${a.px}; the 20-day average was ${a.ema}. ${a.ok ? "Above it: met." : "Below it: not met."}`,
+  cp_4c:a=>`Normal hourly move before it against the usual level of the last 30 days. ${a.ok ? "Calmer than usual: met." : "Busier than usual: not met."}`,
+  cp_5c:a=>a.ok ? "A weekday in UTC time: met." : "Weekend in UTC time: not met.",
+  cp_pair:"Conditions 1 and 2 must happen in the same candle. The last closed candle met only one of them, so it ended without an entry, and the current candle starts again from zero.", cp_warm:"(Still loading older candles; the 20-day average settles in a few seconds.)",
   cp_1_ok:a=>`This candle is up <b>${a.chg}</b>, above the target of <b>${a.need}</b>. It must still close above it.`,
   cp_1_up:a=>`This candle is up <b>${a.chg}</b> so far. To count, it must close above <b>${a.need}</b>, which is <b>${a.np}</b> over the last close (${a.base}). From here that needs another <b>${a.more}</b>. The normal hourly move right now is ${a.norm}%, and the rule asks for ${a.x} times that.`,
   cp_1_dn:a=>`This candle is down <b>${a.chg}</b>. To count, it must close above <b>${a.need}</b>, which is <b>${a.np}</b> over the last close (${a.base}). From here that needs <b>${a.more}</b>. The normal hourly move right now is ${a.norm}%, and the rule asks for ${a.x} times that.`,
@@ -1098,7 +1108,7 @@ Object.assign(I18N.en, {
   cp_4_no:a=>`The normal hourly move is <b>${a.a}%</b>. It must drop below <b>${a.med}%</b>, the usual level of the last 30 days. It falls by itself after some quiet hours.`, cp_4_leg:"The marker in the middle is the level it must stay under.",
   cp_5_ok:"Today is a weekday in UTC time, so it trades normally.", cp_5_no:a=>`Weekend in UTC time: it does not enter. Trading resumes ${a} your time.`,
   cp_d1:"Mon", cp_d2:"Tue", cp_d3:"Wed", cp_d4:"Thu", cp_d5:"Fri", cp_d6:"Sat", cp_d0:"Sun",
-  cp_when_h:"When does it enter?", cp_when_all:"All five are met right now: if they still hold when this candle closes, it enters within seconds.", cp_when_fixed:"Conditions 3 to 5 are ready. It is waiting for one hourly candle that meets 1 and 2 together.", cp_when_no:a=>`${a.n} conditions are missing. It enters only when an hourly candle closes with all five met at once.`,
+  cp_when_h:"When does it enter?", cp_when_all:"The last closed candle met all five: the sniper enters within seconds of such a close if it has a free slot.", cp_when_fixed:"Conditions 3 to 5 are ready. It is waiting for one hourly candle that meets 1 and 2 together.", cp_when_no:a=>`${a.n} conditions are missing. It enters only when an hourly candle closes with all five met at once.`,
   cp_when2:a=>`It also needs a free slot (fewer than two open trades, and none on this coin). It then holds ${a.hold} hours unless the stop is hit.`,
   sb_luck:a=>`<b>Real or luck?</b> The rule was picked as the best of ${a.N} combinations, and the best of thousands looks good even when nothing in them is real. On the years used for choosing its strength is t = ${a.t1}; luck alone, across that many tries, would be expected to produce about t = ${a.emax}. After that discount, the chance that the result on the choosing years is real is only about <b>${a.dsr}%</b>, so those years prove little by themselves. The real evidence is the years that were not used for choosing: ${a.n2} trades with t = ${a.t2}, which luck would produce about <b>${a.p}%</b> of the time. Two cautions: the 16-hour hold was chosen after seeing those years, so that figure is slightly flattering, and the combinations resemble each other, so the discount is on the strict side. (Deflated Sharpe method.)`,
   sb_live0:"<b>Live vs test:</b> no live trades yet. After the first 10 live trades this line will say whether the live sniper is behaving the way the test expects.",
@@ -1176,10 +1186,18 @@ Object.assign(I18N.ar, {
   sl_title:"لماذا صفقتان أصغر مع سقف خسارة", sl_sub:"نفس الإشارات بطرق مختلفة لتحديد الحجم، مع إعادة استثمار الأرباح. قبل 14 ديسمبر 2026 كان القنّاص يضع كل شيء في صفقة واحدة برافعة 5x: وعلى بيانات Binance خسرت صفقة واحدة كهذه 38% من الحساب، لأن الوقف بعد الشمعة العملاقة يصير بعيداً جداً. في هذا الاختبار، التقسيم إلى صفقتين مع سقف الخسارة نزّل أسوأ صفقة من 18% إلى 13%؛ لم يغيّر أعمق نزول، والسقف أخذ جزءاً من الربح (قارن الصف بدون سقف). هذه أرقام اختبار وليست وعوداً.", sl_lev:"الرافعة", sl_final:"الـ10,000$ صارت", sl_worst:"أسوأ صفقة واحدة",
   sb_h_curve:"كيف كبر الحساب", sb_h_years:"سنة بسنة", sb_h_coins:"حسب العملة (كل الإشارات، بدون رافعة)", sb_bar:"الحجم", sb_wins:"الرابحة", sb_listn:n=>`كل صفقات الاختبار (${n}): اضغط للعرض`,
   sb_h_months:"شهر بشهر (الحساب مع إعادة استثمار الأرباح)", sb_m_sub:"كل خانة هي تغيّر الحساب من الصفقات التي دخلها في ذلك الشهر. الخانة الفارغة تعني لا توجد صفقات.", sb_tot:"السنة", sb_h_dd:"أعمق 5 نزولات وكم استمرت", sb_dd_sub:"النزول يبدأ من قمة في الحساب وينتهي لما يرجع الحساب فوق تلك القمة.", dd_depth:"النزول", dd_from:"القمة", dd_low:"القاع", dd_back:"رجع للقمة", dd_days:"المدة", dd_open:"لم يرجع بعد", dd_d:n=>`${n} يوم`,
-  cp_open:"📈 الشارت وتفاصيل الشروط", cp_back:"→ رجوع للقنّاص", cp_n:n=>`${n} من 5 متحققة الآن`, cp_met:"متحقق", cp_not:"لم يتحقق", cp_loading:"جارٍ تحميل الأسعار الحية…", cp_err:"تعذّر الوصول إلى Coinbase للأسعار الحية؛ يعيد المحاولة.", cp_reset:"إعادة ضبط", cp_today:"اليوم", cp_goal:"هدف الشمعة",
+  cp_open:"📈 الشارت وتفاصيل الشروط", cp_back:"→ رجوع للقنّاص", cp_n:n=>`${n} من 5 متحققة في آخر شمعة مقفلة`, cp_met:"متحقق", cp_not:"لم يتحقق", cp_loading:"جارٍ تحميل الأسعار الحية…", cp_err:"تعذّر الوصول إلى Coinbase للأسعار الحية؛ يعيد المحاولة.", cp_reset:"إعادة ضبط", cp_today:"اليوم", cp_goal:"هدف الشمعة",
   cp_src:"شموع الساعة حية مباشرة من Coinbase، تتحدث كل 15 ثانية، والأوقات بتوقيتك المحلي. اسحب للتحريك، وقرّب بإصبعين أو بعجلة الماوس، والنقر المزدوج يرجّع الوضع. الخط البرتقالي = متوسط 20 يوماً. الشروط بالأسفل تُحسب في متصفحك بنفس معادلات البوت؛ والبوت نفسه يقرر من بياناته هو.",
-  cp_sub:a=>`السعر الآن <b>${a.px}</b>. شمعة الساعة الحالية تقفل بعد <b>${a.mins} د</b> (الساعة ${a.at})؛ والقنّاص يحكم على الشمعة فقط لما تقفل. كل ما بالأسفل يوضح وضع هذه الشمعة لو قفلت الآن.`,
-  cp_sub_wait:a=>`السعر الآن <b>${a.px}</b>. بانتظار أول صفقة في الساعة الجديدة.`, cp_warm:"(ما زال يحمّل شموعاً أقدم؛ متوسط 20 يوماً يستقر خلال ثوانٍ.)",
+  cp_sub:a=>`السعر الآن <b>${a.px}</b>. القنّاص يحكم على شمعة الساعة فقط بعد ما تقفل، لذلك كل شرط بالأسفل فيه سطران. <b>آخر شمعة مقفلة</b> (${a.cs}) هي اللي حكم عليها، وهي نفس القراءة الموجودة في مربع القنّاص بالصفحة الرئيسية.`,
+  cp_sub_live:a=>`<b>الشمعة الحالية</b> ما زالت تتكون وتقفل بعد <b>${a.mins} د</b> (الساعة ${a.at})؛ محققة ${a.n} من 5 حتى الآن وممكن تتغير.`,
+  cp_sub_wait:"الساعة الجديدة ما فيها صفقات بعد.", cp_lag:"(مربع القنّاص بالصفحة الرئيسية قد يعرض الشمعة اللي قبلها لدقيقة أو دقيقتين.)",
+  cp_lab_c:a=>`آخر شمعة مقفلة · ${a}`, cp_lab_l:a=>`الشمعة الحالية · تقفل بعد ${a} د`, cp_lab_l0:"الشمعة الحالية",
+  cp_1c:a=>`قفلت ${a.chg}، وهذا ${a.x} من الحركة المعتادة في الساعة. المطلوب أكثر من ${a.need}x. ${a.ok ? "تحقق." : "لم يتحقق."}`,
+  cp_2c:a=>`حجمها ${a.v} ${a.u}، وهذا ${a.x}x من متوسط الـ48 ساعة قبلها. المطلوب أكثر من ${a.need}x. ${a.ok ? "تحقق." : "لم يتحقق."}`,
+  cp_3c:a=>`قفلت على ${a.px}؛ ومتوسط 20 يوماً كان ${a.ema}. ${a.ok ? "فوقه: تحقق." : "تحته: لم يتحقق."}`,
+  cp_4c:a=>`الحركة المعتادة في الساعة قبلها مقابل المستوى المعتاد لآخر 30 يوماً. ${a.ok ? "أهدأ من المعتاد: تحقق." : "أنشط من المعتاد: لم يتحقق."}`,
+  cp_5c:a=>a.ok ? "يوم عمل بتوقيت UTC: تحقق." : "نهاية أسبوع بتوقيت UTC: لم يتحقق.",
+  cp_pair:"الشرطان 1 و2 لازم يتحققان في نفس الشمعة. آخر شمعة مقفلة حققت واحداً منهما فقط فانتهت بدون دخول، والشمعة الحالية تبدأ من الصفر.", cp_warm:"(ما زال يحمّل شموعاً أقدم؛ متوسط 20 يوماً يستقر خلال ثوانٍ.)",
   cp_1_ok:a=>`هذه الشمعة صاعدة <b>${a.chg}</b>، فوق الهدف <b>${a.need}</b>. لازم تقفل وهي فوقه.`,
   cp_1_up:a=>`هذه الشمعة صاعدة <b>${a.chg}</b> حتى الآن. عشان تتحسب لازم تقفل فوق <b>${a.need}</b>، يعني <b>${a.np}</b> فوق إقفال الساعة السابقة (${a.base}). باقي لها من هنا <b>${a.more}</b>. الحركة المعتادة في الساعة الآن ${a.norm}%، والقاعدة تطلب ${a.x} أضعافها.`,
   cp_1_dn:a=>`هذه الشمعة نازلة <b>${a.chg}</b>. عشان تتحسب لازم تقفل فوق <b>${a.need}</b>، يعني <b>${a.np}</b> فوق إقفال الساعة السابقة (${a.base}). تحتاج من هنا <b>${a.more}</b>. الحركة المعتادة في الساعة الآن ${a.norm}%، والقاعدة تطلب ${a.x} أضعافها.`,
@@ -1192,7 +1210,7 @@ Object.assign(I18N.ar, {
   cp_4_no:a=>`الحركة المعتادة في الساعة <b>${a.a}%</b>. لازم تنزل تحت <b>${a.med}%</b>، وهو المستوى المعتاد لآخر 30 يوماً. تنزل لحالها بعد ساعات هادئة.`, cp_4_leg:"العلامة في المنتصف هي المستوى اللي لازم يبقى تحته.",
   cp_5_ok:"اليوم يوم عمل بتوقيت UTC، فيتداول عادي.", cp_5_no:a=>`نهاية أسبوع بتوقيت UTC: لا يدخل. يرجع التداول ${a} بتوقيتك.`,
   cp_d1:"الاثنين", cp_d2:"الثلاثاء", cp_d3:"الأربعاء", cp_d4:"الخميس", cp_d5:"الجمعة", cp_d6:"السبت", cp_d0:"الأحد",
-  cp_when_h:"متى يدخل؟", cp_when_all:"الخمسة متحققة الآن: لو بقيت كذا لما تقفل هذه الشمعة، يدخل خلال ثوانٍ.", cp_when_fixed:"الشروط 3 إلى 5 جاهزة. ينتظر شمعة ساعة واحدة تحقق 1 و2 معاً.", cp_when_no:a=>`ناقص ${a.n} شروط. يدخل فقط لما تقفل شمعة ساعة والخمسة متحققة معاً.`,
+  cp_when_h:"متى يدخل؟", cp_when_all:"آخر شمعة مقفلة حققت الخمسة: القنّاص يدخل خلال ثوانٍ من إقفال كهذا لو عنده مكان فاضي.", cp_when_fixed:"الشروط 3 إلى 5 جاهزة. ينتظر شمعة ساعة واحدة تحقق 1 و2 معاً.", cp_when_no:a=>`ناقص ${a.n} شروط. يدخل فقط لما تقفل شمعة ساعة والخمسة متحققة معاً.`,
   cp_when2:a=>`ويحتاج مكاناً فاضياً (أقل من صفقتين مفتوحتين، ولا صفقة على نفس العملة). بعدها يمسك ${a.hold} ساعة إلا لو انضرب الوقف.`,
   sb_luck:a=>`<b>حقيقي أم حظ؟</b> القاعدة اختيرت كأفضل واحدة من ${a.N} تركيبة، والأفضل من بين آلاف يبدو جيداً حتى لو لا شيء فيها حقيقي. في سنوات الاختيار قوتها t = ${a.t1}، والحظ وحده من هذا العدد من المحاولات يُتوقع أن يعطي نحو t = ${a.emax}. بعد هذا الخصم، احتمال أن نتيجة سنوات الاختيار حقيقية نحو <b>${a.dsr}%</b> فقط، أي أنها لوحدها لا تثبت الكثير. الدليل الحقيقي هو السنوات التي لم تُستخدم في الاختيار: ${a.n2} صفقة بقوة t = ${a.t2}، والحظ يعطي مثلها نحو <b>${a.p}%</b> من المرات. تنبيهان: مدة 16 ساعة اختيرت بعد رؤية تلك السنوات فالرقم متفائل قليلاً، والتركيبات متشابهة فيما بينها فالخصم هنا متشدد. (طريقة Deflated Sharpe.)`,
   sb_live0:"<b>الحي مقابل الاختبار:</b> لا توجد صفقات حية بعد. بعد أول 10 صفقات حية يوضح هذا السطر هل القنّاص الحي يتصرف كما يتوقع الاختبار.",
@@ -1521,14 +1539,18 @@ function cpCompute(){
   if (n < 60){ CP.calc = null; return; }
   const atr = new Float64Array(n), ema = new Float64Array(n), k = 2/481; let a = 0; ema[0] = R[0][4];
   for (let j = 1; j < n; j++){ const tr = Math.max(R[j][2]-R[j][3], Math.abs(R[j][2]-R[j-1][4]), Math.abs(R[j][3]-R[j-1][4]))/R[j-1][4]; a = j < 25 ? (a*(j-1)+tr)/j : a+(tr-a)/24; atr[j] = a; ema[j] = R[j][4]*k+ema[j-1]*(1-k); }
-  const now = Date.now()/1000, i = n-1, forming = now-R[i][0] < 3600, base = R[i-1][4], px = R[i][4];
-  let vs = 0, vn = 0; for (let j = Math.max(0, i-48); j < i; j++){ vs += R[j][5]; vn++; } const va = vn ? vs/vn : 0;
-  const past = []; for (let j = i-720; j < i; j += 12) if (j >= 1) past.push(atr[j]); past.sort((x, y) => x-y); const med = past.length ? past[past.length>>1] : 0;
-  const wdN = new Date(R[i][0]*1000).getUTCDay(), A = atr[i-1], move = A ? (px/base-1)/A : 0, vol = va ? R[i][5]/va : 0;
-  const dist = ru.stop*atr[i], lev = dist > 0 && ru.loss_cap ? Math.min(ru.lev, ru.loss_cap/dist) : ru.lev;
-  CP.calc = {atr, ema, ru, i, forming, t:R[i][0], px, base, A, move, need:base*(1+ru.move*A), needPct:ru.move*A, chg:px/base-1, vol, v:R[i][5], va, needV:ru.vol*va,
-    emaNow:ema[i], emaNeed:ema[i-1], up:px > ema[i], med, calm:A < med, wdN, wd:wdN >= 1 && wdN <= 5, dist, lev, warm:n >= 1200, left:Math.max(0, R[i][0]+3600-now)};
-  const c = CP.calc; c.ok = [c.move > ru.move, c.vol > ru.vol, c.up, c.calm, c.wd];
+  const at = i => {                                   // one candle judged exactly as bot/sniper.py reading() judges it
+    let vs = 0, vn = 0; for (let j = Math.max(0, i-48); j < i; j++){ vs += R[j][5]; vn++; } const va = vn ? vs/vn : 0;
+    const past = []; for (let j = i-720; j < i; j += 12) if (j >= 1) past.push(atr[j]); past.sort((x, y) => x-y); const med = past.length ? past[past.length>>1] : 0;
+    const base = R[i-1][4], px = R[i][4], A = atr[i-1], wdN = new Date(R[i][0]*1000).getUTCDay();
+    const o = {i, t:R[i][0], px, base, A, chg:px/base-1, move:A ? (px/base-1)/A : 0, need:base*(1+ru.move*A), needPct:ru.move*A, v:R[i][5], va, vol:va ? R[i][5]/va : 0, needV:ru.vol*va,
+      ema:ema[i], emaNeed:ema[i-1], up:px > ema[i], med, calm:A < med, wdN, wd:wdN >= 1 && wdN <= 5};
+    o.ok = [o.move > ru.move, o.vol > ru.vol, o.up, o.calm, o.wd]; return o; };
+  const now = Date.now()/1000, forming = now-R[n-1][0] < 3600, ci = forming ? n-2 : n-1, closed = at(ci), live = forming ? at(n-1) : null;
+  const b = SN && SN.radar && SN.radar[CP.coin], same = !!(b && b.t === closed.t);   // the bot's own reading of the same candle, when it has published one
+  if (same){ closed.move = b.move; closed.vol = b.vol; closed.up = !!b.up; closed.calm = !!b.calm; closed.wd = !!b.wd; closed.ok = [b.move > ru.move, b.vol > ru.vol, !!b.up, !!b.calm, !!b.wd]; }
+  let dist = ru.stop*atr[ci], lev = dist > 0 && ru.loss_cap ? Math.min(ru.lev, ru.loss_cap/dist) : ru.lev; if (same && b.stop != null){ dist = b.stop; lev = b.lev; }
+  CP.calc = {atr, ema, ru, n, closed, live, same, botT:b ? b.t : null, dist, lev, warm:n >= 1200, left:live ? Math.max(0, live.t+3600-now) : 0, px:R[n-1][4]};
 }
 function cpNum(v){ return v >= 1e6 ? (v/1e6).toFixed(2)+"M" : v >= 1e4 ? (v/1e3).toFixed(1)+"K" : v >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(v >= 10 ? 1 : 2); }
 function cpPct(v, d){ return (v >= 0 ? "+" : "−")+Math.abs(v*100).toFixed(d == null ? 2 : d)+"%"; }
@@ -1538,31 +1560,32 @@ function cpRender(){
   [...$("cpRange").children].forEach(b => { b.classList.toggle("on", +b.dataset.b === CP.bars); if (b.dataset.k) b.textContent = t(b.dataset.k); });
   const c = CP.calc;
   if (!c){ $("cpPill").innerHTML = ""; $("cpSub").textContent = t(CP.err ? "cp_err" : "cp_loading"); $("cpConds").innerHTML = ""; $("cpNote").innerHTML = ""; return; }
-  const G = "#3ecf8e", X = "#8a97a8", ru = c.ru, n = c.ok.filter(Boolean).length, all = n === 5, fixed = c.ok[2] && c.ok[3] && c.ok[4];
+  const G = "#3ecf8e", X = "#8a97a8", ru = c.ru, C = c.closed, L = c.live, n = C.ok.filter(Boolean).length, all = n === 5, fixed = C.ok[2] && C.ok[3] && C.ok[4], nl = L ? L.ok.filter(Boolean).length : 0;
+  const hm = ts => new Date(ts*1000).toLocaleTimeString(lang === "ar" ? "ar" : "en-GB", {hour:"2-digit", minute:"2-digit"}), span = o => hm(o.t)+" – "+hm(o.t+3600), mins = Math.ceil(c.left/60);
   $("cpPill").innerHTML = `<span class="vchip ${all ? "up" : "flat"}" ${!all && fixed ? `style="border-color:var(--gold);color:var(--gold)"` : ""}>${t("cp_n", n)}</span>`;
-  const mins = Math.ceil(c.left/60);
-  $("cpSub").innerHTML = (CP.err ? `<span class="down">${t("cp_err")}</span> ` : "") + t(c.forming ? "cp_sub" : "cp_sub_wait", {px:pxFmt(c.px), mins, at:new Date((c.t+3600)*1000).toLocaleTimeString(lang === "ar" ? "ar" : "en-GB", {hour:"2-digit", minute:"2-digit"})}) + (c.warm ? "" : " "+t("cp_warm"));
-  const track = (frac, on, lab0, lab1) => `<div class="cptrack"><i style="width:${Math.max(0, Math.min(100, frac*100)).toFixed(1)}%;background:${on ? G : X}"></i><em></em></div><div class="cplab num"><span>${lab0}</span><span>${lab1}</span></div>`;
-  const card = (k, on, title, big, body) => `<div class="cond${on ? " on" : ""}"><div class="condh"><b class="condn" style="background:${on ? G : "#2a3442"};color:${on ? "#06130d" : "#c5cedb"}">${k}</b><span class="condt">${title}</span><span class="vchip ${on ? "up" : "flat"}" style="margin:0">${on ? "✓ "+t("cp_met") : "○ "+t("cp_not")}</span></div><div class="condb num">${big}</div>${body}</div>`;
-  const R = CP.rows, vb = R.slice(-24), vmx = Math.max(c.needV, ...vb.map(r => r[5])) || 1, W = 300, H = 64;
-  const vsvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr;margin-top:8px" role="img" aria-label="${t("cp_v_leg")}">${vb.map((r, j) => { const h = Math.max(1, r[5]/vmx*(H-6)), last = j === vb.length-1; return `<rect x="${(j*W/24+1.5).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(W/24-3).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${last ? (c.ok[1] ? G : "#e8b84a") : "#3a4658"}"/>`; }).join("")}<line x1="0" x2="${W}" y1="${(H-c.needV/vmx*(H-6)).toFixed(1)}" y2="${(H-c.needV/vmx*(H-6)).toFixed(1)}" stroke="${G}" stroke-dasharray="4 3" stroke-width="1.2"/></svg><div class="sub" style="font-size:11px">${t("cp_v_leg")}</div>`;
-  const dn = ["cp_d1","cp_d2","cp_d3","cp_d4","cp_d5","cp_d6","cp_d0"], order = [1,2,3,4,5,6,0];
-  const days = `<div class="cpdays">${order.map((d, j) => { const okd = d >= 1 && d <= 5, today = d === c.wdN; return `<div class="${okd ? "ok" : "no"}${today ? " today" : ""}"><b>${t(dn[j])}</b><span>${okd ? "✓" : "✕"}</span>${today ? `<em>${t("cp_today")}</em>` : ""}</div>`; }).join("")}</div>`;
+  $("cpSub").innerHTML = (CP.err ? `<span class="down">${t("cp_err")}</span> ` : "") + t("cp_sub", {px:pxFmt(c.px), cs:span(C)}) + " " + (L ? t("cp_sub_live", {mins, at:hm(L.t+3600), n:nl}) : t("cp_sub_wait")) + (c.same ? "" : " "+t("cp_lag")) + (c.warm ? "" : " "+t("cp_warm"));
+  const track = (frac, on, lab0, lab1, mid) => `<div class="cptrack"><i style="width:${Math.max(0, Math.min(100, frac*100)).toFixed(1)}%;background:${on ? G : X}"></i><em${mid ? ` style="left:50%"` : ""}></em></div><div class="cplab num"><span>${lab0}</span><span>${lab1}</span></div>`;
+  const part = (lab, on, big, txt, extra) => `<div class="condr"><div class="condl"><span>${lab}</span><b style="color:${on ? G : X}">${on ? "✓" : "○"}</b></div><div class="condb num" style="color:${on ? G : "var(--text)"}">${big}</div><div class="condp">${txt}</div>${extra || ""}</div>`;
+  const card = (k, title, pC, pL) => { const on = C.ok[k-1]; return `<div class="cond${on ? " on" : ""}"><div class="condh"><b class="condn" style="background:${on ? G : "#2a3442"};color:${on ? "#06130d" : "#c5cedb"}">${k}</b><span class="condt">${title}</span><span class="vchip ${on ? "up" : "flat"}" style="margin:0">${on ? "✓ "+t("cp_met") : "○ "+t("cp_not")}</span></div>${pC}${pL}</div>`; };
+  const labC = t("cp_lab_c", span(C)), labL = L ? t("cp_lab_l", mins) : t("cp_lab_l0"), noL = `<div class="condr"><div class="condl"><span>${labL}</span></div><div class="condp">${t("cp_sub_wait")}</div></div>`;
+  const R = CP.rows, vb = R.slice(-24), tv = L || C, vmx = Math.max(tv.needV, ...vb.map(r => r[5])) || 1, W = 300, H = 64;
+  const vsvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr;margin-top:8px" role="img" aria-label="${t("cp_v_leg")}">${vb.map((r, j) => { const h = Math.max(1, r[5]/vmx*(H-6)), last = j === vb.length-1; return `<rect x="${(j*W/24+1.5).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(W/24-3).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${last ? (tv.ok[1] ? G : "#e8b84a") : "#3a4658"}"/>`; }).join("")}<line x1="0" x2="${W}" y1="${(H-tv.needV/vmx*(H-6)).toFixed(1)}" y2="${(H-tv.needV/vmx*(H-6)).toFixed(1)}" stroke="${G}" stroke-dasharray="4 3" stroke-width="1.2"/></svg><div class="sub" style="font-size:11px">${t("cp_v_leg")}</div>`;
+  const dn = ["cp_d1","cp_d2","cp_d3","cp_d4","cp_d5","cp_d6","cp_d0"], order = [1,2,3,4,5,6,0], dayOf = o => t(dn[order.indexOf(o.wdN)]), tdN = (L || C).wdN;
+  const days = `<div class="cpdays">${order.map((d, j) => { const okd = d >= 1 && d <= 5, today = d === tdN; return `<div class="${okd ? "ok" : "no"}${today ? " today" : ""}"><b>${t(dn[j])}</b><span>${okd ? "✓" : "✕"}</span>${today ? `<em>${t("cp_today")}</em>` : ""}</div>`; }).join("")}</div>`;
   const mon = new Date(); mon.setUTCHours(0,0,0,0); mon.setUTCDate(mon.getUTCDate()+((8-mon.getUTCDay())%7 || 7));
-  const monS = mon.toLocaleString(lang === "ar" ? "ar" : "en-GB", {weekday:"long", hour:"2-digit", minute:"2-digit"});
-  const gapE = c.px/c.emaNeed-1, unit = coin;
+  const monS = mon.toLocaleString(lang === "ar" ? "ar" : "en-GB", {weekday:"long", hour:"2-digit", minute:"2-digit"}), u = coin, gap = o => o.px/o.emaNeed-1, xx = v => Math.max(0, v).toFixed(1)+"x";
   $("cpConds").innerHTML =
-      card(1, c.ok[0], t("sn_r_move"), `${Math.max(0, c.move).toFixed(1)}x <span class="sub">/ ${ru.move}x</span>`,
-        `<div class="condp">${t(c.ok[0] ? "cp_1_ok" : c.chg >= 0 ? "cp_1_up" : "cp_1_dn", {chg:cpPct(c.chg), need:pxFmt(c.need), np:cpPct(c.needPct), base:pxFmt(c.base), more:cpPct(c.need/c.px-1), norm:(c.A*100).toFixed(2), x:ru.move})}</div>${track(c.chg/c.needPct, c.ok[0], pxFmt(c.base), "🎯 "+pxFmt(c.need))}`)
-    + card(2, c.ok[1], t("sn_r_vol"), `${c.vol.toFixed(1)}x <span class="sub">/ ${ru.vol}x</span>`,
-        `<div class="condp">${t(c.ok[1] ? "cp_2_ok" : "cp_2_no", {v:cpNum(c.v), need:cpNum(c.needV), avg:cpNum(c.va), u:unit, x:ru.vol, more:cpNum(Math.max(0, c.needV-c.v))})}</div>${track(c.v/c.needV, c.ok[1], "0", "🎯 "+cpNum(c.needV)+" "+unit)}${vsvg}`)
-    + card(3, c.ok[2], t("sn_r_up"), `${gapE >= 0 ? "▲" : "▼"} ${cpPct(gapE, 1)}`,
-        `<div class="condp">${t(c.ok[2] ? "cp_3_ok" : "cp_3_no", {px:pxFmt(c.px), ema:pxFmt(c.emaNeed), more:cpPct(c.emaNeed/c.px-1, 1), over:cpPct(gapE, 1)})}</div>${track(c.px/c.emaNeed > 1 ? 1 : 1-Math.min(1, (c.emaNeed/c.px-1)/0.15), c.ok[2], t("cp_3_far"), "🎯 "+pxFmt(c.emaNeed))}<div class="sub" style="font-size:11px">${t("cp_3_leg")}</div>`)
-    + card(4, c.ok[3], t("sn_r_calm"), `${(c.A*100).toFixed(2)}% <span class="sub">/ ${(c.med*100).toFixed(2)}%</span>`,
-        `<div class="condp">${t(c.ok[3] ? "cp_4_ok" : "cp_4_no", {a:(c.A*100).toFixed(2), med:(c.med*100).toFixed(2)})}</div>${track(c.med ? Math.min(1, c.A/(c.med*2)) : 0, c.ok[3], "0%", (c.med*200).toFixed(2)+"%").replace("<em></em>", `<em style="left:50%"></em>`)}<div class="sub" style="font-size:11px">${t("cp_4_leg")}</div>`)
-    + card(5, c.ok[4], t("sn_r_wd"), t(dn[order.indexOf(c.wdN)]), `<div class="condp">${t(c.ok[4] ? "cp_5_ok" : "cp_5_no", monS)}</div>${days}`);
-  const eq = SN ? SN.equity : 10000, usd = v => "$"+Math.round(v).toLocaleString("en-US");
-  $("cpNote").innerHTML = `<div class="sbsum" style="margin-top:14px"><b>${t("cp_when_h")}</b> ${t(all ? "cp_when_all" : fixed ? "cp_when_fixed" : "cp_when_no", {n:5-n})} ${t("cp_when2", {hold:ru.hold_h || 16})}<br>${t("sn_if", {stop:(c.dist*100).toFixed(1), lev:+c.lev.toFixed(2), size:usd(eq*c.lev), loss:usd(eq*c.lev*c.dist), small:c.lev < ru.lev-0.005})}</div>`;
+      card(1, t("sn_r_move"), part(labC, C.ok[0], `${xx(C.move)} <span class="sub">/ ${ru.move}x</span>`, t("cp_1c", {chg:cpPct(C.chg), x:xx(C.move), need:ru.move, ok:C.ok[0]})),
+        L ? part(labL, L.ok[0], `${xx(L.move)} <span class="sub">/ ${ru.move}x</span>`, t(L.ok[0] ? "cp_1_ok" : L.chg >= 0 ? "cp_1_up" : "cp_1_dn", {chg:cpPct(L.chg), need:pxFmt(L.need), np:cpPct(L.needPct), base:pxFmt(L.base), more:cpPct(L.need/L.px-1), norm:(L.A*100).toFixed(2), x:ru.move}), track(L.chg/L.needPct, L.ok[0], pxFmt(L.base), "🎯 "+pxFmt(L.need))) : noL)
+    + card(2, t("sn_r_vol"), part(labC, C.ok[1], `${C.vol.toFixed(1)}x <span class="sub">/ ${ru.vol}x</span>`, t("cp_2c", {v:cpNum(C.v), u, x:C.vol.toFixed(1), need:ru.vol, ok:C.ok[1]})),
+        L ? part(labL, L.ok[1], `${L.vol.toFixed(1)}x <span class="sub">/ ${ru.vol}x</span>`, t(L.ok[1] ? "cp_2_ok" : "cp_2_no", {v:cpNum(L.v), need:cpNum(L.needV), avg:cpNum(L.va), u, x:ru.vol, more:cpNum(Math.max(0, L.needV-L.v))}), track(L.v/L.needV, L.ok[1], "0", "🎯 "+cpNum(L.needV)+" "+u)+vsvg) : noL)
+    + card(3, t("sn_r_up"), part(labC, C.ok[2], `${gap(C) >= 0 ? "▲" : "▼"} ${cpPct(C.px/C.ema-1, 1)}`, t("cp_3c", {px:pxFmt(C.px), ema:pxFmt(C.ema), ok:C.ok[2]})),
+        L ? part(labL, L.ok[2], `${gap(L) >= 0 ? "▲" : "▼"} ${cpPct(gap(L), 1)}`, t(L.ok[2] ? "cp_3_ok" : "cp_3_no", {px:pxFmt(L.px), ema:pxFmt(L.emaNeed), more:cpPct(L.emaNeed/L.px-1, 1), over:cpPct(gap(L), 1)}), track(gap(L) > 0 ? 1 : 1-Math.min(1, (L.emaNeed/L.px-1)/0.15), L.ok[2], t("cp_3_far"), "🎯 "+pxFmt(L.emaNeed))+`<div class="sub" style="font-size:11px">${t("cp_3_leg")}</div>`) : noL)
+    + card(4, t("sn_r_calm"), part(labC, C.ok[3], `${(C.A*100).toFixed(2)}% <span class="sub">/ ${(C.med*100).toFixed(2)}%</span>`, t("cp_4c", {ok:C.ok[3]})),
+        L ? part(labL, L.ok[3], `${(L.A*100).toFixed(2)}% <span class="sub">/ ${(L.med*100).toFixed(2)}%</span>`, t(L.ok[3] ? "cp_4_ok" : "cp_4_no", {a:(L.A*100).toFixed(2), med:(L.med*100).toFixed(2)}), track(L.med ? Math.min(1, L.A/(L.med*2)) : 0, L.ok[3], "0%", (L.med*200).toFixed(2)+"%", true)+`<div class="sub" style="font-size:11px">${t("cp_4_leg")}</div>`) : noL)
+    + card(5, t("sn_r_wd"), part(labC, C.ok[4], dayOf(C), t("cp_5c", {ok:C.ok[4]})), (L ? part(labL, L.ok[4], dayOf(L), t(L.ok[4] ? "cp_5_ok" : "cp_5_no", monS)) : noL)+days);
+  const eq = SN ? SN.equity : 10000, usd = v => "$"+Math.round(v).toLocaleString("en-US"), one = C.ok[0] !== C.ok[1];
+  $("cpNote").innerHTML = `<div class="sbsum" style="margin-top:14px"><b>${t("cp_when_h")}</b> ${t(all ? "cp_when_all" : fixed ? "cp_when_fixed" : "cp_when_no", {n:5-n})} ${one ? t("cp_pair")+" " : ""}${t("cp_when2", {hold:ru.hold_h || 16})}<br>${t("sn_if", {stop:(c.dist*100).toFixed(1), lev:+(+c.lev).toFixed(2), size:usd(eq*c.lev), loss:usd(eq*c.lev*c.dist), small:c.lev < ru.lev-0.005})}</div>`;
 }
 function cpDraw(){
   const cv = $("cpChart"); if (!cv || !CP.coin) return; const R = CP.rows, n = R.length, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
@@ -1575,7 +1598,7 @@ function cpDraw(){
   const right = n-1+pad-CP.off, left = right-CP.bars, bw = PW/CP.bars, X = i => (i-left)*bw, i0 = Math.max(0, Math.floor(left)), i1 = Math.min(n-1, Math.ceil(right));
   if (i0 < 40 && !CP.older) cpOlder();
   let lo = Infinity, hi = -Infinity, vmx = 0; for (let i = i0; i <= i1; i++){ lo = Math.min(lo, R[i][3]); hi = Math.max(hi, R[i][2]); vmx = Math.max(vmx, R[i][5]); }
-  const c = CP.calc; if (c && CP.off < CP.bars*0.5 && c.need < hi*1.03 && c.need > lo) hi = Math.max(hi, c.need);
+  const c = CP.calc, LV = c && c.live; if (LV && CP.off < CP.bars*0.5 && LV.need < hi*1.03 && LV.need > lo) hi = Math.max(hi, LV.need);
   const sp = (hi-lo) || hi*0.01; lo -= sp*0.08; hi += sp*0.08; const Y = p => (hi-p)/(hi-lo)*(PH-VH*0.3);
   const step = (() => { const raw = (hi-lo)/Math.max(3, Math.floor(PH/52)), m = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/m; return (f < 1.5 ? 1 : f < 3.5 ? 2.5 : f < 7.5 ? 5 : 10)*m; })();
   const dec = step >= 1 ? (step >= 10 ? 0 : 1) : Math.min(6, Math.ceil(-Math.log10(step))+1), P = p => p.toLocaleString("en-US", {minimumFractionDigits:dec, maximumFractionDigits:dec});
@@ -1596,9 +1619,9 @@ function cpDraw(){
   x.restore();
   const tag = (p, col, txt, fg) => { const y = Y(p); if (y < 0 || y > PH) return; x.strokeStyle = col; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(0, Math.round(y)+0.5); x.lineTo(PW, Math.round(y)+0.5); x.stroke(); x.setLineDash([]); x.fillStyle = col; x.fillRect(PW, y-9, AX, 18); x.fillStyle = fg || "#fff"; x.textAlign = "left"; x.fillText(txt, PW+6, y); };
   const last = R[n-1];
-  if (c && !c.ok[0]){ tag(c.need, CPC.goal, P(c.need), "#1a1405"); const y = Y(c.need); if (y > 12 && y < PH){ x.fillStyle = CPC.goal; x.textAlign = "left"; x.fillText("🎯 "+t("cp_goal"), 6, y-9); } }
+  if (LV && !LV.ok[0]){ tag(LV.need, CPC.goal, P(LV.need), "#1a1405"); const y = Y(LV.need); if (y > 12 && y < PH){ x.fillStyle = CPC.goal; x.textAlign = "left"; x.fillText("🎯 "+t("cp_goal"), 6, y-9); } }
   tag(last[4], last[4] >= last[1] ? CPC.up : CPC.down, P(last[4]));
-  if (c){ const ye = Y(c.emaNow); if (ye > 10 && ye < PH-10 && i1 >= n-2){ x.fillStyle = CPC.ema; x.textAlign = "right"; x.fillText(t("sn_avg"), PW-6, ye-9); } }
+  if (c){ const ye = Y(c.ema[n-1]); if (ye > 10 && ye < PH-10 && i1 >= n-2){ x.fillStyle = CPC.ema; x.textAlign = "right"; x.fillText(t("sn_avg"), PW-6, ye-9); } }
   x.strokeStyle = "#2a2e39"; x.beginPath(); x.moveTo(PW+0.5, 0); x.lineTo(PW+0.5, H); x.moveTo(0, PH+0.5); x.lineTo(W, PH+0.5); x.stroke();
   let hi_ = n-1;
   if (CP.cross){ const ci = Math.max(i0, Math.min(i1, Math.floor(left+CP.cross.x/bw))), cx = Math.round(X(ci)+bw/2)+0.5, cy = Math.round(CP.cross.y)+0.5; hi_ = ci;

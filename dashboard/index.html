@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="26">
+<meta name="build" content="27">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -261,6 +261,7 @@ body:not(.sn) #snPage{display:none}
       <div class="sub" id="sbSub"></div>
       <div class="sbsum" id="sbSum" style="display:none"></div>
       <div class="sbsum" id="sbLuck" style="display:none;border-inline-start-color:#5aa9ff"></div>
+      <div class="sbsum" id="sbFrag" style="display:none;border-inline-start-color:#ef5350"></div>
       <div class="sbsum" id="sbLive" style="display:none;border-inline-start-color:#8693a5"></div>
       <div class="obt" id="sbTiles"></div>
       <div class="sbh" data-i18n="sb_h_curve"></div>
@@ -1111,9 +1112,11 @@ Object.assign(I18N.en, {
   cp_when_h:"When does it enter?", cp_when_all:"The last closed candle met all five: the sniper enters within seconds of such a close if it has a free slot.", cp_when_fixed:"Conditions 3 to 5 are ready. It is waiting for one hourly candle that meets 1 and 2 together.", cp_when_no:a=>`${a.n} conditions are missing. It enters only when an hourly candle closes with all five met at once.`,
   cp_when2:a=>`It also needs a free slot (fewer than two open trades, and none on this coin). It then holds ${a.hold} hours unless the stop is hit.`,
   sb_luck:a=>`<b>Real or luck?</b> The rule was picked as the best of ${a.N} combinations, and the best of thousands looks good even when nothing in them is real. On the years used for choosing its strength is t = ${a.t1}; luck alone, across that many tries, would be expected to produce about t = ${a.emax}. After that discount, the chance that the result on the choosing years is real is only about <b>${a.dsr}%</b>, so those years prove little by themselves. The real evidence is the years that were not used for choosing: ${a.n2} trades with t = ${a.t2}, which luck would produce about <b>${a.p}%</b> of the time. Two cautions: the 16-hour hold was chosen after seeing those years, so that figure is slightly flattering, and the combinations resemble each other, so the discount is on the strict side. (Deflated Sharpe method.)`,
+  sb_frag:a=>`<b>How fragile is this figure?</b> A single trade sitting on the edge of a condition can appear or vanish when the exchange revises an old candle, and with profits reinvested that moves the final figure a lot. So the test is run three times: with the conditions as they are <b>${a.now}</b> (${a.n} trades), with every condition ${a.tol}% stricter <b>${a.strict}</b> (${a.ns} trades), and ${a.tol}% looser <b>${a.loose}</b> (${a.nl} trades). The honest result is a range, <b>${a.low} to ${a.high}</b>, not one number. ${a.ein} of the counted trades were close to not counting, and ${a.eout} others missed by a hair. Without the single best trade (${a.bc} on ${a.bd}, ${a.br}) the figure would be <b>${a.nb}</b>. The steadier measure is the average per trade: ${a.avs} stricter, ${a.avn} as is, ${a.avl} looser. (For price against its 20-day average the margin is a quarter of that.)`,
+  sb_frag_note:"What happened on 24 Dec 2026: the prices were downloaded again and one ETH trade from 11 Feb 2020 no longer qualified. It had passed the calm-market condition by a hair, the exchange had since adjusted old candles slightly, and it now misses by 0.16%. That one trade had been worth +34% on the account early on, so the figure fell from about $1.45 million to about $1.1 million. The other 132 trades and the deepest fall were identical.",
   sb_live0:"<b>Live vs test:</b> no live trades yet. After the first 10 live trades this line will say whether the live sniper is behaving the way the test expects.",
   sb_live:a=>`<b>Live vs test:</b> ${a.n} live trades averaging ${a.m} each; the test expects ${a.mu}. ${a.v}`, sb_live_few:"Too few trades to judge (needs 10).", sb_live_ok:"Within the range the test expects.", sb_live_bad:"Clearly weaker than the test expects: the edge may have changed, worth reviewing the rule.", sb_live_good:"Better than the test expects so far.",
-  sb_sum:a=>`<b>In short:</b> over ${a.yrs} years the sniper took ${a.n} trades and ${a.win}% of them made money. With profits reinvested, $10,000 became <b>${a.final}</b>. ${a.yp} of ${a.yn} years ended in profit. Hardest stretch: the account fell ${a.dd}% from its peak, and the worst single trade took ${a.worst}% of it. This is a test on the past, not a promise.`,
+  sb_sum:a=>`<b>In short:</b> over ${a.yrs} years the sniper took ${a.n} trades and ${a.win}% of them made money. With profits reinvested, $10,000 became <b>${a.final}</b>${a.low ? ` (somewhere between ${a.low} and ${a.high}: see how fragile this figure is, below)` : ""}. ${a.yp} of ${a.yn} years ended in profit. Hardest stretch: the account fell ${a.dd}% from its peak, and the worst single trade took ${a.worst}% of it. This is a test on the past, not a promise.`,
   sn_px:"Price", sn_avg:"20-day average", sn_above:p=>`${p}% above it`, sn_below:p=>`${p}% below it, must climb above first`, sn_near:p=>`only ${p}% below it: close`, sn_leg:"solid = price · dashed = 20-day average · last 7 days",
   sn_s_go:"All 5 met: entering", sn_s_wait:"Ready: waiting for the shock candle", sn_s_no:n=>`Not ready: ${n} missing`, sn_candle:a=>`last closed hourly candle: ${a} · green = met, grey = not yet`,
   sn_r_move:"Strong up-move in one hour", sn_r_vol:"Heavy volume in that hour", sn_r_up:"Price above its 20-day average", sn_r_calm:"Market calm before it", sn_r_wd:"Weekday (Mon to Fri, UTC)", sn_yes:"yes", sn_no:"no", sn_calm_no:"no, too choppy", sn_wd_next:d=>`no, from ${d}`,
@@ -1213,9 +1216,11 @@ Object.assign(I18N.ar, {
   cp_when_h:"متى يدخل؟", cp_when_all:"آخر شمعة مقفلة حققت الخمسة: القنّاص يدخل خلال ثوانٍ من إقفال كهذا لو عنده مكان فاضي.", cp_when_fixed:"الشروط 3 إلى 5 جاهزة. ينتظر شمعة ساعة واحدة تحقق 1 و2 معاً.", cp_when_no:a=>`ناقص ${a.n} شروط. يدخل فقط لما تقفل شمعة ساعة والخمسة متحققة معاً.`,
   cp_when2:a=>`ويحتاج مكاناً فاضياً (أقل من صفقتين مفتوحتين، ولا صفقة على نفس العملة). بعدها يمسك ${a.hold} ساعة إلا لو انضرب الوقف.`,
   sb_luck:a=>`<b>حقيقي أم حظ؟</b> القاعدة اختيرت كأفضل واحدة من ${a.N} تركيبة، والأفضل من بين آلاف يبدو جيداً حتى لو لا شيء فيها حقيقي. في سنوات الاختيار قوتها t = ${a.t1}، والحظ وحده من هذا العدد من المحاولات يُتوقع أن يعطي نحو t = ${a.emax}. بعد هذا الخصم، احتمال أن نتيجة سنوات الاختيار حقيقية نحو <b>${a.dsr}%</b> فقط، أي أنها لوحدها لا تثبت الكثير. الدليل الحقيقي هو السنوات التي لم تُستخدم في الاختيار: ${a.n2} صفقة بقوة t = ${a.t2}، والحظ يعطي مثلها نحو <b>${a.p}%</b> من المرات. تنبيهان: مدة 16 ساعة اختيرت بعد رؤية تلك السنوات فالرقم متفائل قليلاً، والتركيبات متشابهة فيما بينها فالخصم هنا متشدد. (طريقة Deflated Sharpe.)`,
+  sb_frag:a=>`<b>كم هذا الرقم هش؟</b> صفقة واحدة واقفة على حافة شرط قد تظهر أو تختفي لما تعدّل المنصة شمعة قديمة، ومع إعادة استثمار الأرباح هذا يحرّك الرقم النهائي كثيراً. لذلك يُشغَّل الاختبار ثلاث مرات: بالشروط كما هي <b>${a.now}</b> (${a.n} صفقة)، وبتشديد كل شرط ${a.tol}% <b>${a.strict}</b> (${a.ns} صفقة)، وبترخيته ${a.tol}% <b>${a.loose}</b> (${a.nl} صفقة). النتيجة الصادقة نطاق <b>من ${a.low} إلى ${a.high}</b> وليست رقماً واحداً. ${a.ein} من الصفقات المحسوبة كانت قريبة من ألا تُحسب، و${a.eout} غيرها فاتت بفارق بسيط. وبدون أفضل صفقة واحدة (${a.bc} يوم ${a.bd}، ${a.br}) يصير الرقم <b>${a.nb}</b>. المقياس الأثبت هو متوسط الصفقة: ${a.avs} بالتشديد، ${a.avn} كما هي، ${a.avl} بالترخية. (لشرط السعر مقابل متوسط 20 يوماً الهامش ربع ذلك.)`,
+  sb_frag_note:"ما حدث في 24 ديسمبر 2026: أُعيد تحميل الأسعار فخرجت صفقة ETH بتاريخ 11 فبراير 2020 من الحساب. كانت قد عدّت شرط «السوق هادئ» بشعرة، ثم عدّلت المنصة شموعاً قديمة تعديلاً بسيطاً، فصارت تفوته بفارق 0.16%. تلك الصفقة كانت تساوي +34% على الحساب في بدايته، فنزل الرقم من نحو 1.45 مليون إلى نحو 1.1 مليون دولار. الـ132 صفقة الباقية وأعمق نزول بقيت كما هي.",
   sb_live0:"<b>الحي مقابل الاختبار:</b> لا توجد صفقات حية بعد. بعد أول 10 صفقات حية يوضح هذا السطر هل القنّاص الحي يتصرف كما يتوقع الاختبار.",
   sb_live:a=>`<b>الحي مقابل الاختبار:</b> ${a.n} صفقة حية بمتوسط ${a.m} للصفقة؛ والاختبار يتوقع ${a.mu}. ${a.v}`, sb_live_few:"العدد قليل للحكم (يحتاج 10).", sb_live_ok:"ضمن النطاق الذي يتوقعه الاختبار.", sb_live_bad:"أضعف بوضوح مما يتوقعه الاختبار: قد تكون الأفضلية تغيّرت، ويستحق مراجعة القاعدة.", sb_live_good:"أفضل مما يتوقعه الاختبار حتى الآن.",
-  sb_sum:a=>`<b>الخلاصة:</b> خلال ${a.yrs} سنوات دخل القنّاص ${a.n} صفقة، و${a.win}% منها رابحة. مع إعادة استثمار الأرباح، الـ10,000$ صارت <b>${a.final}</b>. ${a.yp} من ${a.yn} سنوات انتهت بربح. أصعب فترة: نزل الحساب ${a.dd}% من قمته، وأسوأ صفقة واحدة أخذت ${a.worst}% منه. هذا اختبار على الماضي وليس وعداً.`,
+  sb_sum:a=>`<b>الخلاصة:</b> خلال ${a.yrs} سنوات دخل القنّاص ${a.n} صفقة، و${a.win}% منها رابحة. مع إعادة استثمار الأرباح، الـ10,000$ صارت <b>${a.final}</b>${a.low ? ` (في نطاق من ${a.low} إلى ${a.high}: انظر "كم هذا الرقم هش؟" بالأسفل)` : ""}. ${a.yp} من ${a.yn} سنوات انتهت بربح. أصعب فترة: نزل الحساب ${a.dd}% من قمته، وأسوأ صفقة واحدة أخذت ${a.worst}% منه. هذا اختبار على الماضي وليس وعداً.`,
   sn_px:"السعر", sn_avg:"متوسط 20 يوماً", sn_above:p=>`فوقه بـ${p}%`, sn_below:p=>`تحته بـ${p}%، لازم يطلع فوقه أولاً`, sn_near:p=>`تحته بـ${p}% فقط: قريب`, sn_leg:"الخط المتصل = السعر · المنقّط = متوسط 20 يوماً · آخر 7 أيام",
   sn_s_go:"الخمسة مكتملة: يدخل الآن", sn_s_wait:"جاهز: ينتظر شمعة الصدمة", sn_s_no:n=>`غير جاهز: ناقص ${n}`, sn_candle:a=>`آخر شمعة ساعة مغلقة: ${a} · الأخضر = متحقق، الرصاصي = لم يتحقق بعد`,
   sn_r_move:"حركة صاعدة قوية في ساعة", sn_r_vol:"حجم تداول كبير في نفس الساعة", sn_r_up:"السعر فوق متوسط 20 يوماً", sn_r_calm:"السوق هادئ قبلها", sn_r_wd:"يوم عمل (الاثنين إلى الجمعة UTC)", sn_yes:"نعم", sn_no:"لا", sn_calm_no:"لا، متذبذب", sn_wd_next:d=>`لا، يبدأ ${d}`,
@@ -1500,7 +1505,7 @@ function snCoin(c, r, ru){
 }
 function renderSniper(){
   $("snWrap").style.display = SN ? "" : "none"; if (!SN) return;
-  const ru = SN.rule, re = SN.research, poss = SN.poss || (SN.pos ? [SN.pos] : []), pnl = SN.equity - SN.start, now = Date.now()/1000;
+  const ru = SN.rule, re = (SB && SB.each && SB.each.train && SB.each.test && SB.each.years) ? {trades:SB.each.n, avg:SB.each.avg, t:SB.each.t, win:SB.each.win, train:SB.each.train, test:SB.each.test, worst:SB.each.worst, lev5_maxdd:SB.account.max_dd, years:Object.fromEntries(Object.entries(SB.each.years).map(([y, v]) => [y, v.avg]))} : SN.research, poss = SN.poss || (SN.pos ? [SN.pos] : []), pnl = SN.equity - SN.start, now = Date.now()/1000;
   const liveOf = q => S && S.prices && S.prices[q.coin] ? q.size*(S.prices[q.coin]/q.entry-1) : null, slots = ru.slots || 1, cap = ru.loss_cap;
   $("snRisk").innerHTML = t("sn_risk", {used:poss.length, slots, lev:ru.lev, pos:"$"+Math.round(SN.equity*ru.lev).toLocaleString("en-US"), cap:cap ? Math.round(cap*100) : null, capUsd:cap ? "$"+Math.round(SN.equity*cap).toLocaleString("en-US") : "", far:cap ? (cap/ru.lev*100).toFixed(1) : ""});
   const tile = (k, v, extra) => `<div>${k}<b class="num">${v}</b>${extra||""}</div>`;
@@ -1665,7 +1670,7 @@ async function loadSniperBt(){
   const h = location.hostname, gh = h.endsWith(".github.io");
   if (gh) try { const r = await fetch(`https://api.github.com/repos/${h.split(".")[0]}/${location.pathname.split("/")[1]}/contents/data/sniper_bt.json`, {headers:{Accept:"application/vnd.github.raw"}, cache:"no-store"}); if (r.ok) SB = await r.json(); } catch(e) {}
   if (!SB) try { const r = await fetch("data/sniper_bt.json?t="+Date.now(), {cache:"no-store"}); if (r.ok) SB = await r.json(); } catch(e) {}
-  renderSniperBt();
+  renderSniperBt(); if (SN) renderSniper();
 }
 function renderSniperBt(){
   if (!SB){ $("sbSub").textContent = t("sb_wait"); return; }
@@ -1675,7 +1680,7 @@ function renderSniperBt(){
   const LV = SB.rule.lev, BASE = a.start, FX = (lev => { let cum = 0, pk = 0, dd = 0, worst = 0; const curve = [[SB.from, 0]], years = {}, rows = []; for (const x of SB.trades){ const pnl = Math.max(-BASE, BASE*lev*(x[10]||LV)/LV*x[4]); cum += pnl; worst = Math.min(worst, pnl); pk = Math.max(pk, cum); dd = Math.max(dd, pk-cum); curve.push([x[0], cum]); const y = new Date(x[0]*1000).getUTCFullYear(), g = years[y] = years[y] || {n:0, pnl:0, end:0}; g.n++; g.pnl += pnl; g.end = cum; rows.push([pnl, cum]); } return {tot:cum, dd, worst, curve, years, rows}; });
   const F1 = FX(LV), nYears = (SB.to-SB.from)/31557600;
   const yv = Object.values(a.years || {}), wp = a.worst_pct != null ? a.worst_pct : ((SB.levs||{})[LV]||{}).worst;
-  $("sbSum").style.display = ""; $("sbSum").innerHTML = t("sb_sum", {yrs:nYears.toFixed(1), n:a.n, win:Math.round((a.win != null ? a.win : e.win)*100), final:usd(a.final), yp:yv.filter(y => y.pnl > 0).length, yn:yv.length, dd:Math.round(a.max_dd*100), worst:wp == null ? "·" : Math.abs(wp*100).toFixed(0)});
+  $("sbSum").style.display = ""; $("sbSum").innerHTML = t("sb_sum", {yrs:nYears.toFixed(1), n:a.n, win:Math.round((a.win != null ? a.win : e.win)*100), final:usd(a.final), low:SB.fragile ? usd(SB.fragile.low) : "", high:SB.fragile ? usd(SB.fragile.high) : "", yp:yv.filter(y => y.pnl > 0).length, yn:yv.length, dd:Math.round(a.max_dd*100), worst:wp == null ? "·" : Math.abs(wp*100).toFixed(0)});
   $("sbTiles").innerHTML = tile(t("sb_re"), `${usd(a.start)} → <span class="${cls(a.final-a.start)}">${usd(a.final)}</span>`, `<span>${t("sb_re2", Math.round(a.max_dd*100))}</span>`)
     + tile(t("sb_acc"), `<span class="${cls(F1.tot)}">${signed(F1.tot)}</span>`, `<span>${t("sb_acc2", {n:a.n, lev:LV, y:usd(F1.tot/nYears), pos:usd(BASE*LV)})}</span>`)
     + tile(t("sb_dd"), `<span class="down">−${usd(F1.dd)}</span>`, `<span>${t("sb_dd2", {w:usd(-F1.worst), s:a.stops})}</span>`)
@@ -1699,6 +1704,9 @@ function renderSniperBt(){
     const dsr = NC((sr-sr0)*Math.sqrt(e.train.n-1)/Math.sqrt(Math.max(0.05, 1-R1.sk*sr+(R1.ku-1)/4*sr*sr))), pv = 1-NC(e.test.t);
     $("sbLuck").style.display = ""; $("sbLuck").innerHTML = t("sb_luck", {N:TRIALS.toLocaleString("en-US"), t1:e.train.t, emax:emax.toFixed(1), dsr:Math.round(dsr*100), n2:e.test.n, t2:e.test.t, p:pv*100 < 1 ? (pv*100).toFixed(1) : Math.round(pv*100)});
   }
+  const FR = SB.fragile; $("sbFrag").style.display = FR ? "" : "none";
+  if (FR){ const nb = FR.no_best || {}; $("sbFrag").innerHTML = t("sb_frag", {now:usd(a.final), n:a.n, tol:Math.round(FR.tol*100), strict:usd(FR.strict.final), ns:FR.strict.n, loose:usd(FR.loose.final), nl:FR.loose.n, low:usd(FR.low), high:usd(FR.high), ein:FR.edge_in.length, eout:FR.edge_out.length,
+      bc:nb.coin || "·", bd:nb.t ? new Date(nb.t*1000).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "·", br:nb.ret != null ? p2(nb.ret) : "·", nb:nb.final != null ? usd(nb.final) : "·", avs:p2(FR.strict.avg), avn:p2(e.avg), avl:p2(FR.loose.avg)}) + `<div class="sub" style="margin-top:8px;font-size:12px;line-height:1.7">${t("sb_frag_note")}</div>`; }
   const LT = ((typeof SN !== "undefined" && SN && SN.trades) || []).map(x => x.ret).filter(v => v != null);
   $("sbLive").style.display = "";
   if (!LT.length) $("sbLive").innerHTML = t("sb_live0");

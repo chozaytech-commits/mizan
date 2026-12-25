@@ -401,3 +401,6 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-25 11:21:24,0xf517…c032,BTC,open,-5007772,0,40,50243.4,130134.0923718103,0xf517…c032 opened a $5.0M BTC short at 40x
 2026-12-25 11:33:49,0xf517…c032,BTC,close,0,-5007772,,,,0xf517…c032 closed a $5.0M BTC short
 2026-12-25 11:46:05,0xf517…c032,BTC,open,12487336,0,40,50325.4,17550.7768862119,0xf517…c032 opened a $12.5M BTC long at 40x
+2026-12-25 13:12:39,0xf517…c032,BTC,add,17758500,9356190,40,49941.8,26562.6274826905,0xf517…c032 raised BTC long from $9.4M to $17.8M at 40x
+2026-12-25 13:12:39,0xecb6…2b00,BTC,cut,-2011528,-8447940,20,49902.6,689866.703245047,0xecb6…2b00 cut BTC short from $8.4M to $2.0M
+2026-12-25 13:12:39,0xe657…f300,BTC,add,9924000,5023900,6,49157.7,3302.228048162,0xe657…f300 raised BTC long from $5.0M to $9.9M at 6x

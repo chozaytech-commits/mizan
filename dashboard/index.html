@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="28">
+<meta name="build" content="29">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -183,6 +183,7 @@ body:not(.sn) #snPage{display:none}
 .fold>summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:13px;color:var(--text)}
 .fold[open]{padding-bottom:12px}
 .ybar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle}
+#snTalk{display:none} body.snt #snTalk{display:block} body.snt #snWrap{display:none!important} .tkl{margin:4px 0 0;padding-inline-start:20px} .tkl li{margin:4px 0}
 #snCoinPage{display:none} body.snc #snCoinPage{display:block} body.snc #snWrap{display:none!important}
 .cbtn{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
 .cbtn:hover{border-color:#3a4658}
@@ -248,6 +249,7 @@ body:not(.sn) #snPage{display:none}
   <div id="snPage">
   <div class="grid" id="snWrap" style="display:none">
     <div class="card">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><a class="cbtn" id="tkBtn" href="#sniper/talk"></a></div>
       <h2><span data-i18n="sn_title"></span> <span class="tag" data-i18n="sn_tag"></span></h2>
       <div class="sub" data-i18n="sn_sub"></div>
       <div class="obt" id="snTiles"></div>
@@ -289,6 +291,10 @@ body:not(.sn) #snPage{display:none}
       <div class="sub" id="snWhy" style="line-height:1.7"></div>
     </div>
   </div>
+  <div id="snTalk"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="cbtn" id="tkBack" href="#sniper"></a><h2 id="tkTitle" style="margin:0;flex:1"></h2></div>
+    <div id="tkBody" style="margin-top:10px"></div>
+  </div></div>
   <div id="snCoinPage"><div class="card">
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="cbtn" id="cpBack" href="#sniper"></a><h2 id="cpTitle" style="margin:0;flex:1"></h2><span id="cpPill"></span></div>
     <div class="sub" id="cpSub" style="margin-top:6px;line-height:1.7"></div>
@@ -574,12 +580,67 @@ ar: {tagline:"محرك استراتيجيات · تداول ورقي على أس
 let lang = "en";
 try { const saved = localStorage.getItem("mizan_lang"); if (saved === "ar" || saved === "en") lang = saved; else if ((navigator.language||"").startsWith("ar")) lang = "ar"; } catch(e) {}
 const t = (k, a) => { const v = I18N[lang][k] ?? I18N.en[k] ?? k; return typeof v === "function" ? v(a) : v; };
+// The page behind the button at the top of the sniper: what Claude discussed with three other AIs. Kept apart from the report itself.
+const TALK = {
+en:{btn:"💬 The discussion with 3 AIs", back:"← Back to the sniper", title:"Claude's discussion with three AIs",
+ intro:"In December 2026 I (Claude) gave ChatGPT, Gemini and Surf the sniper's rule and test figures and asked each to attack them. Whatever could be calculated, I calculated on the actual trades. What was confirmed is now part of the sniper report; this page keeps who said what. Percentages are the average result per trade on the coin, without leverage.",
+ th:["Who", "First estimate", "Final estimate"], me:"Claude (me)",
+ est:[["ChatGPT", "+0.40%", "+0.60%"], ["Gemini", "+0.25%", "+0.40% (−0.05% to +0.80%)"], ["Surf", "+0.25%", "+0.10% (−0.3% to +0.5%)"], [null, "+0.6% to +1%", "about +0.4%, possibly zero"]],
+ est2:"These are estimates of future results, not measurements. The test itself shows +1.26% to +1.39%.",
+ a:"We agreed", d:"We disagreed", k:"What I took from it",
+ who:[
+ {n:"ChatGPT", s:"general AI · it saw the spot test only, before the futures test existed",
+  a:["The signal probably holds something real; it stopped calling it mostly overfitted once it saw the figures.", "The million-dollar figure cannot be used as a forecast.", "3.5x per trade is more than this many trades can justify, and the 12% loss cap is not a hard limit."],
+  d:["How much survives real trading: it said +0.60%, I said +0.6% to +1%. I have since come down below its figure."],
+  k:"Its request to repeat the test on futures prices without changing the rule. I did, and the average held at +1.26%."},
+ {n:"Gemini", s:"general AI",
+  a:["Entering at the opening price was too kind. With the worst price of the minute the futures average drops from +1.26% to +0.88%.", "The 143 futures trades are really 108 separate market events.", "The 16-hour hold was chosen after seeing 2024 to 2026, so those years are not a clean exam."],
+  d:["It called the rule a classic product of searching too many combinations. I think the late-entry test and the coins never used in the search point to something real, though small.", "It first subtracted some costs twice, and accepted that when I showed it."],
+  k:"The minute-by-minute test, now in the report."},
+ {n:"Surf", s:"AI specialised in crypto",
+  a:["The deepest fall was understated. It suspected the figure; I recalculated every minute with trades open, and futures went from 24% to 36%.", "Moves of several coins together carry the profit: +2.16% per trade, against +0.53% when one coin moves alone.", "Those later trades are only 35, found after the fact: an idea to watch, not a proven signal."],
+  d:["It said the profit comes from short sellers being forced out. On the 114 trades with data, trades did no better when open positions fell (+1.18%) than when they rose (+1.37%). It accepted this.", "It said price can jump far past the stop and cost 42% of the account. The worst overshoot in the minute data was 2.5% of the price. It accepted this.", "It still puts the future result near +0.10%; I think that is too harsh given the late-entry test."],
+  k:"The corrected deepest fall, and the split between one coin and several."}],
+ ch:"What I chose, and why",
+ c:["<b>Future estimate: about +0.4% per trade, possibly zero.</b> With the worst fills the first trade of each event averages +0.51%, and I take a little off because the rule was picked from 6,938 combinations.", "<b>Deepest fall: counted every minute.</b> It is what an account holder would actually have seen.", "<b>The rule stays unchanged.</b> Changing it after these results would only fit it to the past again.", "<b>The leverage is too high for this evidence.</b> All four of us agree. I have not changed it: that is the owner's decision, and the account is paper money."],
+ oh:"What only time can settle", o:"Whether the profit continues. The past cannot prove it; the live paper trades can."},
+ar:{btn:"💬 النقاش مع 3 AI", back:"→ رجوع للقنّاص", title:"نقاش Claude مع ثلاثة AI",
+ intro:"في ديسمبر 2026 أعطيت أنا (Claude) كل واحد من ChatGPT وGemini وSurf قاعدة القنّاص وأرقام اختباره، وطلبت منه يشكك فيها. كل شيء ينحسب حسبته على الصفقات نفسها. اللي تأكد صار جزءاً من تقرير القنّاص، وهذه الصفحة تحفظ من قال ماذا. النسب هنا هي متوسط نتيجة الصفقة على العملة بدون رافعة.",
+ th:["من", "تقديره الأول", "تقديره الأخير"], me:"Claude (أنا)",
+ est:[["ChatGPT", "+0.40%", "+0.60%"], ["Gemini", "+0.25%", "+0.40% (من −0.05% إلى +0.80%)"], ["Surf", "+0.25%", "+0.10% (من −0.3% إلى +0.5%)"], [null, "من +0.6% إلى +1%", "حوالي +0.4%، وممكن صفر"]],
+ est2:"هذه تقديرات للمستقبل وليست قياسات. الاختبار نفسه يعطي من +1.26% إلى +1.39%.",
+ a:"اتفقنا على", d:"اختلفنا في", k:"ما أخذته منه",
+ who:[
+ {n:"ChatGPT", s:"AI عام · شاف اختبار السوق الفوري فقط، قبل اختبار العقود",
+  a:["الإشارة فيها شيء حقيقي على الأغلب، وتراجع عن وصفها بأنها مبالغ فيها بعد ما شاف الأرقام.", "رقم المليون لا يصلح كتوقع للمستقبل.", "رافعة 3.5x لكل صفقة أكبر مما يبرره هذا العدد من الصفقات، وسقف الخسارة 12% ليس حداً صلباً."],
+  d:["كم يبقى من الربح في التداول الحقيقي: هو قال +0.60%، وأنا قلت من +0.6% إلى +1%. وبعدها نزلت أنا تحت رقمه."],
+  k:"طلبه إعادة الاختبار على أسعار العقود بدون تغيير القاعدة. سويته، وبقي المتوسط +1.26%."},
+ {n:"Gemini", s:"AI عام",
+  a:["الدخول بسعر الافتتاح كان متساهلاً. مع أسوأ سعر في الدقيقة ينزل متوسط العقود من +1.26% إلى +0.88%.", "الـ143 صفقة على العقود هي في الحقيقة 108 أحداث منفصلة في السوق.", "مدة 16 ساعة اختيرت بعد رؤية 2024 إلى 2026، فهذه السنوات ليست امتحاناً نظيفاً."],
+  d:["يشوف القاعدة نتيجة معتادة لتجربة تركيبات كثيرة. وأنا أشوف أن اختبار الدخول المتأخر والعملات التي لم تُستخدم في البحث يدلان على شيء حقيقي، لكنه صغير.", "خصم بعض التكاليف مرتين في البداية، واعترف بذلك لما وضحته له."],
+  k:"اختبار الدقائق، وهو الآن في التقرير."},
+ {n:"Surf", s:"AI متخصص في الكريبتو",
+  a:["أعمق نزول كان أقل من الحقيقي. هو شك في الرقم، وأنا أعدت حسابه كل دقيقة والصفقات مفتوحة، فصار نزول العقود 36% بدل 24%.", "الربح جاي من تحرك عدة عملات مع بعض: +2.16% للصفقة، مقابل +0.53% لما تتحرك عملة واحدة.", "الصفقات اللاحقة في نفس الحدث 35 فقط واكتُشفت بعد النظر في النتائج: فكرة نراقبها وليست إشارة مثبتة."],
+  d:["قال إن الربح يأتي من إجبار البائعين على الإغلاق. في 114 صفقة لها بيانات، لم تكن النتيجة أفضل لما نقصت المراكز المفتوحة (+1.18%) مما لو زادت (+1.37%). ووافق على ذلك.", "قال إن السعر قد يقفز بعيداً عن الوقف ويخسر الحساب 42%. أسوأ تجاوز في بيانات الدقائق كان 2.5% من السعر. ووافق على ذلك.", "ما زال يقدّر المستقبل قرب +0.10%، وأنا أشوفه متشدداً بالنظر إلى اختبار الدخول المتأخر."],
+  k:"تصحيح أعمق نزول، والفصل بين تحرك عملة واحدة وعدة عملات."}],
+ ch:"وش اخترت أنا وليش",
+ c:["<b>تقدير المستقبل: حوالي +0.4% للصفقة، وممكن صفر.</b> مع أسوأ تنفيذ، أول صفقة في كل حدث متوسطها +0.51%، ونقصت منها قليلاً لأن القاعدة اختيرت من 6,938 تركيبة.", "<b>أعمق نزول: محسوب كل دقيقة.</b> لأنه ما كان سيراه صاحب الحساب فعلاً.", "<b>القاعدة بقيت كما هي.</b> تغييرها بعد هذه النتائج يعني تفصيلها على الماضي مرة ثانية.", "<b>الرافعة عالية على هذه الأدلة.</b> اتفقنا عليها نحن الأربعة. لم أغيّرها، لأن القرار لصاحب الحساب، والحساب بفلوس وهمية."],
+ oh:"ما يحسمه الوقت فقط", o:"هل يستمر الربح؟ الماضي لا يثبت ذلك، وصفقات الحساب الوهمي الحية هي التي تثبته."}};
+// keeps +1.2% reading left to right inside Arabic text; skips html tags
+const ltrNum = h => h.replace(/<[^>]*>|[+\u2212]\d[\d.,]*%/g, m => m[0] === "<" ? m : `<bdi dir="ltr">${m}</bdi>`);
+function renderTalk(){
+  const K = TALK[lang] || TALK.en, li = (h, a) => `<div class="sbh">${h}</div><ul class="tkl">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  $("tkBtn").textContent = K.btn; $("tkBack").textContent = K.back; $("tkTitle").textContent = K.title;
+  $("tkBody").innerHTML = ltrNum(`<div class="sub" style="line-height:1.8">${K.intro}</div><div class="whx" style="margin-top:10px"><table class="wh"><tr>${K.th.map(x => `<th>${x}</th>`).join("")}</tr>${K.est.map(r => `<tr><td><b>${r[0] || K.me}</b></td><td style="white-space:normal">${r[1]}</td><td style="white-space:normal">${r[2]}</td></tr>`).join("")}</table></div><div class="sub" style="margin-top:6px">${K.est2}</div>`
+    + K.who.map(w => `<div class="sbsum" style="border-inline-start-color:#5aa9ff"><b style="font-size:15px">${w.n}</b> <span class="sub">${w.s}</span>${li(K.a, w.a)}${li(K.d, w.d)}<div class="sbh">${K.k}</div><div>${w.k}</div></div>`).join("")
+    + `<div class="sbsum" style="border-inline-start-color:#34d399"><b style="font-size:15px">${K.ch}</b><ul class="tkl">${K.c.map(x => `<li>${x}</li>`).join("")}</ul></div><div class="sbsum"><b>${K.oh}:</b> ${K.o}</div>`);
+}
 const COLORS = {trend:"#5aa9ff", dca:"#b58cff", hold:"#e8b84a", sentiment:"#ff9f5a", longshort:"#e06c9f"};
 const SLEEVES = new Proxy({}, {get:(_, id) => ({name:t("s_"+id), color:COLORS[id]||"#888", desc:t("d_"+id)})});
 function applyLang(){
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-  $("langBtn").textContent = t("lang_btn");
+  $("langBtn").textContent = t("lang_btn"); renderTalk();
   const rb = $("range").children; rb[0].textContent = t("r24"); rb[1].textContent = t("r7"); rb[2].textContent = t("rall");
   if (S) { buildStatic(); renderAll(); renderV2(); } else { $("feedTxt").textContent = t("px_conn"); $("botTxt").textContent = t("bot_wait"); }
 }
@@ -1079,13 +1140,13 @@ Object.assign(I18N.en, {
   ob_near:"Within 2% of the price (buy / sell)", ob_buyside:"on the buy side", ob_bwall:"Biggest buy wall", ob_swall:"Biggest sell wall", ob_oi:"Open leveraged positions", ob_perp2:"futures orders within 2%",
   tab_main:"Portfolios", tab_sniper:"🎯 Sniper", sb_title:"Its history test", sb_list:"Every trade in the test, sized like the live sniper, profits reinvested", sb_wait:"The history test is running; it appears here when finished.",
   sb_sub:a=>`The same rule replayed on real hourly prices of BTC, ETH and SOL from ${a.from} to ${a.to}. Calculated ${a.gen}.`,
-  sb_acc:"Profit with $10,000 behind every trade", sb_acc2:a=>`${a.n} trades, each up to ${a.pos} (${a.lev}x), profits not reinvested. About ${a.y} a year.`, sb_dd:"Deepest fall from a peak", sb_dd2:a=>`worst single trade −${a.w} · ${a.s} stopped out`,
+  sb_acc:"Profit with $10,000 behind every trade", sb_acc2:a=>`${a.n} trades, each up to ${a.pos} (${a.lev}x), profits not reinvested. About ${a.y} a year.`, sb_dd:"Deepest fall, counted at trade closes", sb_dd2:a=>`worst single trade −${a.w} · ${a.s} stopped out`,
   sb_edge:"Average per trade, no leverage", sb_tr:"trades", sb_win:"winners", sb_split:"On data it had never seen", sb_split2:a=>`vs ${a.tr} on the years used to choose the rule (${a.n1} / ${a.n2} trades)`,
   sb_log:"account with profits reinvested (log scale) · dashed = starting $10,000", sb_y:"Year", sb_ypnl:"Profit / loss", sb_yend:"Running total", sb_yavg:"Avg per trade", sb_d:"Date", sb_c:"Coin", sb_px:"In → out", sb_r:"Result on the coin", sb_pnl:"Profit / loss", sb_eq:"Account after it",
   sb_note:"How to read the table: the result on the coin is multiplied by that trade\u0027s leverage (shown next to it) to give the effect on the account. Up to two trades can be open together, and the account column shows the balance once that trade has closed. Small percentages add up to a large sum because each win enlarges the next trade; with a fixed $10,000 behind every trade the same trades add up to the smaller figure in the first box. Fills are at the next hour opening price, 0.065% cost each side plus funding; inside a candle the stop is assumed hit first. At large sizes real orders would move the price, which the test ignores. A test is not a promise: the live account above is the real exam.",
   sl_title:"Why two smaller trades with a loss cap", sl_sub:"The same signals, sized in different ways, with profits reinvested. Before 14 Dec 2026 the sniper put everything into one trade at 5x: on Binance data a single such trade lost 38% of the account, because after a giant candle the stop sits very far away. In this test, splitting into two trades with a loss cap cut the worst single trade from 18% to 13%; it did not change the deepest fall, and the cap gave up part of the profit (compare the row without a cap). These are test figures, not promises.", sl_lev:"Leverage", sl_final:"$10,000 became", sl_worst:"Worst single trade",
   sb_h_curve:"How the account grew", sb_h_years:"Year by year", sb_h_coins:"By coin (every signal, no leverage)", sb_bar:"Size", sb_wins:"Winners", sb_listn:n=>`Every trade in the test (${n}): tap to open`,
-  sb_h_months:"Month by month (account with profits reinvested)", sb_m_sub:"Each cell is the change in the account from the trades entered that month. An empty cell means no trade.", sb_tot:"Year", sb_h_dd:"The 5 deepest falls and how long they lasted", sb_dd_sub:"A fall runs from a peak in the account until the account is back above that peak.", dd_depth:"Fall", dd_from:"Peak", dd_low:"Bottom", dd_back:"Back at the peak", dd_days:"Length", dd_open:"not yet", dd_d:n=>`${n} days`,
+  sb_h_months:"Month by month (account with profits reinvested)", sb_m_sub:"Each cell is the change in the account from the trades entered that month. An empty cell means no trade.", sb_tot:"Year", sb_h_dd:"The 5 deepest falls and how long they lasted", sb_dd_sub:"A fall runs from a peak in the account until the account is back above that peak. This table counts closed trades only; with open trades counted every minute, falls go deeper (the figures at the top).", dd_depth:"Fall", dd_from:"Peak", dd_low:"Bottom", dd_back:"Back at the peak", dd_days:"Length", dd_open:"not yet", dd_d:n=>`${n} days`,
   cp_open:"📈 Chart and conditions", cp_back:"← Back to the sniper", cp_n:n=>`${n} of 5 met on the last closed candle`, cp_met:"met", cp_not:"not yet", cp_loading:"Loading live prices…", cp_err:"Could not reach Coinbase for live prices; retrying.", cp_reset:"Reset", cp_today:"today", cp_goal:"candle target",
   cp_src:"Live hourly candles straight from Coinbase, refreshed every 15 seconds, times in your local time. Drag to move, pinch or scroll to zoom, double-tap resets. Orange line = 20-day average. The conditions below are computed in your browser with the same maths the bot uses; the bot itself decides on its own data.",
   cp_sub:a=>`Price now <b>${a.px}</b>. The sniper judges an hourly candle only once it has closed, so every condition below has two lines. <b>Last closed candle</b> (${a.cs}) is the one it judged, and it is the same reading as the sniper box on the main page.`,
@@ -1115,9 +1176,11 @@ Object.assign(I18N.en, {
   sb_luck:a=>`<b>Real or luck?</b> The rule was picked as the best of ${a.N} combinations, and the best of thousands looks good even when nothing in them is real. On the years used for choosing its strength is t = ${a.t1}; luck alone, across that many tries, would be expected to produce about t = ${a.emax}. After that discount, the chance that the result on the choosing years is real is only about <b>${a.dsr}%</b>, so those years prove little by themselves. The real evidence is the years that were not used for choosing: ${a.n2} trades with t = ${a.t2}, which luck would produce about <b>${a.p}%</b> of the time. Two cautions: the 16-hour hold was chosen after seeing those years, so that figure is slightly flattering, and the combinations resemble each other, so the discount is on the strict side. (Deflated Sharpe method.)`,
   sb_frag:a=>`<b>How fragile is this figure?</b> A single trade sitting on the edge of a condition can appear or vanish when the exchange revises an old candle, and with profits reinvested that moves the final figure a lot. So the test is run three times: with the conditions as they are <b>${a.now}</b> (${a.n} trades), with every condition ${a.tol}% stricter <b>${a.strict}</b> (${a.ns} trades), and ${a.tol}% looser <b>${a.loose}</b> (${a.nl} trades). The honest result is a range, <b>${a.low} to ${a.high}</b>, not one number. ${a.ein} of the counted trades were close to not counting, and ${a.eout} others missed by a hair. Without the single best trade (${a.bc} on ${a.bd}, ${a.br}) the figure would be <b>${a.nb}</b>. The steadier measure is the average per trade: ${a.avs} stricter, ${a.avn} as is, ${a.avl} looser. (For price against its 20-day average the margin is a quarter of that.)`,
   sb_perp:a=>`<b>Does it hold on futures prices?</b> The report uses Coinbase spot prices, but leverage means trading perpetual futures. So the same rule, unchanged, was run on Binance perpetual futures prices with the real funding fees since January 2020. It holds: <b>${a.p}</b> per trade against ${a.b} in this report, and the account lands in the same region.`,
-  sb_perp_h:["Prices used", "Trades", "Per trade", "2024 on", "$10,000 became", "Deepest fall"],
+  sb_perp_h:["Prices used", "Trades", "Per trade", "2024 on", "$10,000 became", "Deepest fall (every minute)"],
+  sb_bad:"<b>And with the worst fills?</b> The same trades replayed minute by minute: every entry at the highest price of the first minute, and every stop filled at the lowest price of the minute that hit it.",
+  sb_know:`<b>What these checks show</b> (futures trades)<ul class="tkl"><li>Entering 1 to 60 minutes late still averages +0.82% to +1.11% per trade.</li><li>A few big winners matter: without the best 10 trades the average is +0.60%.</li><li>When only one coin moved, a trade averaged +0.53%, and just +0.15% with the worst fills. When several moved together it averaged +2.16%, but that is only known afterwards.</li><li>With the same trades reshuffled week by week, the deepest fall (at trade closes) is typically 32%, and worse than 49% one time in 20. The leverage is high for this amount of evidence.</li><li><b>Looking ahead, as an estimate and not a measurement:</b> about +0.4% per trade, and it could be zero. Only live trades can settle it.</li></ul>`,
   sb_perp_r:["This report (spot)", "Signal from Coinbase, traded on futures (closest to the live sniper)", "Signal and trades both on futures"],
-  sb_perp_n:a=>`Trades are counted per coin before the limit of two at once. If every entry and exit were a further 0.3% worse, the futures average would be ${a.s}. This answers one doubt only, the price source. It covers the same years and mostly the same moves, so it is not new proof that the rule will keep working, and entries are still assumed at the hour's opening price. The worst futures trade lost ${a.w} on the coin, and the largest hit to the account from one trade was ${a.wa}. Prices up to ${a.d}.`,
+  sb_perp_n:a=>`Trades are counted per coin before the limit of two at once. If every entry and exit were a further 0.3% worse, the futures average would be ${a.s}. This answers one doubt only, the price source. It covers the same years and mostly the same moves, so it is not new proof that the rule will keep working, and in the first table entries are assumed at the hour's opening price. The worst futures trade lost ${a.w} on the coin, and the largest hit to the account from one trade was ${a.wa}. Prices up to ${a.d}.`,
   sb_frag_note:"What happened on 24 Dec 2026: the prices were downloaded again and one ETH trade from 11 Feb 2020 no longer qualified. It had passed the calm-market condition by a hair, the exchange had since adjusted old candles slightly, and it now misses by 0.16%. That one trade had been worth +34% on the account early on, so the figure fell from about $1.45 million to about $1.1 million. The other 132 trades and the deepest fall were identical.",
   sb_live0:"<b>Live vs test:</b> no live trades yet. After the first 10 live trades this line will say whether the live sniper is behaving the way the test expects.",
   sb_live:a=>`<b>Live vs test:</b> ${a.n} live trades averaging ${a.m} each; the test expects ${a.mu}. ${a.v}`, sb_live_few:"Too few trades to judge (needs 10).", sb_live_ok:"Within the range the test expects.", sb_live_bad:"Clearly weaker than the test expects: the edge may have changed, worth reviewing the rule.", sb_live_good:"Better than the test expects so far.",
@@ -1129,7 +1192,7 @@ Object.assign(I18N.en, {
   sn_if:a=>`If it entered now: stop ${a.stop}% below the entry · trade size ${a.size} (${a.lev}x)${a.small ? ", reduced by the loss cap" : ""} · most it can lose at the stop ${a.loss}`,
   sl_lev:"How the trades are sized", sl_now:a=>`Now: up to ${a.slots} trades, ${a.lev}x each, loss cap ${Math.round(a.cap*100)}%`, sl_before:a=>`Before: 1 trade at ${a.lev}x, no cap`, sl_nocap:a=>`${a.slots} trades at ${a.lev}x, no cap`, sl_one:a=>`1 trade at ${a.lev}x, loss cap ${Math.round(a.cap*100)}%`, sl_safer:a=>`Safer: ${a.slots} trades at ${a.lev}x, cap ${Math.round(a.cap*100)}%`, sl_bolder:a=>`Bolder: ${a.slots} trades at ${a.lev}x, cap ${Math.round(a.cap*100)}%`,
   sn_c_up:"above 20-day average", sn_c_calm:"calm before", sn_c_wd:"weekday",
-  sb_re:"If profits are reinvested (what the live sniper does)", sb_re2:d=>`Each trade uses the whole balance at that moment, so wins and losses grow with the account. Deepest fall ${d}%. This is the theoretical ceiling, not a forecast.`, sb_yre:"Reinvested account",
+  sb_re:"If profits are reinvested (what the live sniper does)", sb_re2:a=>`Each trade uses the whole balance at that moment, so wins and losses grow with the account. Deepest fall ${a.d}%${a.c ? `, counted every minute with trades open (${a.c}% if counted only when trades close, as this page showed before)` : ""}. This is the theoretical ceiling, not a forecast.`, sb_yre:"Reinvested account",
   sb_ap:"Effect on the account",
   sn_title:"The sniper", sn_tag:"separate $10,000 · up to 2 trades · loss cap 12% · checks every 10s", sn_sub:"A fourth paper account that waits, hits once and leaves. It trades only the best combination of conditions found in a test on real hourly prices since 2020.",
   sn_eq:"Account", sn_pos:"Open trades", sn_wait:"Waiting", sn_wait2:"No shot until the trigger below fires.", sn_in:"in", sn_stop:"stop", sn_left:m=>`${m} min left`, sn_done:"Trades so far", sn_won:"won", sn_lost:"lost", sn_expect:n=>`About ${n} a year expected: weeks can pass without one.`,
@@ -1187,13 +1250,13 @@ Object.assign(I18N.ar, {
   ob_near:"ضمن 2% من السعر (شراء / بيع)", ob_buyside:"في جهة الشراء", ob_bwall:"أكبر جدار شراء", ob_swall:"أكبر جدار بيع", ob_oi:"المراكز المفتوحة بالرافعة", ob_perp2:"أوامر العقود ضمن 2%",
   tab_main:"المحافظ", tab_sniper:"🎯 القنّاص", sb_title:"اختباره التاريخي", sb_list:"كل صفقات الاختبار، بنفس حجم القنّاص الحي، مع إعادة استثمار الأرباح", sb_wait:"الاختبار التاريخي يعمل الآن؛ يظهر هنا عند انتهائه.",
   sb_sub:a=>`نفس القاعدة مُعادة على أسعار حقيقية بالساعة لـ BTC و ETH و SOL من ${a.from} إلى ${a.to}. حُسب ${a.gen}.`,
-  sb_acc:"الربح بـ10,000$ خلف كل صفقة", sb_acc2:a=>`${a.n} صفقة، كل واحدة حتى ${a.pos} (${a.lev}x)، والأرباح لا يُعاد استثمارها. نحو ${a.y} في السنة.`, sb_dd:"أعمق نزول من القمة", sb_dd2:a=>`أسوأ صفقة −${a.w} · ${a.s} بوقف خسارة`,
+  sb_acc:"الربح بـ10,000$ خلف كل صفقة", sb_acc2:a=>`${a.n} صفقة، كل واحدة حتى ${a.pos} (${a.lev}x)، والأرباح لا يُعاد استثمارها. نحو ${a.y} في السنة.`, sb_dd:"أعمق نزول، محسوب عند إغلاق الصفقات", sb_dd2:a=>`أسوأ صفقة −${a.w} · ${a.s} بوقف خسارة`,
   sb_edge:"متوسط الصفقة بدون رافعة", sb_tr:"صفقة", sb_win:"رابحة", sb_split:"على بيانات لم يرها", sb_split2:a=>`مقابل ${a.tr} على السنوات التي اختيرت منها القاعدة (${a.n1} / ${a.n2} صفقة)`,
   sb_log:"الحساب مع إعادة استثمار الأرباح (مقياس لوغاريتمي) · المنقّط = البداية 10,000$", sb_y:"السنة", sb_ypnl:"الربح / الخسارة", sb_yend:"الإجمالي حتى نهايتها", sb_yavg:"متوسط الصفقة", sb_d:"التاريخ", sb_c:"العملة", sb_px:"دخول → خروج", sb_r:"النتيجة على العملة", sb_pnl:"الربح / الخسارة", sb_eq:"الحساب بعدها",
   sb_note:"طريقة قراءة الجدول: النتيجة على العملة تُضرب في رافعة تلك الصفقة (مكتوبة بجانبها) فتعطي أثرها على الحساب. قد تكون صفقتان مفتوحتين معاً، وعمود الحساب يعرض الرصيد بعد إغلاق تلك الصفقة. النسب الصغيرة تتحول إلى مبلغ كبير لأن كل ربح يكبّر الصفقة التالية؛ أما بـ10,000$ ثابتة خلف كل صفقة فنفس الصفقات تجمع الرقم الأصغر في المربع الأول. التنفيذ بسعر افتتاح الساعة التالية، بتكلفة 0.065% لكل جهة مع التمويل؛ وداخل الشمعة نفترض أن الوقف يُضرب أولاً. مع المبالغ الكبيرة الأوامر الحقيقية تحرّك السعر، والاختبار يتجاهل ذلك. الاختبار ليس وعداً: الحساب الحي بالأعلى هو الامتحان الحقيقي.",
   sl_title:"لماذا صفقتان أصغر مع سقف خسارة", sl_sub:"نفس الإشارات بطرق مختلفة لتحديد الحجم، مع إعادة استثمار الأرباح. قبل 14 ديسمبر 2026 كان القنّاص يضع كل شيء في صفقة واحدة برافعة 5x: وعلى بيانات Binance خسرت صفقة واحدة كهذه 38% من الحساب، لأن الوقف بعد الشمعة العملاقة يصير بعيداً جداً. في هذا الاختبار، التقسيم إلى صفقتين مع سقف الخسارة نزّل أسوأ صفقة من 18% إلى 13%؛ لم يغيّر أعمق نزول، والسقف أخذ جزءاً من الربح (قارن الصف بدون سقف). هذه أرقام اختبار وليست وعوداً.", sl_lev:"الرافعة", sl_final:"الـ10,000$ صارت", sl_worst:"أسوأ صفقة واحدة",
   sb_h_curve:"كيف كبر الحساب", sb_h_years:"سنة بسنة", sb_h_coins:"حسب العملة (كل الإشارات، بدون رافعة)", sb_bar:"الحجم", sb_wins:"الرابحة", sb_listn:n=>`كل صفقات الاختبار (${n}): اضغط للعرض`,
-  sb_h_months:"شهر بشهر (الحساب مع إعادة استثمار الأرباح)", sb_m_sub:"كل خانة هي تغيّر الحساب من الصفقات التي دخلها في ذلك الشهر. الخانة الفارغة تعني لا توجد صفقات.", sb_tot:"السنة", sb_h_dd:"أعمق 5 نزولات وكم استمرت", sb_dd_sub:"النزول يبدأ من قمة في الحساب وينتهي لما يرجع الحساب فوق تلك القمة.", dd_depth:"النزول", dd_from:"القمة", dd_low:"القاع", dd_back:"رجع للقمة", dd_days:"المدة", dd_open:"لم يرجع بعد", dd_d:n=>`${n} يوم`,
+  sb_h_months:"شهر بشهر (الحساب مع إعادة استثمار الأرباح)", sb_m_sub:"كل خانة هي تغيّر الحساب من الصفقات التي دخلها في ذلك الشهر. الخانة الفارغة تعني لا توجد صفقات.", sb_tot:"السنة", sb_h_dd:"أعمق 5 نزولات وكم استمرت", sb_dd_sub:"النزول يبدأ من قمة في الحساب وينتهي لما يرجع الحساب فوق تلك القمة. هذا الجدول يحسب الصفقات المغلقة فقط؛ ولو حسبنا المفتوحة كل دقيقة يصير النزول أعمق (الأرقام بالأعلى).", dd_depth:"النزول", dd_from:"القمة", dd_low:"القاع", dd_back:"رجع للقمة", dd_days:"المدة", dd_open:"لم يرجع بعد", dd_d:n=>`${n} يوم`,
   cp_open:"📈 الشارت وتفاصيل الشروط", cp_back:"→ رجوع للقنّاص", cp_n:n=>`${n} من 5 متحققة في آخر شمعة مقفلة`, cp_met:"متحقق", cp_not:"لم يتحقق", cp_loading:"جارٍ تحميل الأسعار الحية…", cp_err:"تعذّر الوصول إلى Coinbase للأسعار الحية؛ يعيد المحاولة.", cp_reset:"إعادة ضبط", cp_today:"اليوم", cp_goal:"هدف الشمعة",
   cp_src:"شموع الساعة حية مباشرة من Coinbase، تتحدث كل 15 ثانية، والأوقات بتوقيتك المحلي. اسحب للتحريك، وقرّب بإصبعين أو بعجلة الماوس، والنقر المزدوج يرجّع الوضع. الخط البرتقالي = متوسط 20 يوماً. الشروط بالأسفل تُحسب في متصفحك بنفس معادلات البوت؛ والبوت نفسه يقرر من بياناته هو.",
   cp_sub:a=>`السعر الآن <b>${a.px}</b>. القنّاص يحكم على شمعة الساعة فقط بعد ما تقفل، لذلك كل شرط بالأسفل فيه سطران. <b>آخر شمعة مقفلة</b> (${a.cs}) هي اللي حكم عليها، وهي نفس القراءة الموجودة في مربع القنّاص بالصفحة الرئيسية.`,
@@ -1223,9 +1286,11 @@ Object.assign(I18N.ar, {
   sb_luck:a=>`<b>حقيقي أم حظ؟</b> القاعدة اختيرت كأفضل واحدة من ${a.N} تركيبة، والأفضل من بين آلاف يبدو جيداً حتى لو لا شيء فيها حقيقي. في سنوات الاختيار قوتها t = ${a.t1}، والحظ وحده من هذا العدد من المحاولات يُتوقع أن يعطي نحو t = ${a.emax}. بعد هذا الخصم، احتمال أن نتيجة سنوات الاختيار حقيقية نحو <b>${a.dsr}%</b> فقط، أي أنها لوحدها لا تثبت الكثير. الدليل الحقيقي هو السنوات التي لم تُستخدم في الاختيار: ${a.n2} صفقة بقوة t = ${a.t2}، والحظ يعطي مثلها نحو <b>${a.p}%</b> من المرات. تنبيهان: مدة 16 ساعة اختيرت بعد رؤية تلك السنوات فالرقم متفائل قليلاً، والتركيبات متشابهة فيما بينها فالخصم هنا متشدد. (طريقة Deflated Sharpe.)`,
   sb_frag:a=>`<b>كم هذا الرقم هش؟</b> صفقة واحدة واقفة على حافة شرط قد تظهر أو تختفي لما تعدّل المنصة شمعة قديمة، ومع إعادة استثمار الأرباح هذا يحرّك الرقم النهائي كثيراً. لذلك يُشغَّل الاختبار ثلاث مرات: بالشروط كما هي <b>${a.now}</b> (${a.n} صفقة)، وبتشديد كل شرط ${a.tol}% <b>${a.strict}</b> (${a.ns} صفقة)، وبترخيته ${a.tol}% <b>${a.loose}</b> (${a.nl} صفقة). النتيجة الصادقة نطاق <b>من ${a.low} إلى ${a.high}</b> وليست رقماً واحداً. ${a.ein} من الصفقات المحسوبة كانت قريبة من ألا تُحسب، و${a.eout} غيرها فاتت بفارق بسيط. وبدون أفضل صفقة واحدة (${a.bc} يوم ${a.bd}، ${a.br}) يصير الرقم <b>${a.nb}</b>. المقياس الأثبت هو متوسط الصفقة: ${a.avs} بالتشديد، ${a.avn} كما هي، ${a.avl} بالترخية. (لشرط السعر مقابل متوسط 20 يوماً الهامش ربع ذلك.)`,
   sb_perp:a=>`<b>هل تصمد على أسعار العقود؟</b> التقرير مبني على أسعار السوق الفوري من Coinbase، لكن التداول برافعة يكون على العقود الدائمة. لذلك شُغّلت القاعدة نفسها بدون أي تغيير على أسعار عقود Binance الدائمة مع رسوم التمويل الفعلية منذ يناير 2020. والنتيجة صمدت: <b>${a.p}</b> للصفقة مقابل ${a.b} في هذا التقرير، والحساب انتهى قريباً من نفس المستوى.`,
-  sb_perp_h:["الأسعار المستخدمة", "الصفقات", "متوسط الصفقة", "من 2024", "الـ10,000$ صارت", "أعمق نزول"],
+  sb_perp_h:["الأسعار المستخدمة", "الصفقات", "متوسط الصفقة", "من 2024", "الـ10,000$ صارت", "أعمق نزول (كل دقيقة)"],
+  sb_bad:"<b>ولو كان التنفيذ بأسوأ الأسعار؟</b> نفس الصفقات أُعيدت دقيقة بدقيقة: كل دخول بأعلى سعر في أول دقيقة، وكل وقف خسارة بأقل سعر في الدقيقة التي ضربته.",
+  sb_know:`<b>ماذا تقول هذه الفحوصات</b> (صفقات العقود)<ul class="tkl"><li>الدخول متأخراً من دقيقة إلى 60 دقيقة ما زال يعطي متوسط +0.82% إلى +1.11% للصفقة.</li><li>صفقات قليلة كبيرة تفرق كثيراً: بدون أفضل 10 صفقات يصير المتوسط +0.60%.</li><li>لما تحركت عملة واحدة فقط كان متوسط الصفقة +0.53%، ومع أسوأ تنفيذ +0.15% فقط. ولما تحركت عدة عملات معاً كان +2.16%، لكن هذا لا يُعرف إلا بعد حدوثه.</li><li>لو أُعيد ترتيب نفس الصفقات أسبوعاً بأسبوع، يكون أعمق نزول (عند الإغلاق) عادةً 32%، ومرة من كل 20 أسوأ من 49%. الرافعة عالية على هذا القدر من الأدلة.</li><li><b>للمستقبل، كتقدير وليس قياساً:</b> حوالي +0.4% للصفقة، وممكن صفر. ولا يحسمه إلا الصفقات الحية.</li></ul>`,
   sb_perp_r:["هذا التقرير (السوق الفوري)", "الإشارة من Coinbase والتنفيذ على العقود (الأقرب للقنّاص الحي)", "الإشارة والتنفيذ من العقود"],
-  sb_perp_n:a=>`الصفقات محسوبة لكل عملة قبل حد الصفقتين معاً. لو كان كل دخول وخروج أسوأ بـ0.3% إضافية، يصير متوسط العقود ${a.s}. هذا الفحص يجيب عن شك واحد فقط: مصدر السعر. وهو يغطي نفس السنوات ومعظم نفس التحركات، فليس دليلاً جديداً على أن القاعدة ستستمر، والدخول ما زال مفترضاً بسعر افتتاح الساعة. أسوأ صفقة على العقود خسرت ${a.w} على العملة، وأكبر ضربة للحساب من صفقة واحدة كانت ${a.wa}. الأسعار حتى ${a.d}.`,
+  sb_perp_n:a=>`الصفقات محسوبة لكل عملة قبل حد الصفقتين معاً. لو كان كل دخول وخروج أسوأ بـ0.3% إضافية، يصير متوسط العقود ${a.s}. هذا الفحص يجيب عن شك واحد فقط: مصدر السعر. وهو يغطي نفس السنوات ومعظم نفس التحركات، فليس دليلاً جديداً على أن القاعدة ستستمر، والدخول في الجدول الأول مفترض بسعر افتتاح الساعة. أسوأ صفقة على العقود خسرت ${a.w} على العملة، وأكبر ضربة للحساب من صفقة واحدة كانت ${a.wa}. الأسعار حتى ${a.d}.`,
   sb_frag_note:"ما حدث في 24 ديسمبر 2026: أُعيد تحميل الأسعار فخرجت صفقة ETH بتاريخ 11 فبراير 2020 من الحساب. كانت قد عدّت شرط «السوق هادئ» بشعرة، ثم عدّلت المنصة شموعاً قديمة تعديلاً بسيطاً، فصارت تفوته بفارق 0.16%. تلك الصفقة كانت تساوي +34% على الحساب في بدايته، فنزل الرقم من نحو 1.45 مليون إلى نحو 1.1 مليون دولار. الـ132 صفقة الباقية وأعمق نزول بقيت كما هي.",
   sb_live0:"<b>الحي مقابل الاختبار:</b> لا توجد صفقات حية بعد. بعد أول 10 صفقات حية يوضح هذا السطر هل القنّاص الحي يتصرف كما يتوقع الاختبار.",
   sb_live:a=>`<b>الحي مقابل الاختبار:</b> ${a.n} صفقة حية بمتوسط ${a.m} للصفقة؛ والاختبار يتوقع ${a.mu}. ${a.v}`, sb_live_few:"العدد قليل للحكم (يحتاج 10).", sb_live_ok:"ضمن النطاق الذي يتوقعه الاختبار.", sb_live_bad:"أضعف بوضوح مما يتوقعه الاختبار: قد تكون الأفضلية تغيّرت، ويستحق مراجعة القاعدة.", sb_live_good:"أفضل مما يتوقعه الاختبار حتى الآن.",
@@ -1237,7 +1302,7 @@ Object.assign(I18N.ar, {
   sn_if:a=>`لو دخل الآن: الوقف ${a.stop}% تحت الدخول · حجم الصفقة ${a.size} (${a.lev}x)${a.small ? "، مصغّر بسبب سقف الخسارة" : ""} · أقصى خسارة عند الوقف ${a.loss}`,
   sl_lev:"طريقة تحديد حجم الصفقات", sl_now:a=>`الحالي: حتى ${a.slots} صفقات، ${a.lev}x لكل واحدة، سقف خسارة ${Math.round(a.cap*100)}%`, sl_before:a=>`السابق: صفقة واحدة ${a.lev}x بدون سقف`, sl_nocap:a=>`${a.slots} صفقات ${a.lev}x بدون سقف`, sl_one:a=>`صفقة واحدة ${a.lev}x مع سقف ${Math.round(a.cap*100)}%`, sl_safer:a=>`أكثر أماناً: ${a.slots} صفقات ${a.lev}x، سقف ${Math.round(a.cap*100)}%`, sl_bolder:a=>`أجرأ: ${a.slots} صفقات ${a.lev}x، سقف ${Math.round(a.cap*100)}%`,
   sn_c_up:"فوق متوسط 20 يوماً", sn_c_calm:"هدوء قبلها", sn_c_wd:"يوم عمل",
-  sb_re:"لو أُعيد استثمار الأرباح (ما يفعله القنّاص الحي)", sb_re2:d=>`كل صفقة تستخدم كامل الرصيد في لحظتها، فالأرباح والخسائر تكبر مع الحساب. أعمق نزول ${d}%. هذا السقف النظري وليس توقعاً.`, sb_yre:"الحساب مع إعادة الاستثمار",
+  sb_re:"لو أُعيد استثمار الأرباح (ما يفعله القنّاص الحي)", sb_re2:a=>`كل صفقة تستخدم كامل الرصيد في لحظتها، فالأرباح والخسائر تكبر مع الحساب. أعمق نزول ${a.d}%${a.c ? `، محسوب كل دقيقة والصفقات مفتوحة (${a.c}% لو حُسب عند الإغلاق فقط، كما كانت تعرضه هذه الصفحة)` : ""}. هذا السقف النظري وليس توقعاً.`, sb_yre:"الحساب مع إعادة الاستثمار",
   sb_ap:"أثرها على الحساب",
   sn_title:"القنّاص", sn_tag:"10,000$ مستقلة · حتى صفقتين · سقف خسارة 12% · يفحص كل 10 ثوانٍ", sn_sub:"حساب وهمي رابع ينتظر، يضرب مرة ويطلع. يتداول فقط أفضل تركيبة شروط ظهرت في اختبار على الأسعار الحقيقية بالساعة منذ 2020.",
   sn_eq:"الحساب", sn_pos:"الصفقات المفتوحة", sn_wait:"ينتظر", sn_wait2:"لا ضربة حتى يكتمل الشرط بالأسفل.", sn_in:"دخول", sn_stop:"وقف", sn_left:m=>`باقي ${m} دقيقة`, sn_done:"الصفقات حتى الآن", sn_won:"ربح", sn_lost:"خسارة", sn_expect:n=>`المتوقع نحو ${n} صفقة في السنة: قد تمر أسابيع بدون صفقة.`,
@@ -1514,7 +1579,7 @@ function snCoin(c, r, ru){
 }
 function renderSniper(){
   $("snWrap").style.display = SN ? "" : "none"; if (!SN) return;
-  const ru = SN.rule, re = (SB && SB.each && SB.each.train && SB.each.test && SB.each.years) ? {trades:SB.each.n, avg:SB.each.avg, t:SB.each.t, win:SB.each.win, train:SB.each.train, test:SB.each.test, worst:SB.each.worst, lev5_maxdd:SB.account.max_dd, years:Object.fromEntries(Object.entries(SB.each.years).map(([y, v]) => [y, v.avg]))} : SN.research, poss = SN.poss || (SN.pos ? [SN.pos] : []), pnl = SN.equity - SN.start, now = Date.now()/1000;
+  const ru = SN.rule, re = (SB && SB.each && SB.each.train && SB.each.test && SB.each.years) ? {trades:SB.each.n, avg:SB.each.avg, t:SB.each.t, win:SB.each.win, train:SB.each.train, test:SB.each.test, worst:SB.each.worst, lev5_maxdd:SB.account.max_dd, per_year:Math.round(SB.account.n/((SB.to-SB.from)/31557600)), years:Object.fromEntries(Object.entries(SB.each.years).map(([y, v]) => [y, v.avg]))} : SN.research, poss = SN.poss || (SN.pos ? [SN.pos] : []), pnl = SN.equity - SN.start, now = Date.now()/1000;
   const liveOf = q => S && S.prices && S.prices[q.coin] ? q.size*(S.prices[q.coin]/q.entry-1) : null, slots = ru.slots || 1, cap = ru.loss_cap;
   $("snRisk").innerHTML = t("sn_risk", {used:poss.length, slots, lev:ru.lev, pos:"$"+Math.round(SN.equity*ru.lev).toLocaleString("en-US"), cap:cap ? Math.round(cap*100) : null, capUsd:cap ? "$"+Math.round(SN.equity*cap).toLocaleString("en-US") : "", far:cap ? (cap/ru.lev*100).toFixed(1) : ""});
   const tile = (k, v, extra) => `<div>${k}<b class="num">${v}</b>${extra||""}</div>`;
@@ -1672,7 +1737,7 @@ function cpOpen(coin){
   CP.timer = setInterval(cpRefresh, 15000); CP.tick = setInterval(() => { if (CP.calc && !document.hidden){ cpCompute(); cpRender(); } }, 5000);
 }
 function cpClose(){ clearInterval(CP.timer); clearInterval(CP.tick); CP.coin = null; }
-function setPage(){ const hp = location.hash.split("/"), sn = hp[0] === "#sniper", coin = sn && ["BTC","ETH","SOL"].includes(hp[1]) ? hp[1] : null; document.body.classList.toggle("sn", sn); document.body.classList.toggle("snc", !!coin); if (coin){ if (CP.coin !== coin){ cpOpen(coin); window.scrollTo(0,0); } } else if (CP.coin) cpClose(); [...$("pageTabs").children].forEach(b => b.classList.toggle("on", (b.dataset.pg === "sniper") === sn)); }
+function setPage(){ const hp = location.hash.split("/"), sn = hp[0] === "#sniper", coin = sn && ["BTC","ETH","SOL"].includes(hp[1]) ? hp[1] : null; document.body.classList.toggle("sn", sn); document.body.classList.toggle("snc", !!coin); const talk = sn && hp[1] === "talk"; if (talk && !document.body.classList.contains("snt")) window.scrollTo(0,0); document.body.classList.toggle("snt", talk); if (coin){ if (CP.coin !== coin){ cpOpen(coin); window.scrollTo(0,0); } } else if (CP.coin) cpClose(); [...$("pageTabs").children].forEach(b => b.classList.toggle("on", (b.dataset.pg === "sniper") === sn)); }
 $("pageTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; history.replaceState(null, "", b.dataset.pg ? "#"+b.dataset.pg : location.pathname+location.search); setPage(); window.scrollTo(0,0); });
 window.addEventListener("hashchange", setPage); setPage();
 async function loadSniperBt(){
@@ -1681,16 +1746,18 @@ async function loadSniperBt(){
   if (!SB) try { const r = await fetch("data/sniper_bt.json?t="+Date.now(), {cache:"no-store"}); if (r.ok) SB = await r.json(); } catch(e) {}
   renderSniperBt(); if (SN) renderSniper();
   try { const r = await fetch("data/sniper_perp.json?t="+Date.now(), {cache:"no-store"}); if (r.ok) SP = await r.json(); } catch(e) {}
-  if (SP) renderPerp();
+  if (SP && SB) { renderSniperBt(); renderPerp(); }
 }
 function renderPerp(){
   if (!SP || !SB || !SP.perp || !SP.live) return;
   const p2 = v => (v>=0?"+":"")+(v*100).toFixed(2)+"%", us = v => "$"+Math.round(v).toLocaleString("en-US"), H = t("sb_perp_h"), R = t("sb_perp_r"), e = SB.each, a = SB.account;
-  const rows = [[R[0], e.n, e.avg, e.test.avg, a.final, a.max_dd], [R[1], SP.live.n, SP.live.avg, SP.live.test.avg, SP.live.final, SP.live.max_dd], [R[2], SP.perp.n, SP.perp.avg, SP.perp.test.avg, SP.perp.final, SP.perp.max_dd]];
+  const same = SP.spot && SP.to === SB.to, M = SP.live.min, rows = [[R[0], e.n, e.avg, e.test.avg, a.final, same ? SP.spot.min.dd_open : null], [R[1], SP.live.n, SP.live.avg, SP.live.test.avg, SP.live.final, M && M.dd_open], [R[2], SP.perp.n, SP.perp.avg, SP.perp.test.avg, SP.perp.final, M && SP.perp.min.dd_open]];
+  const bad = !M ? [] : [[R[0], e.n, same && SP.spot.bad], [R[1], SP.live.n, SP.live.bad], [R[2], SP.perp.n, SP.perp.bad]].filter(r => r[2]).map(r => [r[0], r[1], r[2].avg, r[2].test, r[2].final, r[2].dd_open]);
+  const table = q => `<div class="whx" style="margin-top:9px"><table class="wh"><tr>${H.map(x => `<th>${x}</th>`).join("")}</tr>${q.map(r => `<tr><td style="white-space:normal;min-width:130px">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${p2(r[2])}</td><td class="num">${p2(r[3])}</td><td class="num">${us(r[4])}</td><td class="num">${r[5] == null ? "·" : (r[5]*100).toFixed(0)+"%"}</td></tr>`).join("")}</table></div>`;
   $("sbPerp").style.display = "";
-  $("sbPerp").innerHTML = t("sb_perp", {p:p2(SP.perp.avg), b:p2(e.avg)})
-    + `<div class="whx" style="margin-top:9px"><table class="wh"><tr>${H.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr><td style="white-space:normal;min-width:130px">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${p2(r[2])}</td><td class="num">${p2(r[3])}</td><td class="num">${us(r[4])}</td><td class="num">${(r[5]*100).toFixed(0)}%</td></tr>`).join("")}</table></div>`
-    + `<div class="sub" style="margin-top:8px;font-size:12px;line-height:1.7">${t("sb_perp_n", {s:p2(SP.perp.slip3), w:Math.abs(SP.perp.worst*100).toFixed(1)+"%", wa:Math.abs(SP.perp.worst_acct*100).toFixed(1)+"%", d:new Date(SP.to*1000).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})})}</div>`;
+  $("sbPerp").innerHTML = ltrNum(t("sb_perp", {p:p2(SP.perp.avg), b:p2(e.avg)})
+    + table(rows) + (bad.length ? `<div style="margin-top:12px">${t("sb_bad")}</div>` + table(bad) + `<div style="margin-top:12px">${t("sb_know")}</div>` : "")
+    + `<div class="sub" style="margin-top:8px;font-size:12px;line-height:1.7">${t("sb_perp_n", {s:p2(SP.perp.slip3), w:Math.abs(SP.perp.worst*100).toFixed(1)+"%", wa:Math.abs(SP.perp.worst_acct*100).toFixed(1)+"%", d:new Date(SP.to*1000).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})})}</div>`);
 }
 function renderSniperBt(){
   if (!SB){ $("sbSub").textContent = t("sb_wait"); return; }
@@ -1698,10 +1765,11 @@ function renderSniperBt(){
   $("sbSub").textContent = t("sb_sub", {from:d(SB.from), to:d(SB.to), gen:ago(SB.generated)});
   const tile = (k, v, extra) => `<div>${k}<b class="num">${v}</b>${extra||""}</div>`;
   const LV = SB.rule.lev, BASE = a.start, FX = (lev => { let cum = 0, pk = 0, dd = 0, worst = 0; const curve = [[SB.from, 0]], years = {}, rows = []; for (const x of SB.trades){ const pnl = Math.max(-BASE, BASE*lev*(x[10]||LV)/LV*x[4]); cum += pnl; worst = Math.min(worst, pnl); pk = Math.max(pk, cum); dd = Math.max(dd, pk-cum); curve.push([x[0], cum]); const y = new Date(x[0]*1000).getUTCFullYear(), g = years[y] = years[y] || {n:0, pnl:0, end:0}; g.n++; g.pnl += pnl; g.end = cum; rows.push([pnl, cum]); } return {tot:cum, dd, worst, curve, years, rows}; });
+  const ddTrue = SP && SP.spot && SP.to === SB.to ? SP.spot.min.dd_open : a.max_dd;
   const F1 = FX(LV), nYears = (SB.to-SB.from)/31557600;
   const yv = Object.values(a.years || {}), wp = a.worst_pct != null ? a.worst_pct : ((SB.levs||{})[LV]||{}).worst;
-  $("sbSum").style.display = ""; $("sbSum").innerHTML = t("sb_sum", {yrs:nYears.toFixed(1), n:a.n, win:Math.round((a.win != null ? a.win : e.win)*100), final:usd(a.final), low:SB.fragile ? usd(SB.fragile.low) : "", high:SB.fragile ? usd(SB.fragile.high) : "", yp:yv.filter(y => y.pnl > 0).length, yn:yv.length, dd:Math.round(a.max_dd*100), worst:wp == null ? "·" : Math.abs(wp*100).toFixed(0)});
-  $("sbTiles").innerHTML = tile(t("sb_re"), `${usd(a.start)} → <span class="${cls(a.final-a.start)}">${usd(a.final)}</span>`, `<span>${t("sb_re2", Math.round(a.max_dd*100))}</span>`)
+  $("sbSum").style.display = ""; $("sbSum").innerHTML = t("sb_sum", {yrs:nYears.toFixed(1), n:a.n, win:Math.round((a.win != null ? a.win : e.win)*100), final:usd(a.final), low:SB.fragile ? usd(SB.fragile.low) : "", high:SB.fragile ? usd(SB.fragile.high) : "", yp:yv.filter(y => y.pnl > 0).length, yn:yv.length, dd:Math.round(ddTrue*100), worst:wp == null ? "·" : Math.abs(wp*100).toFixed(0)});
+  $("sbTiles").innerHTML = tile(t("sb_re"), `${usd(a.start)} → <span class="${cls(a.final-a.start)}">${usd(a.final)}</span>`, `<span>${t("sb_re2", {d:Math.round(ddTrue*100), c:ddTrue !== a.max_dd ? Math.round(a.max_dd*100) : null})}</span>`)
     + tile(t("sb_acc"), `<span class="${cls(F1.tot)}">${signed(F1.tot)}</span>`, `<span>${t("sb_acc2", {n:a.n, lev:LV, y:usd(F1.tot/nYears), pos:usd(BASE*LV)})}</span>`)
     + tile(t("sb_dd"), `<span class="down">−${usd(F1.dd)}</span>`, `<span>${t("sb_dd2", {w:usd(-F1.worst), s:a.stops})}</span>`)
     + tile(t("sb_edge"), `<span class="${cls(e.avg)}">${p2(e.avg)}</span>`, `<span class="num">${e.n} ${t("sb_tr")} · ${Math.round(e.win*100)}% ${t("sb_win")} · t ${e.t}</span>`)
@@ -1844,7 +1912,7 @@ setInterval(loadState, 60000);
 setInterval(() => { if (S) { renderLive(); drawDaily(); if (RAW) { renderCards(); drawCmp(); } } }, 5000);
 let liveStarted = false;
 function startLive(){ if (liveStarted || new URLSearchParams(location.search).has("nolive")) return; liveStarted = true; connectWS(); setInterval(pollFallback, 6000); }
-$("langBtn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mizan_lang", lang); } catch(e) {} applyLang(); });
+$("langBtn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mizan_lang", lang); } catch(e) {} applyLang(); if (SB) { renderSniperBt(); if (SP) renderPerp(); } });
 applyLang();
 </script>
 </body>

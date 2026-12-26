@@ -21,6 +21,7 @@ permissions:
   pages: write
   id-token: write
   actions: write
+  issues: write          # the sniper alerts the owner by opening an issue
 
 concurrency:
   group: mizan
@@ -93,6 +94,8 @@ jobs:
           ref: main
       - id: watch
         name: Watch the market until the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 bot/watch.py || sleep 600
       - name: Start the next run
         env:

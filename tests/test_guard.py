@@ -33,10 +33,15 @@ def state(*coins):
 
 
 class Ask:
-    def __init__(self, *answers):
-        self.a, self.asked = list(answers), []
+    def __init__(self, *answers, second='{"sell": true, "n": 1, "why": "confirmed", "ar": "مؤكد"}'):
+        self.a, self.asked, self.second, self.confirmed = list(answers), [], second, []
 
-    def __call__(self, system, user):
+    def __call__(self, system, user, strong=False):
+        if strong:
+            self.confirmed.append(user)
+            if isinstance(self.second, Exception):
+                raise self.second
+            return self.second, 0.01
         self.asked.append(user)
         x = self.a.pop(0) if len(self.a) > 1 else self.a[0]
         if isinstance(x, Exception):
@@ -80,9 +85,23 @@ sn.bad_news(st, T + 60, {}, ask, H("A", *many)); sn.bad_news(st, T + 120, {}, as
 ok("more than 20 are judged in two rounds", [len(x.split("\n")) for x in ask.asked] == [20, 13])
 ok("no trade, no question", sn.bad_news(sn.new_state(T), T, {}, Ask(YES), H("A", "hack")) is None)
 
+# --- the second opinion
+for name, second, want in (("a refused alarm does not sell", '{"sell": false, "n": 0, "why": "old story"}', False),
+                           ("second model down: the first answer stands", RuntimeError("down"), True),
+                           ("second answer unreadable: the first answer stands", "???", True)):
+    st, ask = state("BTC"), Ask(YES, second=second)
+    sn.bad_news(st, T, {}, ask, H("A", "earlier story"))
+    v = sn.bad_news(st, T + 60, {}, ask, H("A", "hack", "earlier story"))
+    ok(name, bool(v) == want and "hack" in st["news_seen"])
+ok("it is shown the earlier headlines", "- earlier story" in ask.confirmed[0] and "1. hack" in ask.confirmed[0])
+ask = Ask(NO)
+ng.judge(ask, ["BTC"], ["x"])
+ok("no alarm, no second question", not ask.confirmed)
+
 # --- reading the answer
 ok("exit as text is refused", ng.judge(Ask('{"exit": "true"}'), ["BTC"], ["x"])[0] is None)
-ok("odd headline number is harmless", ng.judge(Ask('{"exit": true, "n": 99}'), ["BTC"], ["x"])[0]["title"] == "")
+ok("odd headline number is harmless", ng.judge(Ask('{"exit": true, "n": 99}', second='{"sell": true, "n": 77}'), ["BTC"], ["x"])[0]["title"] == "")
+ok("the second opinion can name the headline", ng.judge(Ask('{"exit": true, "n": 99}', second='{"sell": true, "n": 2}'), ["BTC"], ["x", "y"])[0]["title"] == "y")
 ok("mentions and markup are removed", "@" not in ng.clean("@bob `x` [a](http://b)") and "://" not in ng.clean("http://b"))
 
 # --- selling, following on paper, alerting

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="27">
+<meta name="build" content="28">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizan · Paper Trading Desk</title>
 <style>
@@ -262,6 +262,7 @@ body:not(.sn) #snPage{display:none}
       <div class="sbsum" id="sbSum" style="display:none"></div>
       <div class="sbsum" id="sbLuck" style="display:none;border-inline-start-color:#5aa9ff"></div>
       <div class="sbsum" id="sbFrag" style="display:none;border-inline-start-color:#ef5350"></div>
+      <div class="sbsum" id="sbPerp" style="display:none;border-inline-start-color:#34d399"></div>
       <div class="sbsum" id="sbLive" style="display:none;border-inline-start-color:#8693a5"></div>
       <div class="obt" id="sbTiles"></div>
       <div class="sbh" data-i18n="sb_h_curve"></div>
@@ -1113,6 +1114,10 @@ Object.assign(I18N.en, {
   cp_when2:a=>`It also needs a free slot (fewer than two open trades, and none on this coin). It then holds ${a.hold} hours unless the stop is hit.`,
   sb_luck:a=>`<b>Real or luck?</b> The rule was picked as the best of ${a.N} combinations, and the best of thousands looks good even when nothing in them is real. On the years used for choosing its strength is t = ${a.t1}; luck alone, across that many tries, would be expected to produce about t = ${a.emax}. After that discount, the chance that the result on the choosing years is real is only about <b>${a.dsr}%</b>, so those years prove little by themselves. The real evidence is the years that were not used for choosing: ${a.n2} trades with t = ${a.t2}, which luck would produce about <b>${a.p}%</b> of the time. Two cautions: the 16-hour hold was chosen after seeing those years, so that figure is slightly flattering, and the combinations resemble each other, so the discount is on the strict side. (Deflated Sharpe method.)`,
   sb_frag:a=>`<b>How fragile is this figure?</b> A single trade sitting on the edge of a condition can appear or vanish when the exchange revises an old candle, and with profits reinvested that moves the final figure a lot. So the test is run three times: with the conditions as they are <b>${a.now}</b> (${a.n} trades), with every condition ${a.tol}% stricter <b>${a.strict}</b> (${a.ns} trades), and ${a.tol}% looser <b>${a.loose}</b> (${a.nl} trades). The honest result is a range, <b>${a.low} to ${a.high}</b>, not one number. ${a.ein} of the counted trades were close to not counting, and ${a.eout} others missed by a hair. Without the single best trade (${a.bc} on ${a.bd}, ${a.br}) the figure would be <b>${a.nb}</b>. The steadier measure is the average per trade: ${a.avs} stricter, ${a.avn} as is, ${a.avl} looser. (For price against its 20-day average the margin is a quarter of that.)`,
+  sb_perp:a=>`<b>Does it hold on futures prices?</b> The report uses Coinbase spot prices, but leverage means trading perpetual futures. So the same rule, unchanged, was run on Binance perpetual futures prices with the real funding fees since January 2020. It holds: <b>${a.p}</b> per trade against ${a.b} in this report, and the account lands in the same region.`,
+  sb_perp_h:["Prices used", "Trades", "Per trade", "2024 on", "$10,000 became", "Deepest fall"],
+  sb_perp_r:["This report (spot)", "Signal from Coinbase, traded on futures (closest to the live sniper)", "Signal and trades both on futures"],
+  sb_perp_n:a=>`Trades are counted per coin before the limit of two at once. If every entry and exit were a further 0.3% worse, the futures average would be ${a.s}. This answers one doubt only, the price source. It covers the same years and mostly the same moves, so it is not new proof that the rule will keep working, and entries are still assumed at the hour's opening price. The worst futures trade lost ${a.w} on the coin, and the largest hit to the account from one trade was ${a.wa}. Prices up to ${a.d}.`,
   sb_frag_note:"What happened on 24 Dec 2026: the prices were downloaded again and one ETH trade from 11 Feb 2020 no longer qualified. It had passed the calm-market condition by a hair, the exchange had since adjusted old candles slightly, and it now misses by 0.16%. That one trade had been worth +34% on the account early on, so the figure fell from about $1.45 million to about $1.1 million. The other 132 trades and the deepest fall were identical.",
   sb_live0:"<b>Live vs test:</b> no live trades yet. After the first 10 live trades this line will say whether the live sniper is behaving the way the test expects.",
   sb_live:a=>`<b>Live vs test:</b> ${a.n} live trades averaging ${a.m} each; the test expects ${a.mu}. ${a.v}`, sb_live_few:"Too few trades to judge (needs 10).", sb_live_ok:"Within the range the test expects.", sb_live_bad:"Clearly weaker than the test expects: the edge may have changed, worth reviewing the rule.", sb_live_good:"Better than the test expects so far.",
@@ -1217,6 +1222,10 @@ Object.assign(I18N.ar, {
   cp_when2:a=>`ويحتاج مكاناً فاضياً (أقل من صفقتين مفتوحتين، ولا صفقة على نفس العملة). بعدها يمسك ${a.hold} ساعة إلا لو انضرب الوقف.`,
   sb_luck:a=>`<b>حقيقي أم حظ؟</b> القاعدة اختيرت كأفضل واحدة من ${a.N} تركيبة، والأفضل من بين آلاف يبدو جيداً حتى لو لا شيء فيها حقيقي. في سنوات الاختيار قوتها t = ${a.t1}، والحظ وحده من هذا العدد من المحاولات يُتوقع أن يعطي نحو t = ${a.emax}. بعد هذا الخصم، احتمال أن نتيجة سنوات الاختيار حقيقية نحو <b>${a.dsr}%</b> فقط، أي أنها لوحدها لا تثبت الكثير. الدليل الحقيقي هو السنوات التي لم تُستخدم في الاختيار: ${a.n2} صفقة بقوة t = ${a.t2}، والحظ يعطي مثلها نحو <b>${a.p}%</b> من المرات. تنبيهان: مدة 16 ساعة اختيرت بعد رؤية تلك السنوات فالرقم متفائل قليلاً، والتركيبات متشابهة فيما بينها فالخصم هنا متشدد. (طريقة Deflated Sharpe.)`,
   sb_frag:a=>`<b>كم هذا الرقم هش؟</b> صفقة واحدة واقفة على حافة شرط قد تظهر أو تختفي لما تعدّل المنصة شمعة قديمة، ومع إعادة استثمار الأرباح هذا يحرّك الرقم النهائي كثيراً. لذلك يُشغَّل الاختبار ثلاث مرات: بالشروط كما هي <b>${a.now}</b> (${a.n} صفقة)، وبتشديد كل شرط ${a.tol}% <b>${a.strict}</b> (${a.ns} صفقة)، وبترخيته ${a.tol}% <b>${a.loose}</b> (${a.nl} صفقة). النتيجة الصادقة نطاق <b>من ${a.low} إلى ${a.high}</b> وليست رقماً واحداً. ${a.ein} من الصفقات المحسوبة كانت قريبة من ألا تُحسب، و${a.eout} غيرها فاتت بفارق بسيط. وبدون أفضل صفقة واحدة (${a.bc} يوم ${a.bd}، ${a.br}) يصير الرقم <b>${a.nb}</b>. المقياس الأثبت هو متوسط الصفقة: ${a.avs} بالتشديد، ${a.avn} كما هي، ${a.avl} بالترخية. (لشرط السعر مقابل متوسط 20 يوماً الهامش ربع ذلك.)`,
+  sb_perp:a=>`<b>هل تصمد على أسعار العقود؟</b> التقرير مبني على أسعار السوق الفوري من Coinbase، لكن التداول برافعة يكون على العقود الدائمة. لذلك شُغّلت القاعدة نفسها بدون أي تغيير على أسعار عقود Binance الدائمة مع رسوم التمويل الفعلية منذ يناير 2020. والنتيجة صمدت: <b>${a.p}</b> للصفقة مقابل ${a.b} في هذا التقرير، والحساب انتهى قريباً من نفس المستوى.`,
+  sb_perp_h:["الأسعار المستخدمة", "الصفقات", "متوسط الصفقة", "من 2024", "الـ10,000$ صارت", "أعمق نزول"],
+  sb_perp_r:["هذا التقرير (السوق الفوري)", "الإشارة من Coinbase والتنفيذ على العقود (الأقرب للقنّاص الحي)", "الإشارة والتنفيذ من العقود"],
+  sb_perp_n:a=>`الصفقات محسوبة لكل عملة قبل حد الصفقتين معاً. لو كان كل دخول وخروج أسوأ بـ0.3% إضافية، يصير متوسط العقود ${a.s}. هذا الفحص يجيب عن شك واحد فقط: مصدر السعر. وهو يغطي نفس السنوات ومعظم نفس التحركات، فليس دليلاً جديداً على أن القاعدة ستستمر، والدخول ما زال مفترضاً بسعر افتتاح الساعة. أسوأ صفقة على العقود خسرت ${a.w} على العملة، وأكبر ضربة للحساب من صفقة واحدة كانت ${a.wa}. الأسعار حتى ${a.d}.`,
   sb_frag_note:"ما حدث في 24 ديسمبر 2026: أُعيد تحميل الأسعار فخرجت صفقة ETH بتاريخ 11 فبراير 2020 من الحساب. كانت قد عدّت شرط «السوق هادئ» بشعرة، ثم عدّلت المنصة شموعاً قديمة تعديلاً بسيطاً، فصارت تفوته بفارق 0.16%. تلك الصفقة كانت تساوي +34% على الحساب في بدايته، فنزل الرقم من نحو 1.45 مليون إلى نحو 1.1 مليون دولار. الـ132 صفقة الباقية وأعمق نزول بقيت كما هي.",
   sb_live0:"<b>الحي مقابل الاختبار:</b> لا توجد صفقات حية بعد. بعد أول 10 صفقات حية يوضح هذا السطر هل القنّاص الحي يتصرف كما يتوقع الاختبار.",
   sb_live:a=>`<b>الحي مقابل الاختبار:</b> ${a.n} صفقة حية بمتوسط ${a.m} للصفقة؛ والاختبار يتوقع ${a.mu}. ${a.v}`, sb_live_few:"العدد قليل للحكم (يحتاج 10).", sb_live_ok:"ضمن النطاق الذي يتوقعه الاختبار.", sb_live_bad:"أضعف بوضوح مما يتوقعه الاختبار: قد تكون الأفضلية تغيّرت، ويستحق مراجعة القاعدة.", sb_live_good:"أفضل مما يتوقعه الاختبار حتى الآن.",
@@ -1520,7 +1529,7 @@ function renderSniper(){
   $("snWhy").innerHTML = t("sn_rule", ru) + "<br>" + t("sn_res", {n:re.trades, avg:p1(re.avg), t:re.t, win:Math.round(re.win*100), tr:p1(re.train.avg), te:p1(re.test.avg), worst:p1(re.worst), dd:Math.round(re.lev5_maxdd*100), y:Object.entries(re.years).map(([y,v]) => y+" "+p1(v)).join(" · ")})
     + "<br>" + t("sn_fail") + "<br>" + t("sn_warn") + (SN.loop ? "<br>" + t("sn_loop", {n:SN.loop.n, min:Math.max(1, Math.round((SN.loop.t1-SN.loop.t0)/60)), ago:ago(SN.loop.t1), errs:SN.loop.errs, nc:SN.news_checks||0}) : "");
 }
-let SB = null;
+let SB = null, SP = null;
 /* ---- coin page: live candle chart + the five conditions, computed in the browser exactly as bot/sniper.py does ---- */
 const CP = {coin:null, rows:[], bars:0, off:0, follow:true, cross:null, timer:null, tick:null, err:false, older:false, loadingOld:false, ptr:new Map(), calc:null};
 const CPC = {bg:"#131722", grid:"#1e222d", axis:"#787b86", text:"#d1d4dc", up:"#26a69a", down:"#ef5350", ema:"#ff9800", goal:"#e8b84a", cross:"#9598a1"};
@@ -1671,6 +1680,17 @@ async function loadSniperBt(){
   if (gh) try { const r = await fetch(`https://api.github.com/repos/${h.split(".")[0]}/${location.pathname.split("/")[1]}/contents/data/sniper_bt.json`, {headers:{Accept:"application/vnd.github.raw"}, cache:"no-store"}); if (r.ok) SB = await r.json(); } catch(e) {}
   if (!SB) try { const r = await fetch("data/sniper_bt.json?t="+Date.now(), {cache:"no-store"}); if (r.ok) SB = await r.json(); } catch(e) {}
   renderSniperBt(); if (SN) renderSniper();
+  try { const r = await fetch("data/sniper_perp.json?t="+Date.now(), {cache:"no-store"}); if (r.ok) SP = await r.json(); } catch(e) {}
+  if (SP) renderPerp();
+}
+function renderPerp(){
+  if (!SP || !SB || !SP.perp || !SP.live) return;
+  const p2 = v => (v>=0?"+":"")+(v*100).toFixed(2)+"%", us = v => "$"+Math.round(v).toLocaleString("en-US"), H = t("sb_perp_h"), R = t("sb_perp_r"), e = SB.each, a = SB.account;
+  const rows = [[R[0], e.n, e.avg, e.test.avg, a.final, a.max_dd], [R[1], SP.live.n, SP.live.avg, SP.live.test.avg, SP.live.final, SP.live.max_dd], [R[2], SP.perp.n, SP.perp.avg, SP.perp.test.avg, SP.perp.final, SP.perp.max_dd]];
+  $("sbPerp").style.display = "";
+  $("sbPerp").innerHTML = t("sb_perp", {p:p2(SP.perp.avg), b:p2(e.avg)})
+    + `<div class="whx" style="margin-top:9px"><table class="wh"><tr>${H.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr><td style="white-space:normal;min-width:130px">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${p2(r[2])}</td><td class="num">${p2(r[3])}</td><td class="num">${us(r[4])}</td><td class="num">${(r[5]*100).toFixed(0)}%</td></tr>`).join("")}</table></div>`
+    + `<div class="sub" style="margin-top:8px;font-size:12px;line-height:1.7">${t("sb_perp_n", {s:p2(SP.perp.slip3), w:Math.abs(SP.perp.worst*100).toFixed(1)+"%", wa:Math.abs(SP.perp.worst_acct*100).toFixed(1)+"%", d:new Date(SP.to*1000).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})})}</div>`;
 }
 function renderSniperBt(){
   if (!SB){ $("sbSub").textContent = t("sb_wait"); return; }

@@ -25,6 +25,8 @@ for x in cases["shocks"]:
     jobs.append(("SHOCK", "should sell", [x]))
 for x in cases["quiet"]:
     jobs.append(("QUIET", "should stay", [x]))
+for x in cases["repeat"]:                                 # the same question several times: how steady is the answer?
+    jobs += [("REPEAT", x[:60], [x])] * 5
 
 
 def one(j):
@@ -38,7 +40,7 @@ def one(j):
     return j, None, 0
 
 
-with cf.ThreadPoolExecutor(8) as ex:
+with cf.ThreadPoolExecutor(16) as ex:
     out = list(ex.map(one, jobs))
 print("cost usd", round(sum(x[2] for x in out), 4), "| unanswered", sum(1 for x in out if x[1] is None))
 for g in ("SHOCK", "QUIET", "CRASH", "NORMAL"):
@@ -47,6 +49,11 @@ for g in ("SHOCK", "QUIET", "CRASH", "NORMAL"):
     print(f"\n=== {g}: asked {len(rs)}, sell {len(hit)}")
     for j, v, _ in (rs if g in ("SHOCK", "QUIET") else hit):
         print(f"{'SELL' if v['exit'] else 'stay'} | {j[1]} | {v['title'] or j[2][0]} | {v['why']} | {v['ar'] if v['exit'] else ''}")
+
+print("\n=== REPEAT: how often it said sell")
+for x in cases["repeat"]:
+    rs = [v for j, v, _ in out if j[0] == "REPEAT" and j[2][0] == x and v]
+    print(f"{sum(v['exit'] for v in rs)} of {len(rs)} | {x}")
 
 if os.environ.get("TEST_ALERT") == "true":
     n = ng.open_alert("القنّاص: تجربة تنبيه", "هذي تجربة بس، ما فيه صفقة. لو وصلك هذا على جوالك فالتنبيهات شغالة.\n\nلو قفل القنّاص صفقة بسبب خبر، بيوصلك تنبيه مثل هذا فيه السبب والخبر والنتيجة.")

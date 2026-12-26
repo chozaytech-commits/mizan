@@ -43,7 +43,10 @@ CONFIRM = (
     "3. It is big enough that BTC and ETH could plausibly fall several percent within hours because of it. This includes: one of the largest exchanges "
     "hacked or stopping withdrawals; a top stablecoin losing its peg; a theft of several hundred million dollars; a ban or charges by a major power against crypto or a top exchange; "
     "war; the first public warning by a US security agency about today's encryption; the first major report of a serious weakness found in the cryptography these coins use. "
-    "It does not include trouble at a small or regional exchange, a minor stablecoin or token, mining rules, or lawmakers urging companies to act.\n"
+    "When a US security agency such as the NSA or CISA itself warns about encryption or urges a faster or immediate move to quantum-resistant security, "
+    "that is a new event and counts, even if research on the topic was in the news before and even if it is worded as advice, "
+    "unless the agency's own statement is already in the EARLIER headlines. "
+    "What does not count: trouble at a small or regional exchange, a minor stablecoin or token, mining rules, or lawmakers urging companies to act.\n"
     'Reply with one JSON object only: {{"sell": true or false, "n": number of the deciding NEW headline or 0, '
     '"why": "one short English sentence", "ar": "the same sentence in simple Arabic"}}')
 

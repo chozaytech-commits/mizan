@@ -1,0 +1,32 @@
+name: News guard test
+
+# Started by hand only. Asks the AI about real past headlines and prints the answers.
+# It never touches the running bot, its trades or its data.
+on:
+  workflow_dispatch:
+    inputs:
+      alert:
+        description: "Also send a test alert to the owner"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Offline checks
+        run: "[ ! -f tests/test_guard.py ] || python3 tests/test_guard.py"
+      - name: Ask the AI about real headlines
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_ALERT: ${{ inputs.alert }}
+        run: python3 tests/news_test.py

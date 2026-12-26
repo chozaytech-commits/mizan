@@ -37,7 +37,8 @@ It runs almost without pause: the watcher between two bot runs calls it every 10
 (prices, stop and the trigger), and the main run calls it once, so the only blind moments
 are the minute or two while GitHub starts the next job. While a trade is open it also reads
 new headlines every minute and asks the small AI model one question: is this bad enough to
-get out now? That guard (news_guard.py) can only close a trade early, never open one. It then
+get out now? A yes must be confirmed by the stronger model before anything is sold.
+That guard (news_guard.py) can only close a trade early, never open one. It then
 alerts the owner, and keeps following the closed trade on paper to record what staying in
 would have made ("if_held"), because its effect on returns could not be tested on the past.
 
@@ -180,7 +181,7 @@ def bad_news(st, now, cfg, ask, headlines=None):
     new = new[:ng.BATCH]
     if not new:
         return None
-    v, usd = ng.judge(ask, sorted({p["coin"] for p in poss}), new)
+    v, usd = ng.judge(ask, sorted({p["coin"] for p in poss}), new, seen)
     st["news_usd"] = round(st.get("news_usd", 0) + usd, 5)
     st["news_checks"] = st.get("news_checks", 0) + 1
     st["news_bad"] = 0 if v else st.get("news_bad", 0) + 1
@@ -366,7 +367,7 @@ class Loop:
     def __init__(self, now):
         self.st, self.n, self.errs, self.t0, self.client, self.cfg = load(now), 0, 0, now, None, None
 
-    def ask(self, system, user):
+    def ask(self, system, user, strong=False):
         import team
         if self.cfg is None:
             with open(mz.CONFIG_PATH, encoding="utf-8") as f:
@@ -375,7 +376,7 @@ class Loop:
             self.client, self.client_t = team.Claude(self.cfg["ai"]), time.time()
         if not self.client.ok:
             raise RuntimeError("no AI sign-in")
-        return self.client.ask(self.cfg["ai"]["scout_model"], system, user, ng.MAX_TOKENS)
+        return self.client.ask(self.cfg["ai"]["team_model" if strong else "scout_model"], system, user, ng.STRONG_TOKENS if strong else ng.MAX_TOKENS)
 
     def alert(self, now):
         """Send waiting alerts, one try a minute each. Trading never waits for this."""

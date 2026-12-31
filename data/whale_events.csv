@@ -439,3 +439,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-31 03:05:42,0x380b…5b84,BTC,open,-5084800,0,20,51009.7,285738.9084804938,0x380b…5b84 opened a $5.1M BTC short at 20x
 2026-12-31 04:33:19,0x380b…5b84,BTC,add,-10238600,-5128000,20,51152.9,169001.7157643062,0x380b…5b84 raised BTC short from $5.1M to $10.2M at 20x
 2026-12-31 05:10:31,0x469e…58a5,SOL,close,0,3995643,,,,0x469e…58a5 closed a $4.0M SOL long
+2026-12-31 06:00:50,0x469e…58a5,BTC,flip,30947670,-7678951,25,51381.8,46544.9406735937,0x469e…58a5 flipped BTC from short to $30.9M long at 25x

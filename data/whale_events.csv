@@ -463,3 +463,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2027-01-01 02:21:23,0x5d28…caca,BTC,cut,6242294,9726206,20,44323.0,22576.3546659784,0x5d28…caca cut BTC long from $9.7M to $6.2M
 2027-01-01 02:33:32,0x5d28…caca,BTC,cut,4176066,6242294,20,44323.0,9166.3247490654,0x5d28…caca cut BTC long from $6.2M to $4.2M
 2027-01-01 02:45:50,0x5d28…caca,BTC,cut,80504,4176066,20,44323.0,,0x5d28…caca cut BTC long from $4.2M to $0.1M
+2027-01-01 21:07:51,0xf517…c032,BTC,add,97871747,74163588,40,49093.1,45765.6137731847,0xf517…c032 raised BTC long from $74.2M to $97.9M at 40x

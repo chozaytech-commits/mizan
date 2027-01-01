@@ -453,3 +453,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2026-12-31 23:43:52,0x469e…58a5,SOL,open,-2982750,0,20,59.6,133.000861413,0x469e…58a5 opened a $3.0M SOL short at 20x
 2026-12-31 23:56:07,0x5d28…caca,ETH,add,22903287,16235671,20,1597.03,1548.7410824725,0x5d28…caca raised ETH long from $16.2M to $22.9M at 20x
 2026-12-31 23:56:07,0x64b7…9da9,ETH,cut,14993949,21562219,25,1507.45,,0x64b7…9da9 cut ETH long from $21.6M to $15.0M
+2027-01-01 00:08:35,0x64b7…9da9,ETH,cut,8387827,14993949,25,1507.45,,0x64b7…9da9 cut ETH long from $15.0M to $8.4M

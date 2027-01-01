@@ -456,3 +456,5 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2027-01-01 00:08:35,0x64b7…9da9,ETH,cut,8387827,14993949,25,1507.45,,0x64b7…9da9 cut ETH long from $15.0M to $8.4M
 2027-01-01 00:21:24,0x64b7…9da9,ETH,cut,1752001,8387827,25,1507.45,,0x64b7…9da9 cut ETH long from $8.4M to $1.8M
 2027-01-01 01:47:45,0x64b7…9da9,BTC,cut,904856,7684483,39,49236.0,48550.3683532467,0x64b7…9da9 cut BTC long from $7.7M to $0.9M
+2027-01-01 01:56:37,0x5d28…caca,BTC,cut,23161551,40072033,20,44323.0,37114.6390709546,0x5d28…caca cut BTC long from $40.1M to $23.2M
+2027-01-01 01:56:37,0x64b7…9da9,BTC,add,17195700,904856,39,49204.8,43341.8710502154,0x64b7…9da9 raised BTC long from $0.9M to $17.2M at 39x

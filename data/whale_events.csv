@@ -480,3 +480,4 @@ time_utc,account,symbol,kind,usd_now,usd_before,leverage,entry,liquidation_price
 2027-01-02 00:36:25,0xecb6…2b00,BTC,add,15554343,5525486,20,46584.7,,0xecb6…2b00 raised BTC long from $5.5M to $15.6M at 20x
 2027-01-02 00:36:25,0x64b7…9da9,BTC,add,40386903,30937448,39,48614.9,40847.0617564954,0x64b7…9da9 raised BTC long from $30.9M to $40.4M at 39x
 2027-01-02 00:36:25,0x469e…58a5,SOL,close,0,-2882300,,,,0x469e…58a5 closed a $2.9M SOL short
+2027-01-02 01:13:05,0xecb6…2b00,BTC,cut,5523369,8684730,20,46603.5,,0xecb6…2b00 cut BTC long from $8.7M to $5.5M
